@@ -80,15 +80,19 @@ tabellen_suchen { thema: "Schule Absolventen" }   // mehrere Begriffe: leerzeich
   hinweis: "Die Daten können mit tabelle_abrufen abgerufen werden …"
 
 tabelle_abrufen { tabelle_id: "kr001302", region: "67", startjahr: 2023 }
-→ { tabelle_id, titel, region: "67", region_name: "Landkreis Gotha",
-    zeilen: [{ zeitraum: "2023/24", werte: { "insgesamt": 1231, … }, gesperrt: [] }, …],
+→ { tabelle_id, titel, typ: "zeitreihe", status: "ok", region: "67", region_name: "Landkreis Gotha",
+    zeilen: [{ dimensionen: { zeitraum: "2023/24" }, werte: { "insgesamt": 1231, … }, gesperrt: [] }, …],
     hinweise: ["2024: Stichtag: 21. August 2024", "1) ab Schuljahr 2024/25: Änderung der Zählweise …", …],
     quelle: "https://…/portrait.asp?TabelleID=kr001302&nr=67&daten=jahr",
     abrufdatum: "2026-12-14T…" }
 ```
 
-Antwortaufbau: `werte` bildet Spaltenbeschriftung → Zahl (gesperrte Werte
-„-"/"." als `null`); `gesperrt` listet die betroffenen Spalten je Zeile.
+Antwortaufbau: `typ`/`status` sind Pflichtfelder (`zeitreihe`, `querschnitt`,
+`blocktabelle` mit `status: "ok"`; `matrix`/`unbekannt` ehrlich mit
+`status: "nicht_unterstuetzt"` + `extrakt` statt `zeilen`). `werte` bildet
+Spaltenbeschriftung → Zahl (gesperrte Werte
+„-"/"." als `null`); `gesperrt` listet die betroffenen Spalten je Zeile; `dimensionen` trägt je Typ `zeitraum`
+(Jahr, Schuljahr, Vierteljahr, Monat), `region` und/oder `block`.
 `region`/`region_name` entfallen bei landesweiten Tabellen. Bei
 Gebietstabellen ist `region` Pflicht (Schlüssel oder Name aus dem Register),
 bei landesweiten unzulässig. Fehler sind sprechende MCP-Fehler: unbekannte

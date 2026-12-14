@@ -8,17 +8,20 @@
 - Referenz-Doku: Struktur/Phasen/Abnahmekriterien in `PLAN.md`; verhaltens-
   bezogene Spezifikation in `specs/tls-statistik.allium` (Allium v3);
   Setup/Konfiguration/URL-Verifikation im `README.md`.
-- Status: **Implementierung abgeschlossen (Phasen 0–9 des Plans).**
+- Status: **Implementierung abgeschlossen (Plan-Phasen 0–9 + Delta D0–D6).**
   - TypeScript + `@modelcontextprotocol/sdk` (stdio), Werkzeuge
-    `tabellen_suchen` und `tabelle_abrufen` (src/tools.ts, src/server.ts).
-  - Register `register.json`: Starteinträge kr001302 + zr000101; nach dem
-    Live-Lauf des Update-Befehls 985 Einträge. Neuerungen per
+    `tabellen_suchen` (OR-Suche, gerankt) und `tabelle_abrufen` mit
+    Typ-Erkennung (src/tools.ts, src/server.ts).
+  - Register `register.json`: 987 Einträge; Pflege per
     `npm run register:update` (CLI-Scan der Katalogseiten, Diff, Auto-Commit).
   - HTTP-Schicht mit Timeout/Retry/Rate-Limit/Windows-1252-Dekodierung
-    (src/http.ts); Parser für beide Layouts (src/parser.ts); TTL-Cache,
-    user-scoped vorbereitet (src/cache.ts).
-  - Offline-Tests 33/33 grün (`npm test`), Live-Smoke grün
-    (`npm run test:live`, AK 5: kr001302/67 liefert die Fixture-Werte).
+    (src/http.ts); Parser mit ehrlicher Klassifizierung
+    zeitreihe/querschnitt/blocktabelle/matrix/unbekannt (src/parser.ts);
+    TTL-Cache, user-scoped vorbereitet (src/cache.ts).
+  - Delta-Stichprobentest (D0–D6) umgesetzt und live akzeptiert:
+    55/55 Offline-Tests grün, Live-Smoke grün, 20er-Stichprobe mit
+    19 ok / 1 ehrlich nicht_unterstuetzt / 0 Fehler — alle drei
+    Abnahmekriterien der Delta-Spec erfüllt (sample-abrufe.json).
   - URL-Verifikation abgeschlossen (README-Abschnitt „URL-Verifikation"):
     beide Endpunktklassen bestätigt, portrait.asp ohne Zusatzparameter,
     TabAnzeige ohne `||`; Abweichung: dritte Klasse Portrait-Zeitreihe.asp
@@ -34,6 +37,35 @@
   Append-only).
 
 ## Protokoll
+
+### 2026-12-14 — Delta D6: Live-Akzeptanzlauf, zwei Parser-Bugs gefunden und behoben
+- Erster Akzeptanzlauf der 20er-Stichprobe gegen den umgebauten Server:
+  17 ok / 1 nicht_unterstuetzt / 2 Fehler (VT000619, MR001931 mit
+  „Seitenstruktur geändert“) → Kriterium 1 verletzt.
+- Diagnose: Beide Seiten sind intakt (Daten stehen im HTML), aber
+  `isTimeKey` kannte nur Jahre/Schuljahre — „1. Vierteljahr 2026“ und
+  „Jan 2026“ wurden nicht als Zeitschlüssel erkannt → falsche
+  Klassifizierung als querschnitt, scheiternde Konfektionierung und
+  zu Unrecht Strukturbruch. Zweiter Bug: `parseTablePage` lieferte bei
+  gescheiterter Konfektionierung `null` (Strukturbruch) statt ehrlichem
+  Extrakt — Spec sagt aber: gefundene Tabelle + Fehlschlag ⇒ unbekannt.
+- Fixes (spec-first): Spec `parse_data_table` + `HonestClassification`
+  (Zeitschlüssel um Quartale/Monate erweitert, Konfektionierungs-Fehlschlag
+  explizit kein Strukturbruch); `isTimeKey` um Vierteljahr/Quartal/Halbjahr
+  und Monatsnamen erweitert; `parseTablePage` mit Fallback auf
+  unbekannt/nicht_unterstuetzt + Extrakt.
+- Neue Fixtures bytengenau: `vt000619_quartalsblocktabelle.html`,
+  `mr001931_monatszeitreihe.html` + 6 neue Tests (Ä7.7/Ä7.8, isTimeKey-Unit,
+  Fallback-Unit) → 55/55 grün, `tsc --noEmit` OK, Build OK.
+- Offener Punkt aus D5 erledigt: `tests/live/smoke.test.ts` auf das neue
+  dimensionen-Schema und flache werte-Zahlen umgestellt → `npm run
+  test:live` wieder grün (kr001302/67 liefert die Fixture-Werte).
+- Zweiter Akzeptanzlauf: **19 ok / 1 nicht_unterstuetzt (nt000420, matrix,
+  ehrlich) / 0 Fehler** — alle drei Abnahmekriterien erfüllt
+  (sample-abrufe.json aktualisiert). TOOLS.md (Zeitschlüssel-Formate,
+  unbekannt-Fallback) und README (Beispiel auf dimensionen-Schema)
+  nachgezogen.
+- Offen: Allium-CLI weiter nicht installiert (Spec manuell geprüft).
 
 ### 2026-12-14 — Sample-Test: 20 Tabellen per MCP live abgerufen
 - Nutzer-Test: sample.csv (20 Tabellen-IDs) vollständig über den echten

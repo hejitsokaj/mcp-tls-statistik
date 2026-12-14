@@ -3,7 +3,7 @@
 // Label-Hygiene (Ä5), Prüfungen gegen stillen Verlust (Ä6).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { deHyphenate, normalizeNumber, normalizePeriod, parseTablePage } from "../src/parser.js";
+import { deHyphenate, isTimeKey, normalizeNumber, normalizePeriod, parseTablePage } from "../src/parser.js";
 import type { HtmlPage, ParsedTable, TableRow } from "../src/types.js";
 
 export function loadFixture(name: string): HtmlPage {
@@ -198,6 +198,9 @@ describe("Ä7.4: kr000618 — querschnitt (Zeilen = Regionen)", () => {
 
 const regression = parse("ztw00232.html");
 
+const quartalsbloecke = parse("vt000619_quartalsblocktabelle.html");
+const monatsreihe = parse("mr001931_monatszeitreihe.html");
+
 describe("Ä7.6: ztw00232 — Regression breite Blocktabelle", () => {
   it("102 Zeilen, Block-Dimensionen erhalten (kein stiller Kontextverlust)", () => {
     expect(regression.typ).toBe("blocktabelle");
@@ -214,6 +217,48 @@ describe("Ä7.6: ztw00232 — Regression breite Blocktabelle", () => {
 
   it("Labels ohne Trenn-Artefakte", () => {
     expect(Object.keys(regression.zeilen[0].werte).some((k) => /\p{L}- \p{L}/u.test(k))).toBe(false);
+  });
+});
+
+describe("Ä7.7: vt000619 — Quartals-Blocktabelle (Zeitschlüssel „1. Vierteljahr 2026“)", () => {
+  it("typ blocktabelle, status ok — keine Strukturbruch-Meldung auf intakter Seite", () => {
+    expect(quartalsbloecke.typ).toBe("blocktabelle");
+    expect(quartalsbloecke.status).toBe("ok");
+    expect(quartalsbloecke.zeilen).toHaveLength(6);
+  });
+
+  it("Dimensionen zeitraum + block, Werte aus der Seite", () => {
+    expect(quartalsbloecke.zeilen[0].dimensionen).toEqual({
+      zeitraum: "1. Vierteljahr 2026",
+      block: "Bauinstallation",
+    });
+    expect(quartalsbloecke.zeilen[3].dimensionen).toEqual({
+      zeitraum: "1. Vierteljahr 2026",
+      block: "sonstiger Ausbau",
+    });
+    expect(wert(quartalsbloecke.zeilen[0], "Betriebe Anzahl")).toBe(183);
+    expect(wert(quartalsbloecke.zeilen[0], "Beschäftigte Personen")).toBe(7745);
+    expect(wert(quartalsbloecke.zeilen[0], "Entgelte je Beschäftigten")).toBe(10056);
+    expect(wert(quartalsbloecke.zeilen[5], "Betriebe Anzahl")).toBe(61);
+  });
+});
+
+describe("Ä7.8: mr001931 — Monatszeitreihe (Zeitschlüssel „Jan 2026“)", () => {
+  it("typ zeitreihe, status ok — 11 Monate Jan–Nov 2026, eindeutige Zeitschlüssel", () => {
+    expect(monatsreihe.typ).toBe("zeitreihe");
+    expect(monatsreihe.status).toBe("ok");
+    expect(monatsreihe.zeilen).toHaveLength(11);
+    expect(monatsreihe.zeilen[0].dimensionen).toEqual({ zeitraum: "Jan 2026" });
+    expect(monatsreihe.zeilen.at(-1)!.dimensionen).toEqual({ zeitraum: "Nov 2026" });
+    const zeitraeume = monatsreihe.zeilen.map((z) => z.dimensionen["zeitraum"]);
+    expect(new Set(zeitraeume).size).toBe(11);
+  });
+
+  it("AK 2: Jahresteuerung Januar (Gesamtindex 2,1; Nahrungsmittel 1,5; Alkohol 2,7)", () => {
+    expect(wert(monatsreihe.zeilen[0], "Gesamt")).toBe(2.1);
+    expect(wert(monatsreihe.zeilen[0], "Nahrungs")).toBe(1.5);
+    expect(wert(monatsreihe.zeilen[0], "Alkoholische")).toBe(2.7);
+    expect(wert(monatsreihe.zeilen[2], "Gesamt")).toBe(2.7);
   });
 });
 
@@ -235,6 +280,41 @@ describe("Ä6: Prüfungen gegen stillen Verlust (Unit)", () => {
     expect(parsed!.typ).toBe("unbekannt");
     expect(parsed!.status).toBe("nicht_unterstuetzt");
     expect(parsed!.extrakt).toContain("2020");
+  });
+
+  it("Gescheiterte Konfektionierung ist kein Strukturbruch: unbekannt + Extrakt statt null", () => {
+    // Transponierter Kopf (2 Zeitschlüssel) → Regel 2a zeitreihe, aber die
+    // Merkmalszeile ist zu schmal für das Layout → Konfektionierung scheitert.
+    // Spec parse_data_table: gefundene Tabelle + gescheiterte Konfektionierung
+    // ⇒ unbekannt/nicht_unterstuetzt mit Extrakt, nie null.
+    const html = `<table class='table_db'><thead><tr><th>Merkmal</th><th>2020</th><th>2021</th></tr></thead>
+      <tbody>
+      <tr><td>X</td><td>5</td></tr>
+      </tbody></table>`;
+    const parsed = parseTablePage({ url: "test", content: html });
+    expect(parsed, "Konfektionierungs-Fehlschlag darf nie null liefern").not.toBeNull();
+    expect(parsed!.typ).toBe("unbekannt");
+    expect(parsed!.status).toBe("nicht_unterstuetzt");
+    expect(parsed!.extrakt).toContain("2020");
+  });
+
+  it("Zeitschlüssel-Formate: Jahre, Schuljahre, Quartale, Monate (Vierteljahr/Monat)", () => {
+    expect(isTimeKey("2024")).toBe(true);
+    expect(isTimeKey("Schuljahr 1994/1995")).toBe(true);
+    expect(isTimeKey("1. Vierteljahr 2026")).toBe(true);
+    expect(isTimeKey("2.\u00a0Vierteljahr 2026")).toBe(true);
+    expect(isTimeKey("1. Quartal 2025")).toBe(true);
+    expect(isTimeKey("1. Halbjahr 2026")).toBe(true);
+    expect(isTimeKey("Jan 2026")).toBe(true);
+    expect(isTimeKey("Januar 2026")).toBe(true);
+    expect(isTimeKey("Mär 2026")).toBe(true);
+    expect(isTimeKey("März 2026")).toBe(true);
+    expect(isTimeKey("Nov 2026")).toBe(true);
+    // Keine Zeitschlüssel:
+    expect(isTimeKey("Gotha")).toBe(false);
+    expect(isTimeKey("Bauinstallation")).toBe(false);
+    expect(isTimeKey("Ende des Vierteljahres")).toBe(false);
+    expect(isTimeKey("Januar")).toBe(false);
   });
 });
 

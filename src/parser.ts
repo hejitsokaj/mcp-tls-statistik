@@ -58,7 +58,12 @@ export function normalizeNumber(raw: string): { wert: number | null; gesperrt: b
 /** Zeitschlüssel: Jahr oder Schuljahr (auch mit Präfix „Schuljahr"). */
 export function isTimeKey(raw: string): boolean {
   const t = raw.replace(/\u00a0/g, " ").trim().replace(/^Schuljahr\s+/i, "");
-  return /^\d{4}$/.test(t) || /^\d{4}\/\d{2,4}$/.test(t);
+  return (
+    /^\d{4}$/.test(t) ||
+    /^\d{4}\/\d{2,4}$/.test(t) ||
+    /^\d{1,2}\.\s*(Vierteljahr|Quartal|Halbjahr)\s+\d{4}$/.test(t) ||
+    /^(Jan|Feb|Mär|Mrz|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez)[a-zä]*\.?\s+\d{4}$/.test(t)
+  );
 }
 
 /** Zeiträume normalisieren; Schuljahre wie „1994/95" bleiben String. */
@@ -425,10 +430,13 @@ export function extractHinweise($: CheerioAPI): string[] {
 
 /**
  * parseTablePage: klassifiziert und konfektioniert oder liefert den ehrlichen
- * Extrakt. null nur bei echtem Strukturbruch (keine verwertbare Tabellenstruktur).
+ * Extrakt. null nur bei echtem Strukturbruch (keine verwertbare Tabellenstruktur);
+ * scheitert die Konfektionierung einer gefundenen Tabelle, ist das kein
+ * Strukturbruch, sondern unbekannt + Extrakt (s. Spec, parse_data_table).
  */
 export function parseTablePage(page: HtmlPage): ParsedTable | null {
   const $ = cheerio.load(page.content);
+  let fallback: ParsedTable | null = null;
   for (const table of $("table.table_db").toArray()) {
     const $table = $(table);
     const s = analyze($table, $);
@@ -444,11 +452,21 @@ export function parseTablePage(page: HtmlPage): ParsedTable | null {
     } else if (typ === "querschnitt") {
       const zeilen = konfektioniereQuerschnitt(s);
       if (zeilen) return { typ, status: "ok", zeilen, extrakt: null, hinweise };
-    } else {
-      // matrix, unbekannt: ehrlicher Extrakt, kein zeilen-Output.
+    }
+    // matrix, unbekannt — oder gescheiterte Konfektionierung: ehrlicher
+    // Extrakt, kein zeilen-Output, kein Strukturbruch.
+    if (fallback === null) {
       const extrakt = buildExtract($table, $);
-      if (extrakt !== "") return { typ, status: "nicht_unterstuetzt", zeilen: [], extrakt, hinweise };
+      if (extrakt !== "") {
+        fallback = {
+          typ: typ === "matrix" ? "matrix" : "unbekannt",
+          status: "nicht_unterstuetzt",
+          zeilen: [],
+          extrakt,
+          hinweise,
+        };
+      }
     }
   }
-  return null;
+  return fallback;
 }

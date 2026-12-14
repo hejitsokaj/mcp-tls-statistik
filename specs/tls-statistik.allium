@@ -99,15 +99,18 @@ contract TlsHttpSource {
 contract TablePageParser {
     parse_data_table: (page: HtmlPage) -> ParsedTable?
     -- null only on a real structure break: the page loads, but no table
-    -- of the page is findable at all.
+    -- of the page is findable at all. A found table whose konfektionierung
+    -- fails is not a structure break: it yields typ unbekannt with the
+    -- honest extract (status nicht_unterstuetzt), never null.
 
     @invariant HonestClassification
         -- classify() is deterministic, ordered and never guesses:
         -- (1) header cells with number formats (thousands separators,
         --     "X"), or time keys in both header and first column (two
         --     time dimensions), yield matrix;
-        -- (2) a unique first-column time key (year or school year), or a
-        --     transposed header of unique periods, yields zeitreihe;
+        -- (2) a unique first-column time key (year, school year, quarter
+        --     such as "1. Vierteljahr 2026", or month such as "Jan 2026"),
+        --     or a transposed header of unique periods, yields zeitreihe;
         -- (3) time keys with duplicates or sequence jumps plus block
         --     label rows yield blocktabelle (block labels 1:1 from the page);
         -- (4) non-numeric region names in the first column with

@@ -120,7 +120,9 @@ Pflichtfelder jeder Antwort: `tabelle_id`, `titel`, `typ`, `status`, `hinweise`,
 }
 ```
 
-- `typ=zeitreihe`: `dimensionen.zeitraum` (Schuljahr als String, z. B. `"2023/24"`).
+- `typ=zeitreihe`: `dimensionen.zeitraum` (Jahr `"2024"`, Schuljahr `"2023/24"`,
+  Vierteljahr/Quartal/Halbjahr `"1. Vierteljahr 2026"`, Monat `"Jan 2026"`
+  bzw. `"Januar 2026"` — Werte 1:1 aus der Seite).
 - `typ=querschnitt`: `dimensionen.region` aus der Zeilenbeschriftung
   (z. B. `"Gotha"`, `"Thüringen"`), Zeilen = Regionen.
 - `typ=blocktabelle`: `dimensionen.block` (Blocklabel 1:1, z. B.
@@ -143,7 +145,9 @@ Pflichtfelder jeder Antwort: `tabelle_id`, `titel`, `typ`, `status`, `hinweise`,
 
 - `typ=matrix`: Matrixstruktur erkannt (z. B. Zeit in Kopf und erster Spalte,
   Zahlformate im Kopf) — wird nicht konfektioniert.
-- `typ=unbekannt`: Typ nicht erkennbar — wird nicht geraten.
+- `typ=unbekannt`: Typ nicht erkennbar — wird nicht geraten. Auch eine
+  erkannte, aber nicht konfektionierbare Tabelle landet hier (ehrlicher
+  Extrakt statt Strukturbruch-Meldung).
 - Der Extrakt hält die Worte der Seite 1:1 (inkl. Silbentrennung und
   gesperrter Wertzeichen wie „-"), Blocklabel-Zeilen als `**…**`,
   Kopfzeilen als Markdown-Tabellenkopf; nur Tabellen der Seite, keine
