@@ -18,9 +18,13 @@ server.registerTool(
   "tabellen_suchen",
   {
     description:
-      "Durchsucht das Tabellenregister des Thüringer Landesamts für Statistik (TLS) nach Thema — Titel, Thema und Tags, Groß-/Kleinschreibung egal, Wortbestandteile reichen. Optional filtert eine Region (Regionsschlüssel oder Regionsname). Liefert Treffer mit tabelle_id, Titel, verfügbaren Regionen und URL-Muster.",
+      "Durchsucht das Tabellenregister des Thüringer Landesamts für Statistik (TLS) nach Thema. Es können MEHRERE Suchbegriffe leerzeichengetrennt übergeben werden — ein Treffer muss ALLE Begriffe gleichzeitig erfüllen (UND-Verknüpfung). Gesucht werden Titel, Thema und Tags, Groß-/Kleinschreibung ist egal, Wortbestandteile reichen. Optional filtert eine Region (Regionsschlüssel oder Regionsname). Liefert Treffer mit tabelle_id, Titel, verfügbaren Regionen und URL-Muster.",
     inputSchema: {
-      thema: z.string().describe("Suchbegriff, z. B. „Schule“, „Bevölkerung“, „Absolventen“"),
+      thema: z
+        .string()
+        .describe(
+          "Suchbegriffe, leerzeichengetrennt bei mehreren (UND-verknüpft), z. B. „Schule Absolventen Gotha“",
+        ),
       region: z.string().optional().describe("Optional: Regionsschlüssel (z. B. „67“ = Landkreis Gotha, „90“ = Thüringen) oder Regionsname aus dem Register"),
     },
   },

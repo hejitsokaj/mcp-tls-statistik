@@ -141,7 +141,8 @@ entity RegisterEntry {
     -- Derived
     regional: endpoint = portrait
     -- matches_text: black box, case-insensitive, word fragments suffice
-    matches_query(q): matches_text(title, q) or matches_text(theme, q) or tags.any(t => matches_text(t, q))
+    -- terms: black box, splits the query on whitespace (multiple search terms)
+    matches_query(q): terms(q).all(t => matches_text(title, t) or matches_text(theme, t) or tags.any(x => matches_text(x, t)))
     has_region(r): regions != null and regions.any(b => b.key = r or b.name = r)
 }
 
@@ -237,8 +238,10 @@ default RegisterEntry thueringen_population = {
 ------------------------------------------------------------
 
 -- Tool 1: tabellen_suchen — search the register.
--- Case-insensitive over title, theme and tags; word fragments suffice.
--- An optional region (key or name from the register) narrows the hits.
+-- Multiple search terms may be passed, separated by whitespace; every term
+-- must match (AND). Case-insensitive over title, theme and tags; word
+-- fragments suffice. An optional region (key or name from the register)
+-- narrows the hits.
 rule SearchRegister {
     when: SearchTables(agent, thema, region?)
     ensures:

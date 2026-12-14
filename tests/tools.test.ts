@@ -64,6 +64,19 @@ describe("tabellen_suchen (AK 4)", () => {
     expect(tabellenSuchen(entries, "ABSOLVENTEN").treffer.map((t) => t.tabelle_id)).toContain("kr001302");
   });
 
+  it("unterstützt mehrere leerzeichengetrennte Suchbegriffe (UND-verknüpft)", () => {
+    // Beide Begriffe matchen kr001302 (Tags: Schule, Absolventen).
+    expect(tabellenSuchen(entries, "Schule Absolventen").treffer.map((t) => t.tabelle_id)).toContain("kr001302");
+    expect(tabellenSuchen(entries, "  schule   absolventen  ").treffer.map((t) => t.tabelle_id)).toContain("kr001302");
+    // Begriff aus verschiedenen Feldern (Thema + Tags) kombiniert:
+    expect(tabellenSuchen(entries, "Bildung Absolventen").treffer.map((t) => t.tabelle_id)).toContain("kr001302");
+    expect(tabellenSuchen(entries, "Bevölkerung Thüringen").treffer.map((t) => t.tabelle_id)).toContain("zr000101");
+    // Ein Begriff, der nirgends mitspielt, leert das Ergebnis — trotz Treffern für den anderen:
+    expect(tabellenSuchen(entries, "Schule Weltraum").treffer).toEqual([]);
+    // Leerer Suchbegriff: kein Treffer, klarer Hinweis.
+    expect(tabellenSuchen(entries, "   ").treffer).toEqual([]);
+  });
+
   it('filtert optional nach Region (Schlüssel oder Name)', () => {
     expect(tabellenSuchen(entries, "Schule", "67").treffer.map((t) => t.tabelle_id)).toEqual(["kr001302"]);
     expect(tabellenSuchen(entries, "Schule", "Landkreis Gotha").treffer.map((t) => t.tabelle_id)).toEqual(["kr001302"]);

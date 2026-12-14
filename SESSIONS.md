@@ -35,6 +35,30 @@
 
 ## Protokoll
 
+### 2026-12-14 — Mehrfach-Suche + TOOLS.md (Live-Feedback)
+- Nutzer-Beobachtung aus LibreChat-Live-Test: das LLM übergab mehrere
+  Stichwörter als Suchparameter; die Tool-Beschreibung war zu ungenau und
+  die Suche beherrschte nur Einzelbegriffe.
+- `tabellen_suchen` unterstützt jetzt mehrere leerzeichengetrennte Begriffe
+  (UND-verknüpft, wie die TLS-Suche selbst); jeder Begriff matcht in
+  Titel/Thema/Tags, case-insensitiv, Wortbestandteile reichen. Leerer
+  Suchbegriff = kein Treffer + Hinweis. Spec (matches_query mit terms-Black-
+  Box), Tool-Beschreibung und Tests angepasst.
+- `TOOLS.md` angelegt: alle Tools/Funktionen (tabellen_suchen,
+  tabelle_abrufen, register:update) mit Beschreibung, Input, Output,
+  Besonderheiten; Teil der Doku, bei Änderungen mitzupflegen.
+- Pflicht in neuer Projekt-`AGENTS.md` verankert (SESSIONS- und TOOLS-Pflicht,
+  Allium-Loop); README verlinkt TOOLS.md.
+- Verifiziert: Offline-Tests grün (inkl. neuer Mehrfach-Suche-Tests).
+
+### 2026-12-14 — LibreChat-Integration vorbereitet
+- Fragen zur Einbindung beantwortet (Fork C:\Code\dashboard, v0.8.9-rc1):
+  stdio-Server direkt in librechat.yaml konfigurierbar; SSRF-/Localhost-
+  Sperre betrifft nur URL-basierte (sse/streamable-http) Server, nicht stdio.
+- register.json-Pfad CWD-unabhängig gemacht (LibreChat spawnt stdio-Server
+  mit eigenem Arbeitsverzeichnis), Commit ee64c55; verifiziert mit echtem
+  MCP-Client aus dist/ unter fremdem CWD.
+
 ### 2026-12-14 — Spec und Plan erstellt
 - Brief vollständig ausgewertet; Klärung mit Nutzer: TypeScript statt Python,
   Plan als Implementierungsplan, Spec-Inhalte Englisch.

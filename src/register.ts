@@ -49,13 +49,23 @@ export function regionsOf(e: RegisterEntry): RegionBinding[] {
   return Object.entries(e.regionen).map(([key, name]) => ({ key, name }));
 }
 
-/** matches_query der Spec: Titel, Thema und Tags, Groß-/Kleinschreibung egal, Wortbestandteile reichen. */
+/**
+ * matches_query der Spec: mehrere Suchbegriffe, leerzeichengetrennt (UND-verknüpft);
+ * jeder Begriff muss irgendwo matchen. Groß-/Kleinschreibung egal, Wortbestandteile
+ * reichen. Gesucht werden Titel, Thema und Tags.
+ */
 export function matchesQuery(e: RegisterEntry, q: string): boolean {
-  const needle = q.toLowerCase();
-  return (
-    e.titel.toLowerCase().includes(needle) ||
-    e.thema.toLowerCase().includes(needle) ||
-    e.tags.some((t) => t.toLowerCase().includes(needle))
+  const terms = q
+    .toLowerCase()
+    .split(/\s+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0);
+  if (terms.length === 0) return false; // leerer Suchbegriff: kein Treffer (Hinweis folgt)
+  return terms.every(
+    (term) =>
+      e.titel.toLowerCase().includes(term) ||
+      e.thema.toLowerCase().includes(term) ||
+      e.tags.some((t) => t.toLowerCase().includes(term)),
   );
 }
 

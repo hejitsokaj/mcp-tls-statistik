@@ -19,7 +19,9 @@ Dazu ein CLI-Befehl:
 Der Server arbeitet vollständig deterministisch: kein LLM-Aufruf, kein
 Embedding, kein Datenbankserver. Verhaltensspezifikation:
 [`specs/tls-statistik.allium`](specs/tls-statistik.allium) (Allium v3),
-Arbeitsprogramm: [`PLAN.md`](PLAN.md).
+Funktionsdokumentation der Tools und Befehle: [`TOOLS.md`](TOOLS.md)
+(Pflicht: bei Änderungen mitpflegen, siehe `AGENTS.md`), Arbeitsprogramm:
+[`PLAN.md`](PLAN.md).
 
 ## Setup
 
@@ -68,7 +70,7 @@ Alternativ ohne Build: `command: npx`, `args: ["tsx", "C:/Code/mcp-tls/src/serve
 ## Beispielaufrufe (Agenten-Sicht)
 
 ```
-tabellen_suchen { thema: "Schule" }
+tabellen_suchen { thema: "Schule Absolventen" }   // mehrere Begriffe: leerzeichengetrennt, UND-verknüpft
 → treffer: [{ tabelle_id: "kr001302", titel: "…", verfuegbare_regionen: { "67": "Landkreis Gotha", "90": "Thüringen" }, url_muster: "…" }],
   hinweis: "Die Daten können mit tabelle_abrufen abgerufen werden …"
 
