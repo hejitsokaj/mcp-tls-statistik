@@ -35,6 +35,21 @@
 
 ## Protokoll
 
+### 2026-12-14 — Sample-Test: 20 Tabellen per MCP live abgerufen
+- Nutzer-Test: sample.csv (20 Tabellen-IDs) vollständig über den echten
+  MCP-Pfad (Client → dist/server.js → tabelle_abrufen) abgerufen;
+  Ergebnisse in `sample-abrufe.json` (unversioniert, Testartefakt).
+- Ergebnis: 5/20 OK (zr000802, ztw00232, zt000642, nt000420, zt002204 —
+  Zeitreihen), 15/20 Fehler „Seitenstruktur geändert".
+- Diagnose (verifiziert an kr000618): die 15 sind **Querschnittstabellen**
+  (Zeilen = Kreise/Gemeinden/Regionen, keine Zeitraumspalte) — der Parser
+  ist laut Brief/Spec bewusst auf Zeitreihen beschränkt („Tabelle mit
+  Zeitraumspalte"). Verhalten korrekt, aber Fehlermeldung für diesen Fall
+  irreführend (Struktur hat sich nicht geändert).
+- Offen (Nutzer-Entscheidung): Fehlermeldung für Querschnittstabellen
+  präzisieren („keine Zeitreihe — nicht unterstützt") und/oder Parser um
+  Querschnitts-Layout erweitern (Spec-Änderung); danach TOOLS.md.
+
 ### 2026-12-14 — Suche auf ODER-Semantik umgestellt + Verschwinden-Analyse
 - Nutzer-Entscheidung: Mehrfach-Suche ODER-verknüpft (Suchraum erweitern,
   semantische Ranking übernimmt das LLM) statt UND. Klarstellung: bisher
