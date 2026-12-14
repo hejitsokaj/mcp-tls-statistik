@@ -119,7 +119,8 @@ export async function scanCatalogues(
   log(
     `Scan abgeschlossen: ${descriptors.size} Tabellen gefunden, ${skipped.size} übersprungen (nicht unterstützter Endpunkt), ${failedPages.length} Seiten nicht erreichbar.`,
   );
-  return { sources, table_ids, descriptors: [...descriptors.values()], skipped: [...skipped].sort() };
+  for (const f of failedPages) log(`  nicht erreichbar: ${f}`);
+  return { sources, table_ids, descriptors: [...descriptors.values()], skipped: [...skipped].sort(), failedPages };
 }
 
 export interface UpdateResult {

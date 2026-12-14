@@ -70,7 +70,7 @@ Alternativ ohne Build: `command: npx`, `args: ["tsx", "C:/Code/mcp-tls/src/serve
 ## Beispielaufrufe (Agenten-Sicht)
 
 ```
-tabellen_suchen { thema: "Schule Absolventen" }   // mehrere Begriffe: leerzeichengetrennt, UND-verknüpft
+tabellen_suchen { thema: "Schule Absolventen" }   // mehrere Begriffe: leerzeichengetrennt, ODER-verknüpft, gerankt
 → treffer: [{ tabelle_id: "kr001302", titel: "…", verfuegbare_regionen: { "67": "Landkreis Gotha", "90": "Thüringen" }, url_muster: "…" }],
   hinweis: "Die Daten können mit tabelle_abrufen abgerufen werden …"
 

@@ -84,4 +84,5 @@ export interface Catalogue {
   table_ids: Set<string>;
   descriptors: TableDescriptor[];
   skipped: string[]; // nur über nicht unterstützte Endpunkt-Klassen erreichbare Tabellen
+  failedPages: string[]; // beim Scan nicht erreichbare Katalogseiten (Diagnose „verschwindender“ Einträge)
 }

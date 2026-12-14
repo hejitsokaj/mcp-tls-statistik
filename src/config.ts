@@ -18,6 +18,8 @@ export const config = {
   minRequestIntervalMs: 1_000,
   /** Cache-TTL (config.cache_ttl, Standard 24 h, konfigurierbar via Env). */
   cacheTtlMs: Number(process.env.TLS_STATISTIK_CACHE_TTL_MS ?? 24 * 60 * 60 * 1_000),
+  /** Maximale Anzahl Suchtreffer (config.max_search_hits), Env-Override möglich. */
+  maxSearchHits: Number(process.env.TLS_STATISTIK_MAX_SEARCH_HITS ?? 100),
   /** Basis-URL der TLS-Datenbank. */
   baseUrl: "https://statistik.thueringen.de/datenbank/",
   /** Pfad zum Tabellenregister (absolut relativ zur Projektwurzel). */

@@ -2,7 +2,7 @@
 // Regeln SearchRegister, ServeFromCache und FetchLive aus specs/tls-statistik.allium.
 import { fetchPage, type FetchResult } from "./http.js";
 import { parseTablePage } from "./parser.js";
-import { endpointOf, findEntry, hasRegion, matchesQuery, regionNameOf, regionsOf } from "./register.js";
+import { endpointOf, findEntry, hasRegion, matchCount, regionNameOf, regionsOf, splitTerms } from "./register.js";
 import type { RegisterEntry, TableDataJson, TableRow } from "./types.js";
 import type { TableCache } from "./cache.js";
 import { config } from "./config.js";
@@ -19,28 +19,51 @@ export interface SearchResultJson {
   hinweis: string;
 }
 
-/** tabellen_suchen (Regel SearchRegister): leere Treffer sind Hinweis, kein Fehler. */
-export function tabellenSuchen(entries: RegisterEntry[], thema: string, region?: string): SearchResultJson {
-  const treffer = entries
-    .filter((e) => matchesQuery(e, thema) && (region === undefined || hasRegion(e, region)))
-    .map((e) => ({
-      tabelle_id: e.tabelle_id,
-      titel: e.titel,
-      verfuegbare_regionen: e.regionen,
-      url_muster: e.url_muster,
-    }));
+/** tabellen_suchen (Regel SearchRegister): ODER-Suche mit Relevanz-Ranking.
+ *  Leere Treffer sind Hinweis, kein Fehler. */
+export function tabellenSuchen(
+  entries: RegisterEntry[],
+  thema: string,
+  region?: string,
+  maxHits: number = config.maxSearchHits,
+): SearchResultJson {
+  const terms = splitTerms(thema);
+  const scored = entries
+    .filter((e) => region === undefined || hasRegion(e, region))
+    .map((e) => ({ e, score: matchCount(e, terms) }))
+    .filter((s) => s.score > 0);
+  // Beste Treffer zuerst (mehr passende Begriffe = relevanter); bei
+  // Gleichstand bleibt die Registerreihenfolge erhalten (stabiles Sortieren).
+  scored.sort((a, b) => b.score - a.score);
+  const capped = scored.slice(0, maxHits);
+  const treffer = capped.map(({ e }) => ({
+    tabelle_id: e.tabelle_id,
+    titel: e.titel,
+    verfuegbare_regionen: e.regionen,
+    url_muster: e.url_muster,
+  }));
+
   if (treffer.length === 0) {
+    if (terms.length === 0) {
+      return {
+        treffer,
+        hinweis: "Bitte einen oder mehrere Suchbegriffe angeben. Durchsucht werden Titel, Thema und Tags des Registers.",
+      };
+    }
     const themen = [...new Set(entries.map((e) => e.thema).filter((t) => t !== ""))];
     const kurzeThemen = themen.slice(0, 8).join(", ") + (themen.length > 8 ? " u. a." : "");
     return {
-      treffer: [],
+      treffer,
       hinweis: `Keine Tabellen gefunden für „${thema}“. Durchsucht werden Titel, Thema und Tags des Registers. Versuchen Sie andere Suchbegriffe${kurzeThemen !== "" ? ` oder stöbern Sie in den verfügbaren Themen: ${kurzeThemen}` : ""}.`,
     };
   }
-  return {
-    treffer,
-    hinweis: "Die Daten einer Tabelle können mit dem Werkzeug tabelle_abrufen abgerufen werden (tabelle_id und für Gebietstabellen zusätzlich region angeben).",
-  };
+
+  let hinweis =
+    "Die Daten einer Tabelle können mit dem Werkzeug tabelle_abrufen abgerufen werden (tabelle_id und für Gebietstabellen zusätzlich region angeben).";
+  if (scored.length > capped.length) {
+    hinweis += ` Das Ergebnis wurde auf die ${capped.length} besten Treffer begrenzt (insgesamt ${scored.length} Treffer) — bitte bei Bedarf die Suche präzisieren.`;
+  }
+  return { treffer, hinweis };
 }
 
 function availableRegionsHint(e: RegisterEntry): string {

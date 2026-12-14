@@ -141,8 +141,10 @@ entity RegisterEntry {
     -- Derived
     regional: endpoint = portrait
     -- matches_text: black box, case-insensitive, word fragments suffice
-    -- terms: black box, splits the query on whitespace (multiple search terms)
-    matches_query(q): terms(q).all(t => matches_text(title, t) or matches_text(theme, t) or tags.any(x => matches_text(x, t)))
+    -- terms: black box, splits the query on whitespace, deduplicated
+    -- Multiple search terms are OR-combined: the search space is widened,
+    -- the agent does the semantic relevance ranking.
+    matches_query(q): terms(q).any(t => matches_text(title, t) or matches_text(theme, t) or tags.any(x => matches_text(x, t)))
     has_region(r): regions != null and regions.any(b => b.key = r or b.name = r)
 }
 
@@ -204,6 +206,7 @@ config {
     retry_attempts: Integer = 1
     min_request_interval: Duration = 1.second
     cache_ttl: Duration = 24.hours
+    max_search_hits: Integer = 100
     user_agent: String = "tls-statistik-mcp-prototyp/0.1"
 }
 
@@ -238,8 +241,9 @@ default RegisterEntry thueringen_population = {
 ------------------------------------------------------------
 
 -- Tool 1: tabellen_suchen — search the register.
--- Multiple search terms may be passed, separated by whitespace; every term
--- must match (AND). Case-insensitive over title, theme and tags; word
+-- Multiple search terms may be passed, separated by whitespace; terms are
+-- OR-combined (the search space is widened, the agent does the semantic
+-- relevance ranking). Case-insensitive over title, theme and tags; word
 -- fragments suffice. An optional region (key or name from the register)
 -- narrows the hits.
 rule SearchRegister {
@@ -249,6 +253,9 @@ rule SearchRegister {
         for table in RegisterEntries where matches_query(thema) and (region = null or has_region(region)):
             SearchHit.created(outcome: outcome, table: table)
     @guidance
+        -- Hits are ordered by the number of matching terms (best first);
+        -- at most config.max_search_hits are served. When results were
+        -- capped, the hint says so and asks to refine the search.
         -- Empty results are a clear, speaking hint, never an error: suggest
         -- other search terms and the themes available in the register.
         -- Every hit tells the caller to fetch the data via tabelle_abrufen.

@@ -29,7 +29,7 @@ Titeln, verfügbaren Regionen und URL-Mustern. Basis ist `register.json`
 
 | Parameter | Typ | Pflicht | Bedeutung |
 |---|---|---|---|
-| `thema` | String | ja | Suchbegriffe, **leerzeichengetrennt** bei mehreren |
+| `thema` | String | ja | Suchbegriffe, **leerzeichengetrennt** bei mehreren (ODER-verknüpft, gerankt, max. 100 Treffer) |
 | `region` | String | nein | Regionsschlüssel (z. B. `67` = Landkreis Gotha, `90` = Thüringen) oder Regionsname aus dem Register |
 
 ### Output (JSON, als Text-Content)
@@ -51,19 +51,24 @@ Titeln, verfügbaren Regionen und URL-Mustern. Basis ist `register.json`
 - `treffer`: Liste der Treffer; `verfuegbare_regionen` ist `null` bei
   landesweiten Tabellen.
 - `hinweis`: Handlungsanweisung für den Agenten — bei Treffern der Hinweis,
-  die Daten per `tabelle_abrufen` zu holen; bei leeren Treffern ein klarer,
-  sprechender Hinweis mit Suchvorschlägen (max. 8 Beispiel-Themen).
+  die Daten per `tabelle_abrufen` zu holen (plus Begrenzungshinweis, falls
+  das Ergebnis gekappt wurde); bei leeren Treffern ein klarer, sprechender
+  Hinweis mit Suchvorschlägen (max. 8 Beispiel-Themen).
 
 ### Besonderheiten
 
-- **Mehrfach-Suche (UND):** `thema` darf mehrere Begriffe enthalten,
-  leerzeichengetrennt (wie die Suche der TLS-Website selbst: „Mehrere Begriffe
-  bitte mit Leerzeichen trennen"). Ein Treffer muss **alle** Begriffe
-  gleichzeitig erfüllen; jeder Begriff matcht unabhängig in Titel, Thema oder
-  Tags. Beispiel: `"Schule Absolventen"` findet Tabellen, die beide Begriffe
-  (irgendwo) tragen.
-- Groß-/Kleinschreibung ist egal; **Wortbestandteile reichen** („bevölk"
-  findet „Bevölkerung").
+- **Mehrfach-Suche (ODER):** `thema` darf mehrere Begriffe enthalten,
+  leerzeichengetrennt. Die Begriffe sind **ODER-verknüpft** — der Suchraum
+  wird erweitert, die semantische Auswahl relevanter Treffer übernimmt der
+  Agent. Ein Begriff matcht in Titel **oder** Thema **oder** Tags
+  (Wortbestandteile reichen, Groß-/Kleinschreibung egal). Beispiel:
+  `"Schule Absolventen"` liefert Tabellen zu Schulen, zu Absolventen oder
+  beiden.
+- **Ranking:** Treffer sind nach Anzahl übereinstimmender Begriffe sortiert
+  (beste/begriffsreichste zuerst); Gleichstand hält die Registerreihenfolge.
+- **Cap:** maximal 100 Treffer pro Suche (`TLS_STATISTIK_MAX_SEARCH_HITS`);
+  bei Begrenzung nennt der `hinweis` die Gesamtzahl und bittet, die Suche zu
+  präzisieren.
 - Leerer/whitespace-only Suchbegriff: keine Treffer, Hinweis statt Fehler.
 - Mit `region` werden nur Treffer zugelassen, die diese Region führen
   (Schlüssel **oder** Name); landesweite Tabellen werden dann ausgeschlossen.
@@ -167,7 +172,10 @@ Keine Argumente. Konfiguration über `src/config.ts` bzw. Env:
 
 ### Output (Bericht auf stderr/stdout, Exit-Code)
 
-- Fortschritt je Katalogseite; Abschlusszeile mit Anzahl gefundener Tabellen.
+- Fortschritt je Katalogseite; Abschlusszeile mit Anzahl gefundener Tabellen;
+  nicht erreichbare Katalogseiten werden einzeln aufgelistet (Diagnose für
+  „verschwindende“ Einträge: eine nicht erreichbare Blattseite lässt ihre
+  Tabellen im Bericht als verschwunden erscheinen, obwohl sie existieren).
 - Bericht: Quellen (Anzahl Katalogseiten), **geprüft / hinzugefügt /
   verschwunden** (IDs), übersprungene Tabellen (nicht unterstützter
   Endpunkt `Portrait-Zeitreihe.asp`).

@@ -35,6 +35,25 @@
 
 ## Protokoll
 
+### 2026-12-14 — Suche auf ODER-Semantik umgestellt + Verschwinden-Analyse
+- Nutzer-Entscheidung: Mehrfach-Suche ODER-verknüpft (Suchraum erweitern,
+  semantische Ranking übernimmt das LLM) statt UND. Klarstellung: bisher
+  galt UND zwischen den Begriffen, ODER nur innerhalb eines Begriffs über
+  die Felder (Titel/Thema/Tags) — kein Widerspruch, aber unerwünschtes
+  Verhalten.
+- Umgesetzt: Spec (matches_query mit .any, config max_search_hits = 100,
+  Ranking/Cap im @guidance), tools.ts (Rankung nach Anzahl passender
+  Begriffe, stabile Zweitordnung, Cap 100 mit Begrenzungshinweis, Env
+  TLS_STATISTIK_MAX_SEARCH_HITS), server.ts-Beschreibung, Tests (34/34),
+  TOOLS.md, README.
+- Untersuchung „19 verschwunden“ aus dem Nutzer-Lauf (Commit 7edcf70):
+  NeuInDatenbank-Rotation ausgeschlossen (alle 42 NeuInDatenbank-Einträge
+  stehen noch auf der Seite); Arbeitshypothese: nicht erreichbare
+  Katalogseiten (Timeouts) lassen deren Tabellen als verschwunden
+  erscheinen. Scan protokolliert jetzt nicht erreichbare Seiten einzeln
+  (failedPages in Catalogue); Verifikation per Live-Neulauf siehe
+  Folgeeintrag.
+
 ### 2026-12-14 — Mehrfach-Suche + TOOLS.md (Live-Feedback)
 - Nutzer-Beobachtung aus LibreChat-Live-Test: das LLM übergab mehrere
   Stichwörter als Suchparameter; die Tool-Beschreibung war zu ungenau und

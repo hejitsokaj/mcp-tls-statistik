@@ -18,7 +18,7 @@ server.registerTool(
   "tabellen_suchen",
   {
     description:
-      "Durchsucht das Tabellenregister des Thüringer Landesamts für Statistik (TLS) nach Thema. Es können MEHRERE Suchbegriffe leerzeichengetrennt übergeben werden — ein Treffer muss ALLE Begriffe gleichzeitig erfüllen (UND-Verknüpfung). Gesucht werden Titel, Thema und Tags, Groß-/Kleinschreibung ist egal, Wortbestandteile reichen. Optional filtert eine Region (Regionsschlüssel oder Regionsname). Liefert Treffer mit tabelle_id, Titel, verfügbaren Regionen und URL-Muster.",
+      "Durchsucht das Tabellenregister des Thüringer Landesamts für Statistik (TLS) nach Thema. Es können MEHRERE Suchbegriffe leerzeichengetrennt übergeben werden — die Begriffe sind ODER-verknüpft (der Suchraum wird erweitert; wähle daraus die zur Frage passendsten Treffer). Treffer sind nach Anzahl übereinstimmender Begriffe sortiert und auf 100 begrenzt. Gesucht werden Titel, Thema und Tags, Groß-/Kleinschreibung ist egal, Wortbestandteile reichen. Optional filtert eine Region (Regionsschlüssel oder Regionsname). Liefert Treffer mit tabelle_id, Titel, verfügbaren Regionen und URL-Muster.",
     inputSchema: {
       thema: z
         .string()

@@ -49,24 +49,33 @@ export function regionsOf(e: RegisterEntry): RegionBinding[] {
   return Object.entries(e.regionen).map(([key, name]) => ({ key, name }));
 }
 
+/** terms der Spec: Suchbegriffe an Whitespace zerlegen, deduplizieren, lowercase. */
+export function splitTerms(q: string): string[] {
+  return [...new Set(q.toLowerCase().split(/\s+/).map((t) => t.trim()).filter((t) => t.length > 0))];
+}
+
+/** Ein einzelner Suchbegriff gegen Titel, Thema und Tags (case-insensitiv, Wortbestandteile reichen). */
+export function termMatches(e: RegisterEntry, term: string): boolean {
+  return (
+    e.titel.toLowerCase().includes(term) ||
+    e.thema.toLowerCase().includes(term) ||
+    e.tags.some((t) => t.toLowerCase().includes(term))
+  );
+}
+
+/** Anzahl der auf die Tabelle passenden Begriffe (Relevanz-Ranking der Suche). */
+export function matchCount(e: RegisterEntry, terms: string[]): number {
+  return terms.reduce((n, t) => (termMatches(e, t) ? n + 1 : n), 0);
+}
+
 /**
- * matches_query der Spec: mehrere Suchbegriffe, leerzeichengetrennt (UND-verknüpft);
- * jeder Begriff muss irgendwo matchen. Groß-/Kleinschreibung egal, Wortbestandteile
- * reichen. Gesucht werden Titel, Thema und Tags.
+ * matches_query der Spec: mehrere Suchbegriffe, leerzeichengetrennt,
+ * ODER-verknüpft — der Suchraum wird erweitert, die semantische
+ * Relevanzbewertung übernimmt der Agent. Leerer Suchbegriff: kein Treffer.
  */
 export function matchesQuery(e: RegisterEntry, q: string): boolean {
-  const terms = q
-    .toLowerCase()
-    .split(/\s+/)
-    .map((t) => t.trim())
-    .filter((t) => t.length > 0);
-  if (terms.length === 0) return false; // leerer Suchbegriff: kein Treffer (Hinweis folgt)
-  return terms.every(
-    (term) =>
-      e.titel.toLowerCase().includes(term) ||
-      e.thema.toLowerCase().includes(term) ||
-      e.tags.some((t) => t.toLowerCase().includes(term)),
-  );
+  const terms = splitTerms(q);
+  return terms.length > 0 && terms.some((t) => termMatches(e, t));
 }
 
 /** has_region der Spec: Regionsschlüssel oder Regionsname aus dem Register. */
