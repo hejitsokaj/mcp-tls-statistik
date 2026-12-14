@@ -1,0 +1,364 @@
+-- allium: 3
+-- Specification: tls-statistik — MCP server prototype for the Thuringian
+-- Office for Statistics (TLS) data tables on statistik.thueringen.de.
+-- Source of intent: konzept-tls-mcp-prototyp-brief-fuer-vibe-code.md
+-- Two capabilities: find tables via a register (tabellen_suchen),
+-- fetch a selected table live (tabelle_abrufen). Fully deterministic:
+-- no LLM calls, no embeddings, no database server.
+
+------------------------------------------------------------
+-- External Entities
+------------------------------------------------------------
+
+-- The LLM agent on the other side of the MCP boundary (e.g. via LibreChat,
+-- stdio transport). Governed outside this specification.
+external entity LlmAgent {}
+
+------------------------------------------------------------
+-- Value Types
+------------------------------------------------------------
+
+value RegionBinding {
+    key: String              -- regional code, e.g. "67" = Landkreis Gotha, "90" = Thuringia, 5-digit = municipality
+    name: String
+}
+
+value Cell {
+    column: String           -- column label, taken verbatim from the table header
+    value: Decimal?          -- numeric value; null when the value is suppressed
+    locked: Boolean          -- true when the page showed "-" or "." (suppressed value)
+}
+
+value Row {
+    period: String           -- normalised period; school years like "1994/95" stay strings
+    cells: List<Cell>
+}
+
+value ParsedTable {
+    rows: List<Row>
+    notes: List<String>      -- footnotes and explanation blocks (reference dates, counting-rule changes, census adjustments)
+}
+
+value HtmlPage {
+    url: String
+    content: String          -- decoded page content, umlauts intact
+}
+
+------------------------------------------------------------
+-- Contracts
+------------------------------------------------------------
+
+contract TlsHttpSource {
+    fetch_page: (url: String) -> HtmlPage?
+
+    @invariant RateLimited
+        -- At most one request per second is sent to statistik.thueringen.de
+        -- (config.min_request_interval).
+
+    @invariant TimeoutAndSingleRetry
+        -- Each request uses config.request_timeout; on failure exactly
+        -- config.retry_attempts retry is performed before giving up (null).
+
+    @invariant PoliteUserAgent
+        -- Every request announces config.user_agent.
+
+    @invariant CharsetDecoded
+        -- Response bytes are decoded using the page's actual character set
+        -- (expected Windows-1252 or ISO-8859-1, to be verified); umlauts and
+        -- labels arrive intact, never mojibake.
+}
+
+contract TablePageParser {
+    parse_data_table: (page: HtmlPage) -> ParsedTable?
+
+    @invariant OnlyTheDataTable
+        -- Only the data table (the table with a period column) is parsed.
+        -- The exact selection rule is developed against the fixtures and
+        -- documented in code; statewide pages (TabAnzeige) may have a
+        -- different layout and get their own selection rule.
+
+    @invariant ColumnsVerbatim
+        -- Column labels are taken 1:1 from the table header, never
+        -- renamed or reinterpreted.
+
+    @invariant NotesExtracted
+        -- Footnotes and explanation blocks of the page are extracted as notes.
+
+    @invariant NumberNormalisation
+        -- Thousands separators are removed; decimal commas become decimal
+        -- points; values are numeric.
+
+    @invariant LockedValuesNull
+        -- "-" and "." mean a suppressed value: value = null and locked = true.
+
+    @invariant PeriodsPreserved
+        -- Periods are normalised; school years such as "1994/95" remain strings.
+}
+
+------------------------------------------------------------
+-- Entities and Variants
+------------------------------------------------------------
+
+-- One register entry per table (register.json, hand-maintained in the
+-- prototype; a nightly updater is a later stage). The register file also
+-- carries last_checked and status fields, maintained outside this spec.
+entity RegisterEntry {
+    table_id: String          -- e.g. "kr001302"
+    endpoint: portrait | tab_anzeige
+    title: String            -- e.g. "Absolvierende/Abgehende allgemeinbildender Schulen nach Abschlussarten"
+    theme: String            -- e.g. "Bildung und Schule"
+    tags: Set<String>
+    url_pattern: String      -- absolute URL, "{region}" placeholder for portrait entries
+    regions: Set<RegionBinding>?   -- null for statewide tables
+
+    -- Derived
+    regional: endpoint = portrait
+    -- matches_text: black box, case-insensitive, word fragments suffice
+    matches_query(q): matches_text(title, q) or matches_text(theme, q) or tags.any(t => matches_text(t, q))
+    has_region(r): regions != null and regions.any(b => b.key = r or b.name = r)
+}
+
+-- endpoint class A: portrait — regional view via portrait.asp, one table,
+-- one region, time series over years (region key or name required).
+-- endpoint class B: tab_anzeige — statewide table via TabAnzeige.asp,
+-- no region parameter (regions is null).
+
+entity SearchOutcome {
+    query: String
+    region: String?
+    hits: SearchHit with outcome = this
+    is_empty: hits.count = 0
+}
+
+entity SearchHit {
+    outcome: SearchOutcome
+    table: RegisterEntry
+}
+
+entity TableData {
+    table: RegisterEntry
+    region: String?           -- absent for statewide tables
+    region_name: String?      -- absent for statewide tables
+    rows: List<Row>           -- full table snapshot; year filtering happens at serving time
+    notes: List<String>       -- mandatory: subject-matter caveats
+    source_url: String        -- mandatory: citation source
+    retrieved_at: Timestamp    -- mandatory: retrieval timestamp
+}
+
+entity CacheEntry {
+    table: RegisterEntry
+    region: String?
+    user_context: String?     -- MCP client user identifier, when supplied
+    payload: TableData
+    stored_at: Timestamp
+    fresh: stored_at + config.cache_ttl > now
+}
+
+------------------------------------------------------------
+-- Config
+------------------------------------------------------------
+
+config {
+    request_timeout: Duration = 10.seconds
+    retry_attempts: Integer = 1
+    min_request_interval: Duration = 1.second
+    cache_ttl: Duration = 24.hours
+    user_agent: String = "tls-statistik-mcp-prototyp/0.1"
+}
+
+------------------------------------------------------------
+-- Defaults
+------------------------------------------------------------
+
+-- Seed content of the register (both entries from the brief's pre-check).
+
+default RegisterEntry gotha_school_leavers = {
+    table_id: "kr001302",
+    endpoint: portrait,
+    title: "Absolvierende/Abgehende allgemeinbildender Schulen nach Abschlussarten",
+    theme: "Bildung und Schule",
+    tags: { "Schule", "Abschluss", "Bildung", "Absolventen" },
+    url_pattern: "https://statistik.thueringen.de/datenbank/portrait.asp?TabelleID=kr001302&nr={region}&daten=jahr",
+    regions: { { key: "67", name: "Landkreis Gotha" }, { key: "90", name: "Thüringen" } }
+}
+
+default RegisterEntry thueringen_population = {
+    table_id: "zr000101",
+    endpoint: tab_anzeige,
+    title: "Bevölkerung und Einwohner je km² am 31.12.",
+    theme: "Bevölkerung",
+    tags: { "Bevölkerung", "Thüringen" },
+    url_pattern: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr000101",
+    regions: null
+}
+
+------------------------------------------------------------
+-- Rules
+------------------------------------------------------------
+
+-- Tool 1: tabellen_suchen — search the register.
+-- Case-insensitive over title, theme and tags; word fragments suffice.
+-- An optional region (key or name from the register) narrows the hits.
+rule SearchRegister {
+    when: SearchTables(agent, thema, region?)
+    ensures:
+        let outcome = SearchOutcome.created(query: thema, region: region)
+        for table in RegisterEntries where matches_query(thema) and (region = null or has_region(region)):
+            SearchHit.created(outcome: outcome, table: table)
+    @guidance
+        -- Empty results are a clear, speaking hint, never an error: suggest
+        -- other search terms and the themes available in the register.
+        -- Every hit tells the caller to fetch the data via tabelle_abrufen.
+}
+
+-- Tool 2: tabelle_abrufen — serve from a fresh cache entry when present.
+rule ServeFromCache {
+    when: FetchTable(agent, table_id, region?, start_year?, end_year?, user_context?)
+    let entry = RegisterEntry{table_id: table_id}
+    requires: exists entry
+    let cached = CacheEntry{table: entry, region: region, user_context: user_context}
+    requires: exists cached and cached.fresh
+    ensures: TableServed(cached.payload, start_year, end_year)
+    @guidance
+        -- start_year/end_year filter the served rows exactly as in the live
+        -- path; the cache payload always holds the full table.
+}
+
+-- Tool 2: tabelle_abrufen — fetch live, parse, cache, serve.
+rule FetchLive {
+    when: FetchTable(agent, table_id, region?, start_year?, end_year?, user_context?)
+    let entry = RegisterEntry{table_id: table_id}
+    requires: exists entry
+    let cached = CacheEntry{table: entry, region: region, user_context: user_context}
+    requires: not exists cached or not cached.fresh
+    requires: entry.regional implies (region != null and entry.has_region(region))
+    requires: not entry.regional implies region = null
+    let url = build_url(entry, region)
+    let page = fetch_page(url)
+    requires: page != null
+    let parsed = parse_data_table(page)
+    requires: parsed != null
+    ensures:
+        let data = TableData.created(
+            table: entry,
+            region: region,
+            region_name: region_name_for(entry, region),
+            rows: parsed.rows,
+            notes: parsed.notes,
+            source_url: url,
+            retrieved_at: now
+        )
+        CacheEntry.created(table: entry, region: region, user_context: user_context, payload: data, stored_at: now)
+        TableServed(data, start_year, end_year)
+    @guidance
+        -- build_url replaces "{region}" in the URL pattern (Portrait) and
+        -- ignores the region for TabAnzeige patterns (none present).
+        -- A null page means the request failed even after the single retry:
+        -- report as a speaking MCP error (HTTP status included).
+        -- A null parsed table means "page structure changed" — tell the
+        -- caller to have the register checked.
+        -- start_year/end_year filter rows after parsing; a school year is
+        -- matched by its start year.
+}
+
+------------------------------------------------------------
+-- Invariants
+------------------------------------------------------------
+
+invariant CacheKeyUniqueness {
+    for a in CacheEntries:
+        for b in CacheEntries:
+            a != b implies not (a.table = b.table and a.region = b.region and a.user_context = b.user_context)
+}
+
+------------------------------------------------------------
+-- Surfaces
+------------------------------------------------------------
+
+-- Tool 1 boundary: tabellen_suchen.
+surface TableSearch {
+    facing agent: LlmAgent
+
+    context outcome: SearchOutcome
+
+    exposes:
+        outcome.query
+        outcome.is_empty
+        for hit in outcome.hits:
+            hit.table.table_id
+            hit.table.title
+            hit.table.regions
+            hit.table.url_pattern
+
+    provides:
+        SearchTables(agent, thema, region?)
+
+    @guarantee EmptySearchIsHintNotError
+        -- A search without matches returns a clear, speaking hint, never an error.
+
+    @guarantee DeterministicWithoutLlm
+        -- No LLM calls, no embeddings, no database server.
+
+    @guidance
+        -- Available regions are exposed per hit; statewide tables have none.
+        -- The transport is MCP over stdio; the client is e.g. LibreChat.
+}
+
+-- Tool 2 boundary: tabelle_abrufen.
+surface ServedTable {
+    facing agent: LlmAgent
+
+    context data: TableData
+
+    exposes:
+        data.table.table_id
+        data.table.title
+        data.region
+        data.region_name
+        for row in data.rows:
+            row.period
+            row.cells
+        data.notes
+        data.source_url
+        data.retrieved_at
+
+    provides:
+        FetchTable(agent, table_id, region?, start_year?, end_year?, user_context?)
+
+    contracts:
+        fulfils TlsHttpSource
+        fulfils TablePageParser
+
+    @guarantee EveryResponseCitesSource
+        -- Every served table carries source_url, retrieved_at and notes, so
+        -- the agent can quote origin and subject-matter caveats. region and
+        -- region_name are absent for statewide tables.
+
+    @guarantee SpeakingErrors
+        -- Rejections carry understandable messages: unknown table_id,
+        -- unknown region, region supplied for a statewide table, missing
+        -- region for a regional table, HTTP failure, or "page structure
+        -- changed — check the register".
+
+    @guarantee UserScopedCache
+        -- Cache keys include the user context when the MCP client supplies
+        -- one; without one a global cache is used, which MUST become
+        -- user-scoped before production (target-infrastructure rule).
+
+    @guarantee DeterministicWithoutLlm
+        -- No LLM calls, no embeddings, no database server.
+
+    @guidance
+        -- user_context is transport-level session context supplied by the
+        -- MCP client, not an agent argument. start_year/end_year filter the
+        -- served rows in both the live and the cached path.
+}
+
+------------------------------------------------------------
+-- Open Questions
+------------------------------------------------------------
+
+open question "URL verification — which URL patterns really exist on the catalogue pages (sachliche Suche, regionale Suche), and which deviations from the two endpoint classes are there? Resolve during the verification step and document in the README."
+open question "Does portrait.asp work without the additional parameters (auswahl, Aevas2, ersterAufruf, AnzeigeAuswahl, fontgr, SZDT)? Try out and record in the README."
+open question "Is zr000101 the best statewide seed table, or should a better-fitting statewide table from the verification step replace it in the register?"
+open question "Which character encoding do the pages actually use (Windows-1252 vs. ISO-8859-1)? Verify and document in the README."

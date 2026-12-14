@@ -1,0 +1,179 @@
+# PLAN — Implementierung tls-statistik MCP-Server (Prototyp)
+
+Basis: `konzept-tls-mcp-prototyp-brief-für-vibe-code.md` (Auftrag) und
+`specs/tls-statistik.allium` (verhaltensbezogene Spezifikation, Allium v3,
+Englisch). Dieser Plan ist das Arbeitsprogramm für die Umsetzung; jede Phase
+endet mit den genannten Abnahmekriterien (AK).
+
+## Entscheidungen
+
+| Thema | Entscheidung |
+|---|---|
+| Sprache/Runtime | TypeScript, Node.js, `@modelcontextprotocol/sdk` (stdio-Transport) |
+| Spec | `specs/tls-statistik.allium`, Inhalte Englisch; Werkzeugnamen des Briefs (`tabellen_suchen`, `tabelle_abrufen`) bleiben unberührt |
+| Datenquelle | Nur statistik.thueringen.de; GENESIS bewusst außer Ansatz |
+| Register | `register.json`, Feldnamen wie im Brief (`tabelle_id`, `endpunkt`, `titel`, `thema`, `regionen`, `tags`, `url_muster`, `zuletzt_geprueft`, `status`); im Prototyp von Hand gepflegt |
+| Spec-Validierung | Allium-CLI ist aktuell nicht installiert; Spec wurde manuell gegen die Sprachreferenz geprüft. Sobald CLI verfügbar: `allium`-Strukturcheck nachziehen (siehe Phase 9) |
+
+## Repo-Struktur (Ziel)
+
+```text
+mcp-tls/
+  specs/tls-statistik.allium
+  PLAN.md
+  SESSIONS.md
+  package.json
+  tsconfig.json
+  register.json
+  src/
+    server.ts        # MCP-Server, beide Tools, Fehlermeldungen
+    register.ts      # Register laden/ durchsuchen
+    http.ts          # GET mit Timeout, Retry, Rate-Limit, User-Agent, Dekodierung
+    parser.ts        # HTML-Parsing (eigene Einheit), Selektionsregeln pro Endpunktklasse
+    cache.ts         # TTL-Cache, Schlüssel aus URL + Region + Nutzerkontext
+  tests/
+    parser.test.ts
+    tools.test.ts
+    fixtures/
+      kr001302_gotha.html
+      zr000101_thueringen.html
+  README.md
+```
+
+## Spec-Mapping
+
+| Spec-Konstrukt | Modul |
+|---|---|
+| `contract TlsHttpSource` (Rate-Limit, Timeout/Retry, User-Agent, Charset) | `src/http.ts` |
+| `contract TablePageParser` (nur Datentabelle, Spalten 1:1, Fußnoten, Zahlen, gesperrte Werte, Zeiträume) | `src/parser.ts` |
+| `entity RegisterEntry` + Defaults (`kr001302`, `zr000101`) | `register.json` + `src/register.ts` |
+| `rule SearchRegister` / `surface TableSearch` | Tool `tabellen_suchen` in `src/server.ts` + `src/register.ts` |
+| `rule ServeFromCache`, `rule FetchLive` / `surface ServedTable` | Tool `tabelle_abrufen` in `src/server.ts` |
+| `entity CacheEntry`, `config.cache_ttl`, Invariante `CacheKeyUniqueness` | `src/cache.ts` |
+| `@guarantee SpeakingErrors` | Fehlerpfade in `src/server.ts` |
+| `config` (Timeout 10 s, 1 Retry, 1 req/s, TTL 24 h, User-Agent) | Konfiguration in `src/http.ts` / `src/cache.ts`, im README dokumentiert |
+
+## Phasen
+
+### Phase 0 — Projekt-Setup
+- `package.json`, `tsconfig.json`, Testrunner (z. B. Vitest), SDK-Abhängigkeit.
+- **AK:** `npm test` läuft leer-grün, `npm run build` kompiliert.
+
+### Phase 1 — URL- und Quellen-Verifikation (Verifikationsauftrag des Briefs)
+Vor der Parser-Arbeit die URL-Muster selbst verifizieren — die Muster sind
+Arbeitsgrundlage, nicht gegeben:
+- Katalogseiten „Sachliche Suche" und „Regionale Suche" durchgehen, vorgefundene
+  URL-Muster mit den beiden Klassen (portrait.asp, TabAnzeige.asp) vergleichen,
+  Abweichungen/Sonderfälle notieren.
+- `portrait.asp` ohne die Zusatzparameter (`auswahl`, `Aevas2`, `ersterAufruf`,
+  `AnzeigeAuswahl`, `fontgr`, `SZDT`) aufrufen und festhalten, ob die Seite
+  auskommt.
+- Zeichenkodierung der Seiten prüfen (Vermutung Windows-1252/ISO-8859-1).
+- Eignung von `zr000101` als landesweite Starttabelle prüfen; ggf. im Register
+  durch eine besser passende Tabelle ersetzen (Spec-Default `thueringen_population`
+  mit /tend nachziehen).
+- robots.txt: generisches Crawling erlaubt —tgl. prüfen und dokumentieren.
+- **AK:** Ergebnisse im README (Abschnitt „URL-Verifikation") festgehalten; die
+  vier `open question`s der Spec sind beantwortet und per `/tend` aus der Spec
+  entfernt. Genauer One-Request-pro-Sekunde beim Verifizieren einhalten.
+
+### Phase 2 — Fixtures
+- `tests/fixtures/kr001302_gotha.html`: Live-Seite
+  `portrait.asp?TabelleID=kr001302&nr=67&daten=jahr` einmalig speichern (bytengenau).
+- `tests/fixtures/zr000101_thueringen.html`: `TabAnzeige.asp?tabelle=zr000101`.
+- **AK:** Beide Dateien im Repo, Feldstudien zu Layout-Unterschieden notiert
+  (Portrait vs. TabAnzeige), Tests laufen offline gegen die Fixtures.
+
+### Phase 3 — Register
+- `register.json` mit den beiden Starteinträgen gemäß Brief (kr001302, zr000101),
+  inkl. `zuletzt_geprueft` (Datum der Verifikation) und `status: "aktiv"`.
+- `src/register.ts`: Laden + Suche (`matches_query`: Titel, Thema, Tags;
+  Groß-/Kleinschreibung ignorieren, Wortbestandteile reichen; optionale
+  Region filtert über Schlüssel oder Namen — Spec: `matches_query`, `has_region`).
+- **AK:** AK 4 — `tabellen_suchen("Schule")` findet `kr001302`,
+  `tabellen_suchen("Bevölkerung")` findet `zr000101` (Unit-Test).
+
+### Phase 4 — HTTP-Schicht (TlsHttpSource)
+- GET mit Timeout 10 s, genau 1 Retry, sprechender User-Agent
+  `tls-statistik-mcp-prototyp/0.1`, höchstens 1 Request/s gegen den Host
+  (Serialisierung der Requests), Dekodierung gemäß Seiten-Encoding.
+- **AK:** Konfigurierbare Werte entsprechen dem `config`-Block der Spec;
+  Verhalten mit gelocktem Fake-Transport getestet (kein echter Host-Call in
+  Unit-Tests); Encoding-Dekodierung anhand der Fixtures verifiziert (Umlaute
+  intakt).
+
+### Phase 5 — Parser (TablePageParser)
+- Selektionsregel „Datentabelle = Tabelle mit Zeitraumspalte" gegen Fixture
+  kr001302 entwickeln und im Code dokumentieren; separate Selektionsregel für
+  TabAnzeige gegen Fixture zr000101.
+- Umsetzung aller Parser-Invarianten der Spec: Spaltenbeschriftungen 1:1,
+  Fußnoten/Erläuterungen als `hinweise`, Tausenderpunkte entfernen, Komma→Punkt,
+  `-`/`.` → `null` + Kennzeichnung `gesperrt`, Schuljahre als String,
+  `startjahr`/`endjahr`-Filter (Schuljahr nach Startjahr gemappt).
+- **AK:** AK 1, 2, 3 — Fixture-Test kr001302 mit den erwarteten Werten
+  (2023/24: 1231/126/192/565/348; 2024/25: 1287/116/235/573/363; 2010/11:
+  877; 1997/98: 2135 Insgesamt), Summenprobe je Schuljahr als Assertion.
+
+### Phase 6 — Cache
+- TTL-Cache (Standard 24 h, konfigurierbar), Schlüssel aus URL + Region
+  (+ Nutzerkennung, wenn der MCP-Client eine übermittelt). Invariante
+  `CacheKeyUniqueness` der Spec beachten: kein zweiter Eintrag mit gleichem
+  Schlüssel.
+- Ohne Nutzerkennung: globaler Cache zulässig, im Code deutlich kommentieren,
+  dass in Produktion auf user-scoped umgestellt werden MUSS
+  (Spec-`@guarantee UserScopedCache`).
+- **AK:** Unit-Tests: Treffer aus dem Cache, Ablauf nach TTL, unterschiedliche
+  Nutzerkontexte bekommen unterschiedliche Einträge.
+
+### Phase 7 — MCP-Server
+- `src/server.ts`: stdio-Transport, beide Tools mit Parametern gemäß Brief;
+  Pflichtfelder jeder `tabelle_abrufen`-Antwort: `quelle`, `abrufdatum`,
+  `hinweise` (Spec-`@guarantee EveryResponseCitesSource`); `region`/`region_name`
+  entfallen bei landesweiten Tabellen.
+- Parameter- und Fehlerpfade (Spec-`@guarantee SpeakingErrors`): unbekannte
+  `tabelle_id`, unbekannte `region`, Region angegeben für landesweite Tabelle /
+  fehlend für Gebietstabelle, HTTP-Fehler, „Seitenstruktur geändert — Register
+  prüfen".
+- Leere Suchtreffer: klarer, sprechender Hinweis, kein Fehler
+  (`@guarantee EmptySearchIsHintNotError`).
+- **AK:** Tool-Signaturen im README; Fehlerpfade als Unit-Tests abgedeckt.
+
+### Phase 8 — Test-Vollständigkeit & Live-Smoke
+- AK 6: Parser-Test gegen zr000101-Fixture (Titel, Zeiträume, Plausibilität:
+  Bevölkerung Thüringen 31.12.2023 in der Größenordnung 2,1–2,2 Mio.).
+- AK 5: Live-Smoke-Test `tabelle_abrufen("kr001302", "67")` liefert dieselben
+  Werte wie der Fixture-Test (manuell oder als markierter Live-Test, per Default
+  übersprungen).
+- **AK:** AK 1–7 des Briefs vollständig erfüllt; `npm test` grün.
+
+### Phase 9 — README & Abschluss
+- README: Konfiguration, Start für LibreChat (stdio), Beispielaufrufe,
+  Abschnitt „URL-Verifikation" (Ergebnis von Phase 1), Umgang mit den
+  Endpunktklassen, bekannte Abweichungen/Sonderfälle.
+- Allium-Loop-Abschluss: Spec-`open question`s leer, Tests grün,
+  `/weed`-Gegenprobe (Spec ↔ Code). Wenn Allium-CLI inzwischen installiert:
+  Strukturcheck der Spec und Obligationen-Vergleich (`allium plan`) nachziehen.
+- **AK:** AK 7 erfüllt; SESSIONS.md fortgeschrieben; Arbeit committet.
+
+## Testmatrix (Brief ↔ Plan)
+
+| Brief-AK | Test | Phase |
+|---|---|---|
+| 1 — Fixture kr001302 | `parser.test.ts` (offline) | 2, 5 |
+| 2 — erwartete Werte | `parser.test.ts` | 5 |
+| 3 — Summenprobe | `parser.test.ts` | 5 |
+| 4 — tabellen_suchen | `tools.test.ts` | 3 |
+| 5 — Live-Smoke | Live-Test (manuell/markiert) | 8 |
+| 6 — Fixture zr000101 | `parser.test.ts` | 2, 8 |
+| 7 — URL-Verifikation im README | README-Abschnitt | 1, 9 |
+
+## Verbindliche Regeln für die Umsetzung
+
+- Nicht an Test-Erwartungen drehen, um sie grün zu bekommen — wenn ein Test
+  falsch erscheint, Spec prüfen (/tend) und klären.
+- Höchstens 1 Request/s gegen statistik.thueringen.de, auch bei manueller
+  Verifikation (Phase 1).
+- Kein LLM-Aufruf, kein Embedding, kein Datenbankserver im Server
+  (`@guarantee DeterministicWithoutLlm`).
+- Spätere Ausbaustufen (Register-Updater, PDF-Berichte, GENESIS-Zweitquelle)
+  bewusst NICHT bauen.
