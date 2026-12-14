@@ -90,3 +90,8 @@
 - Offen: Allium-CLI-Strukturcheck nach Installation; erneuter Live-Lauf von
   register:update zur Bestätigung „keine Änderungen — kein Commit"
   (idempotent, dauert ~30 min); Portrait-Zeitreihe-Endpunkt ggf. später.
+- Nachbesserung nach dem Register-Lauf: Tools-Tests nutzen ein fixes
+  Testregister (unabhängig vom Live-Register); Hinweistexte gekürzt
+  (max. 8 Themen im Leertreffer-Hinweis, 5 Beispiele im
+  tabelle_id-Fehler), damit die Antworten bei großem Register kompakt
+  bleiben; `npm test` schließt tests/live/ nun aus.

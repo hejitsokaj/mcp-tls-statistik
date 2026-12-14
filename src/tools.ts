@@ -31,9 +31,10 @@ export function tabellenSuchen(entries: RegisterEntry[], thema: string, region?:
     }));
   if (treffer.length === 0) {
     const themen = [...new Set(entries.map((e) => e.thema).filter((t) => t !== ""))];
+    const kurzeThemen = themen.slice(0, 8).join(", ") + (themen.length > 8 ? " u. a." : "");
     return {
       treffer: [],
-      hinweis: `Keine Tabellen gefunden für „${thema}“. Durchsucht werden Titel, Thema und Tags des Registers. Versuchen Sie andere Suchbegriffe${themen.length > 0 ? ` oder stöbern Sie in den verfügbaren Themen: ${themen.join(", ")}` : ""}.`,
+      hinweis: `Keine Tabellen gefunden für „${thema}“. Durchsucht werden Titel, Thema und Tags des Registers. Versuchen Sie andere Suchbegriffe${kurzeThemen !== "" ? ` oder stöbern Sie in den verfügbaren Themen: ${kurzeThemen}` : ""}.`,
     };
   }
   return {
@@ -117,10 +118,13 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
 
   const entry = findEntry(entries, tabelle_id);
   if (!entry) {
-    const verfuegbar = entries.map((e) => `${e.tabelle_id} (${e.titel})`).join("; ");
+    const beispiele = entries
+      .slice(0, 5)
+      .map((e) => `${e.tabelle_id} (${e.titel})`)
+      .join("; ");
     return {
       ok: false,
-      fehler: `Unbekannte tabelle_id „${tabelle_id}“. Im Register vorhanden: ${verfuegbar}. Nutzen Sie tabellen_suchen, um passende Tabellen zu finden.`,
+      fehler: `Unbekannte tabelle_id „${tabelle_id}“. Im Register sind ${entries.length} Tabellen, z. B.: ${beispiele}. Nutzen Sie tabellen_suchen, um passende Tabellen zu finden.`,
     };
   }
 

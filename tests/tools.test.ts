@@ -1,14 +1,38 @@
 // Werkzeug-Tests — Abnahmekriterium 4 des Briefs plus Fehler- und Cache-Pfade.
+// Festes Testregister (die zwei Seed-Einträge), unabhängig vom Live-Register,
+// das der Update-Befehl verändert.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TableCache } from "../src/cache.js";
-import { loadRegister } from "../src/register.js";
 import { tabellenSuchen, tabelleAbrufen } from "../src/tools.js";
 import type { FetchResult, } from "../src/http.js";
-import type { HtmlPage } from "../src/types.js";
+import type { HtmlPage, RegisterEntry } from "../src/types.js";
 
-const registerPath = new URL("../register.json", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
-const entries = loadRegister(registerPath);
+const entries: RegisterEntry[] = [
+  {
+    tabelle_id: "kr001302",
+    endpunkt: "portrait.asp",
+    titel: "Absolvierende/Abgehende allgemeinbildender Schulen nach Abschlussarten",
+    thema: "Bildung und Schule",
+    regionen: { "67": "Landkreis Gotha", "90": "Thüringen" },
+    tags: ["Schule", "Abschluss", "Bildung", "Absolventen"],
+    url_muster:
+      "https://statistik.thueringen.de/datenbank/portrait.asp?TabelleID=kr001302&nr={region}&daten=jahr",
+    zuletzt_geprueft: "2026-12-14",
+    status: "aktiv",
+  },
+  {
+    tabelle_id: "zr000101",
+    endpunkt: "TabAnzeige.asp",
+    titel: "Bevölkerung und Einwohner je km² am 31.12.",
+    thema: "Bevölkerung",
+    regionen: null,
+    tags: ["Bevölkerung", "Thüringen"],
+    url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr000101",
+    zuletzt_geprueft: "2026-12-14",
+    status: "aktiv",
+  },
+];
 
 const GOtha_URL = "https://statistik.thueringen.de/datenbank/portrait.asp?TabelleID=kr001302&nr=67&daten=jahr";
 const ZR_URL = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr000101";
