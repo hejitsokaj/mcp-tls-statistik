@@ -14,6 +14,10 @@
 -- stdio transport). Governed outside this specification.
 external entity LlmAgent {}
 
+-- The operator running the register update CLI command
+-- (e.g. `npm run register:update`). Governed outside this specification.
+external entity Operator {}
+
 ------------------------------------------------------------
 -- Value Types
 ------------------------------------------------------------
@@ -42,6 +46,22 @@ value ParsedTable {
 value HtmlPage {
     url: String
     content: String          -- decoded page content, umlauts intact
+}
+
+value TableDescriptor {
+    table_id: String
+    endpoint: Endpoint
+    title: String
+    theme: String?         -- null when the catalogue gives no theme context
+    tags: Set<String>?     -- null when the catalogue gives no tags
+    url_pattern: String
+    regions: Set<RegionBinding>?   -- null when the catalogue gives no region selection
+}
+
+value Catalogue {
+    sources: List<String>     -- catalogue URLs consulted ("Sachliche Suche", "Regionale Suche", "Kürzlich bereitgestellte Daten")
+    table_ids: Set<String>    -- all table_ids discovered on the catalogues
+    descriptors: List<TableDescriptor>
 }
 
 ------------------------------------------------------------
@@ -96,6 +116,12 @@ contract TablePageParser {
 }
 
 ------------------------------------------------------------
+-- Enumerations
+------------------------------------------------------------
+
+enum Endpoint { portrait | tab_anzeige }
+
+------------------------------------------------------------
 -- Entities and Variants
 ------------------------------------------------------------
 
@@ -104,12 +130,13 @@ contract TablePageParser {
 -- carries last_checked and status fields, maintained outside this spec.
 entity RegisterEntry {
     table_id: String          -- e.g. "kr001302"
-    endpoint: portrait | tab_anzeige
+    endpoint: Endpoint
     title: String            -- e.g. "Absolvierende/Abgehende allgemeinbildender Schulen nach Abschlussarten"
     theme: String            -- e.g. "Bildung und Schule"
     tags: Set<String>
     url_pattern: String      -- absolute URL, "{region}" placeholder for portrait entries
     regions: Set<RegionBinding>?   -- null for statewide tables
+    last_verified: Timestamp?     -- register.json field zuletzt_geprueft; set by RefreshRegister
 
     -- Derived
     regional: endpoint = portrait
@@ -152,6 +179,19 @@ entity CacheEntry {
     payload: TableData
     stored_at: Timestamp
     fresh: stored_at + config.cache_ttl > now
+}
+
+entity RegisterUpdateReport {
+    run_at: Timestamp
+    sources: List<String>     -- catalogue URLs consulted
+    changes: RegisterChange with report = this
+    has_changes: changes.count > 0
+}
+
+entity RegisterChange {
+    report: RegisterUpdateReport
+    table: RegisterEntry
+    kind: checked | added | missing
 }
 
 ------------------------------------------------------------
@@ -261,9 +301,64 @@ rule FetchLive {
         -- matched by its start year.
 }
 
+-- CLI command (e.g. npm run register:update): scan the TLS catalogue
+-- pages, refresh and extend the register, report and commit the changes.
+rule RefreshRegister {
+    when: UpdateRegister(operator)
+    let catalogue = scan_catalogues()
+    requires: catalogue != null
+    ensures:
+        let report = RegisterUpdateReport.created(run_at: now, sources: catalogue.sources)
+        for d in catalogue.descriptors:
+            let existing = RegisterEntry{table_id: d.table_id}
+            if exists existing:
+                existing.title = d.title
+                existing.theme = d.theme ?? existing.theme
+                existing.tags = d.tags ?? existing.tags
+                existing.last_verified = now
+                RegisterChange.created(report: report, table: existing, kind: checked)
+            else:
+                let entry = RegisterEntry.created(
+                    table_id: d.table_id,
+                    endpoint: d.endpoint,
+                    title: d.title,
+                    theme: d.theme ?? "",
+                    tags: d.tags ?? {},
+                    url_pattern: d.url_pattern,
+                    regions: d.regions,
+                    last_verified: now
+                )
+                RegisterChange.created(report: report, table: entry, kind: added)
+        for e in RegisterEntries where e.table_id not in catalogue.table_ids:
+            RegisterChange.created(report: report, table: e, kind: missing)
+    @guidance
+        -- scan_catalogues: black box — walks the catalogue pages
+        -- ("Sachliche Suche" Themenbereiche hierarchy) and "Kürzlich bereitgestellte
+        -- Daten" via the polite TlsHttpSource and yields one descriptor per
+        -- table found. The "Regionale Suche" pages fill their table lists via
+        -- JavaScript and are not statically scannable.
+        -- Existing entries keep their hand-curated endpoint and URL pattern
+        -- (region-aware portrait URLs are richer than the catalogue's
+        -- TabAnzeige links); only title, theme, tags and last_verified are
+        -- refreshed, and only where the scan actually knows a value.
+        -- Tables reachable only via unsupported endpoint classes (e.g.
+        -- Portrait-Zeitreihe.asp) are skipped and reported.
+        -- Entries not found are kept, untouched and flagged missing for manual
+        -- review; removal and any change to them stay manual decisions
+        -- (hand-maintained register).
+        -- A null catalogue means the scan failed (HTTP or structure): the
+        -- register is left untouched and the failure is reported.
+}
+
 ------------------------------------------------------------
 -- Invariants
 ------------------------------------------------------------
+
+invariant UniqueTableId {
+    for a in RegisterEntries:
+        for b in RegisterEntries:
+            a != b implies a.table_id != b.table_id
+}
 
 invariant CacheKeyUniqueness {
     for a in CacheEntries:
@@ -354,11 +449,51 @@ surface ServedTable {
         -- served rows in both the live and the cached path.
 }
 
+-- CLI boundary: the register update command (e.g. npm run register:update).
+surface RegisterMaintenance {
+    facing operator: Operator
+
+    context report: RegisterUpdateReport
+
+    exposes:
+        report.run_at
+        report.sources
+        report.has_changes
+        for change in report.changes:
+            change.kind
+            change.table.table_id
+            change.table.title
+
+    provides:
+        UpdateRegister(operator)
+
+    contracts:
+        fulfils TlsHttpSource
+
+    @guarantee PoliteScan
+        -- The catalogue scan obeys the same rate limit, timeout, retry and
+        -- user-agent rules as live table fetches.
+
+    @guarantee SpeakingFailure
+        -- A failed scan (HTTP or structure) leaves register.json untouched
+        -- and reports why.
+
+    @guarantee ChangesAreCommitted
+        -- A run that changed register.json commits the change automatically
+        -- with a speaking message; an unchanged register is not committed.
+
+    @guidance
+        -- register.json is written atomically. Missing entries are flagged,
+        -- not removed. The command is operator-triggered (CLI), not exposed
+        -- to the LLM agent.
+}
+
 ------------------------------------------------------------
 -- Open Questions
 ------------------------------------------------------------
 
 open question "URL verification — which URL patterns really exist on the catalogue pages (sachliche Suche, regionale Suche), and which deviations from the two endpoint classes are there? Resolve during the verification step and document in the README."
+open question "How reliably can table descriptors (title, theme, tags, regions, endpoint class) be machine-extracted from the catalogue pages? Clarify during the verification step; the update command may need to keep descriptors minimal."
 open question "Does portrait.asp work without the additional parameters (auswahl, Aevas2, ersterAufruf, AnzeigeAuswahl, fontgr, SZDT)? Try out and record in the README."
 open question "Is zr000101 the best statewide seed table, or should a better-fitting statewide table from the verification step replace it in the register?"
 open question "Which character encoding do the pages actually use (Windows-1252 vs. ISO-8859-1)? Verify and document in the README."

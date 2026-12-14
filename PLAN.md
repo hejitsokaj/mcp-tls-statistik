@@ -13,6 +13,7 @@ endet mit den genannten Abnahmekriterien (AK).
 | Spec | `specs/tls-statistik.allium`, Inhalte Englisch; Werkzeugnamen des Briefs (`tabellen_suchen`, `tabelle_abrufen`) bleiben unberührt |
 | Datenquelle | Nur statistik.thueringen.de; GENESIS bewusst außer Ansatz |
 | Register | `register.json`, Feldnamen wie im Brief (`tabelle_id`, `endpunkt`, `titel`, `thema`, `regionen`, `tags`, `url_muster`, `zuletzt_geprueft`, `status`); im Prototyp von Hand gepflegt |
+| Register-Aktualisierung | CLI-Befehl `npm run register:update` (Spec: Regel `RefreshRegister`, Surface `RegisterMaintenance`); Änderungen an register.json werden automatisch mit sprechender Message committet, unverändertes Register nicht |
 | Spec-Validierung | Allium-CLI ist aktuell nicht installiert; Spec wurde manuell gegen die Sprachreferenz geprüft. Sobald CLI verfügbar: `allium`-Strukturcheck nachziehen (siehe Phase 9) |
 
 ## Repo-Struktur (Ziel)
@@ -27,16 +28,19 @@ mcp-tls/
   register.json
   src/
     server.ts        # MCP-Server, beide Tools, Fehlermeldungen
-    register.ts      # Register laden/ durchsuchen
+    register.ts      # Register laden/durchsuchen
+    register-update.ts  # CLI: Katalogseiten scannen, Register aktualisieren, Auto-Commit
     http.ts          # GET mit Timeout, Retry, Rate-Limit, User-Agent, Dekodierung
     parser.ts        # HTML-Parsing (eigene Einheit), Selektionsregeln pro Endpunktklasse
     cache.ts         # TTL-Cache, Schlüssel aus URL + Region + Nutzerkontext
   tests/
     parser.test.ts
     tools.test.ts
+    register-update.test.ts
     fixtures/
       kr001302_gotha.html
       zr000101_thueringen.html
+      catalogue/     # gespeicherte Katalogseiten für Offline-Tests des Updaters
   README.md
 ```
 
@@ -49,6 +53,7 @@ mcp-tls/
 | `entity RegisterEntry` + Defaults (`kr001302`, `zr000101`) | `register.json` + `src/register.ts` |
 | `rule SearchRegister` / `surface TableSearch` | Tool `tabellen_suchen` in `src/server.ts` + `src/register.ts` |
 | `rule ServeFromCache`, `rule FetchLive` / `surface ServedTable` | Tool `tabelle_abrufen` in `src/server.ts` |
+| `rule RefreshRegister`, `entity RegisterUpdateReport`/`RegisterChange`, `surface RegisterMaintenance` | `src/register-update.ts` (CLI `npm run register:update`) |
 | `entity CacheEntry`, `config.cache_ttl`, Invariante `CacheKeyUniqueness` | `src/cache.ts` |
 | `@guarantee SpeakingErrors` | Fehlerpfade in `src/server.ts` |
 | `config` (Timeout 10 s, 1 Retry, 1 req/s, TTL 24 h, User-Agent) | Konfiguration in `src/http.ts` / `src/cache.ts`, im README dokumentiert |
@@ -84,14 +89,29 @@ Arbeitsgrundlage, nicht gegeben:
 - **AK:** Beide Dateien im Repo, Feldstudien zu Layout-Unterschieden notiert
   (Portrait vs. TabAnzeige), Tests laufen offline gegen die Fixtures.
 
-### Phase 3 — Register
+### Phase 3 — Register + Aktualisierungsbefehl
 - `register.json` mit den beiden Starteinträgen gemäß Brief (kr001302, zr000101),
   inkl. `zuletzt_geprueft` (Datum der Verifikation) und `status: "aktiv"`.
 - `src/register.ts`: Laden + Suche (`matches_query`: Titel, Thema, Tags;
   Groß-/Kleinschreibung ignorieren, Wortbestandteile reichen; optionale
   Region filtert über Schlüssel oder Namen — Spec: `matches_query`, `has_region`).
+- `src/register-update.ts` + npm-Skript `register:update` (Spec:
+  `RefreshRegister`/`RegisterMaintenance`):
+  - Katalogseiten („Sachliche Suche", „Regionale Suche", „Kürzlich
+    bereitgestellte Daten") per `src/http.ts` scannen (Rate-Limit!),
+    Tabellendeskriptoren extrahieren (Titel, Thema, URL-Muster, Endpunktklasse,
+    Regionen; Tags ggf. leer).
+  - Diff gegen das Register: aktualisieren, hinzufügen, verschwundene Einträge
+    als `missing` berichten (nicht löschen — Entfernung bleibt manuell).
+  - `register.json` atomar schreiben; bei Änderungen automatisch committen
+    (sprechende Message, Mention des Scan-Datums), ohne Änderungen kein Commit.
+  - Fehlgeschlagener Scan: Register unangetastet, sprechende Fehlermeldung.
 - **AK:** AK 4 — `tabellen_suchen("Schule")` findet `kr001302`,
   `tabellen_suchen("Bevölkerung")` findet `zr000101` (Unit-Test).
+- **AK Updater:** Offline-Test gegen gespeicherte Katalogseiten (Fixtures
+  `tests/fixtures/catalogue/`): aktualisiert/hinzugefügt/verschwunden korrekt,
+  Register bei Scan-Fehler unverändert; ein manueller Live-Lauf gegen den Host
+  dokumentiert das Ergebnis. Auto-Commit nur bei geändertem Register.
 
 ### Phase 4 — HTTP-Schicht (TlsHttpSource)
 - GET mit Timeout 10 s, genau 1 Retry, sprechender User-Agent

@@ -1,0 +1,194 @@
+// Werkzeug-Logik für tabellen_suchen und tabelle_abrufen —
+// Regeln SearchRegister, ServeFromCache und FetchLive aus specs/tls-statistik.allium.
+import { fetchPage, type FetchResult } from "./http.js";
+import { parseTablePage } from "./parser.js";
+import { endpointOf, findEntry, hasRegion, matchesQuery, regionNameOf, regionsOf } from "./register.js";
+import type { RegisterEntry, TableDataJson, TableRow } from "./types.js";
+import type { TableCache } from "./cache.js";
+import { config } from "./config.js";
+
+export interface SearchHitJson {
+  tabelle_id: string;
+  titel: string;
+  verfuegbare_regionen: Record<string, string> | null;
+  url_muster: string;
+}
+
+export interface SearchResultJson {
+  treffer: SearchHitJson[];
+  hinweis: string;
+}
+
+/** tabellen_suchen (Regel SearchRegister): leere Treffer sind Hinweis, kein Fehler. */
+export function tabellenSuchen(entries: RegisterEntry[], thema: string, region?: string): SearchResultJson {
+  const treffer = entries
+    .filter((e) => matchesQuery(e, thema) && (region === undefined || hasRegion(e, region)))
+    .map((e) => ({
+      tabelle_id: e.tabelle_id,
+      titel: e.titel,
+      verfuegbare_regionen: e.regionen,
+      url_muster: e.url_muster,
+    }));
+  if (treffer.length === 0) {
+    const themen = [...new Set(entries.map((e) => e.thema).filter((t) => t !== ""))];
+    return {
+      treffer: [],
+      hinweis: `Keine Tabellen gefunden für „${thema}“. Durchsucht werden Titel, Thema und Tags des Registers. Versuchen Sie andere Suchbegriffe${themen.length > 0 ? ` oder stöbern Sie in den verfügbaren Themen: ${themen.join(", ")}` : ""}.`,
+    };
+  }
+  return {
+    treffer,
+    hinweis: "Die Daten einer Tabelle können mit dem Werkzeug tabelle_abrufen abgerufen werden (tabelle_id und für Gebietstabellen zusätzlich region angeben).",
+  };
+}
+
+function availableRegionsHint(e: RegisterEntry): string {
+  const rs = regionsOf(e);
+  return rs.length > 0 ? rs.map((r) => `${r.key} (${r.name})`).join(", ") : "keine";
+}
+
+function startYear(zeitraum: string): number | null {
+  const m = /(\d{4})/.exec(zeitraum);
+  return m ? Number(m[1]) : null;
+}
+
+/** startjahr/endjahr filtern die Zeilen; ein Schuljahr zählt nach seinem Startjahr. */
+export function filterZeilen<T extends { zeitraum: string }>(zeilen: T[], startjahr?: number, endjahr?: number): T[] {
+  return zeilen.filter((z) => {
+    const sy = startYear(z.zeitraum);
+    if (sy === null) return true;
+    if (startjahr !== undefined && sy < startjahr) return false;
+    if (endjahr !== undefined && sy > endjahr) return false;
+    return true;
+  });
+}
+
+function toJsonZeilen(zeilen: TableRow[]): TableDataJson["zeilen"] {
+  return zeilen.map((z) => {
+    const werte: Record<string, number | null> = {};
+    const gesperrt: string[] = [];
+    for (const [column, cell] of Object.entries(z.werte)) {
+      werte[column] = cell.wert;
+      if (cell.gesperrt) gesperrt.push(column);
+    }
+    return { zeitraum: z.zeitraum, werte, gesperrt };
+  });
+}
+
+function localIsoDate(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const off = -d.getTimezoneOffset();
+  const sign = off >= 0 ? "+" : "-";
+  const absOff = Math.abs(off);
+  return (
+    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` +
+    `T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}` +
+    `${sign}${pad(Math.floor(absOff / 60))}:${pad(absOff % 60)}`
+  );
+}
+
+export type AbrufenResult = { ok: true; daten: TableDataJson } | { ok: false; fehler: string };
+
+export interface AbrufenOptions {
+  entries: RegisterEntry[];
+  cache: TableCache;
+  tabelle_id: string;
+  region?: string;
+  startjahr?: number;
+  endjahr?: number;
+  userContext?: string | null;
+  fetch?: (url: string) => Promise<FetchResult>;
+  now?: () => Date;
+}
+
+/** tabelle_abrufen (Regeln ServeFromCache und FetchLive). */
+export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResult> {
+  const {
+    entries,
+    cache,
+    tabelle_id,
+    region,
+    startjahr,
+    endjahr,
+    userContext = config.userContext,
+    fetch = fetchPage,
+    now = () => new Date(),
+  } = opts;
+
+  const entry = findEntry(entries, tabelle_id);
+  if (!entry) {
+    const verfuegbar = entries.map((e) => `${e.tabelle_id} (${e.titel})`).join("; ");
+    return {
+      ok: false,
+      fehler: `Unbekannte tabelle_id „${tabelle_id}“. Im Register vorhanden: ${verfuegbar}. Nutzen Sie tabellen_suchen, um passende Tabellen zu finden.`,
+    };
+  }
+
+  const endpoint = endpointOf(entry);
+  if (endpoint === "portrait") {
+    if (region === undefined || region === "") {
+      return {
+        ok: false,
+        fehler: `Die Tabelle „${entry.titel}“ ist eine Gebietstabelle — bitte eine Region angeben. Verfügbare Regionen: ${availableRegionsHint(entry)}.`,
+      };
+    }
+    if (!hasRegion(entry, region)) {
+      return {
+        ok: false,
+        fehler: `Unbekannte Region „${region}“ für Tabelle ${entry.tabelle_id}. Verfügbare Regionen: ${availableRegionsHint(entry)}.`,
+      };
+    }
+  } else if (region !== undefined && region !== "") {
+    return {
+      ok: false,
+      fehler: `Die Tabelle „${entry.titel}“ ist landesweit (Endpunkt ${entry.endpunkt}) — der Parameter region ist hier nicht zulässig.`,
+    };
+  }
+
+  // ServeFromCache: frischer Cache-Eintrag (Schlüssel aus Tabelle + Region + Nutzerkontext).
+  const cached = cache.get(entry.tabelle_id, endpoint === "portrait" ? region : null, userContext);
+  if (cached) {
+    return { ok: true, daten: { ...cached, zeilen: filterZeilen(cached.zeilen, startjahr, endjahr) } };
+  }
+
+  // FetchLive: URL aus dem Muster bauen, GET mit Timeout und einem Retry, dann parsen.
+  let url = entry.url_muster;
+  if (endpoint === "portrait") {
+    if (!url.includes("{region}")) {
+      return {
+        ok: false,
+        fehler: `Register-Eintrag ${entry.tabelle_id} hat kein {region}-Platzhalter im URL-Muster — Register prüfen.`,
+      };
+    }
+    url = url.replace("{region}", encodeURIComponent(region!));
+  }
+
+  const res = await fetch(url);
+  if (!res.ok) {
+    return {
+      ok: false,
+      fehler: `Abruf der Seite fehlgeschlagen (${res.reason}; nach ${config.retryAttempts} Wiederholung(en)): ${url}`,
+    };
+  }
+
+  const parsed = parseTablePage(res.page);
+  if (!parsed) {
+    return {
+      ok: false,
+      fehler: `Die Seitenstruktur von ${url} hat sich geändert — keine Datentabelle gefunden. Bitte das Register prüfen (zuletzt geprüft: ${entry.zuletzt_geprueft}).`,
+    };
+  }
+
+  const daten: TableDataJson = {
+    tabelle_id: entry.tabelle_id,
+    titel: entry.titel,
+    ...(endpoint === "portrait" ? { region: region!, region_name: regionNameOf(entry, region!) } : {}),
+    zeilen: toJsonZeilen(parsed.zeilen),
+    hinweise: parsed.hinweise,
+    quelle: url,
+    abrufdatum: localIsoDate(now()),
+  };
+  // Cache speichert immer die ungefilterte Gesamttabelle.
+  cache.set(entry.tabelle_id, endpoint === "portrait" ? region : null, userContext, daten);
+  return { ok: true, daten: { ...daten, zeilen: filterZeilen(daten.zeilen, startjahr, endjahr) } };
+}

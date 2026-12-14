@@ -1,0 +1,29 @@
+{
+  "name": "tls-statistik-mcp",
+  "version": "0.1.0",
+  "description": "MCP server prototype for the Thuringian Office for Statistics (TLS) data tables on statistik.thueringen.de",
+  "type": "module",
+  "main": "dist/server.js",
+  "bin": {
+    "tls-statistik-mcp": "dist/server.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "tsx src/server.ts",
+    "register:update": "tsx src/register-update.ts",
+    "test": "vitest run",
+    "test:live": "vitest run --config vitest.live.config.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "cheerio": "^1.0.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

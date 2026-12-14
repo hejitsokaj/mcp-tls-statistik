@@ -5,17 +5,32 @@
 - Auftrag: Prototyp eines MCP-Servers „tls-statistik" (Register + Live-Abruf)
   für die Datentabellen des TLS auf statistik.thueringen.de — siehe
   `konzept-tls-mcp-prototyp-brief-für-vibe-code.md`.
-- Referenz-Doku: Struktur/Phasen/Abnahmekriterien in `PLAN.md`;
-  verhaltensbezogene Spezifikation in `specs/tls-statistik.allium` (Allium v3).
-- Status: **Spec und Plan erstellt, Implementierung noch nicht begonnen.**
-- Getroffene Entscheidungen: TypeScript + `@modelcontextprotocol/sdk` (stdio);
-  Spec-Inhalte Englisch; Plan = Implementierungsplan.
-- Allium-CLI ist nicht installiert; Spec wurde manuell gegen die Allium-
-  Sprachreferenz validiert. Nach Installation: `allium`-Strukturcheck nachziehen.
-- Offene Punkte: Phase 1 (URL-Verifikation) beantwortet die vier
-  `open question`s in der Spec; danach Spec per /tend aktualisieren.
-- Hinweis: In diesem Repo besteht die Pflicht, SESSIONS.md zu Session-Beginn zu
-  lesen und bei substanziellen Änderungen fortzuschreiben (Protokoll unten,
+- Referenz-Doku: Struktur/Phasen/Abnahmekriterien in `PLAN.md`; verhaltens-
+  bezogene Spezifikation in `specs/tls-statistik.allium` (Allium v3);
+  Setup/Konfiguration/URL-Verifikation im `README.md`.
+- Status: **Implementierung abgeschlossen (Phasen 0–9 des Plans).**
+  - TypeScript + `@modelcontextprotocol/sdk` (stdio), Werkzeuge
+    `tabellen_suchen` und `tabelle_abrufen` (src/tools.ts, src/server.ts).
+  - Register `register.json`: Starteinträge kr001302 + zr000101; nach dem
+    Live-Lauf des Update-Befehls 985 Einträge. Neuerungen per
+    `npm run register:update` (CLI-Scan der Katalogseiten, Diff, Auto-Commit).
+  - HTTP-Schicht mit Timeout/Retry/Rate-Limit/Windows-1252-Dekodierung
+    (src/http.ts); Parser für beide Layouts (src/parser.ts); TTL-Cache,
+    user-scoped vorbereitet (src/cache.ts).
+  - Offline-Tests 33/33 grün (`npm test`), Live-Smoke grün
+    (`npm run test:live`, AK 5: kr001302/67 liefert die Fixture-Werte).
+  - URL-Verifikation abgeschlossen (README-Abschnitt „URL-Verifikation"):
+    beide Endpunktklassen bestätigt, portrait.asp ohne Zusatzparameter,
+    TabAnzeige ohne `||`; Abweichung: dritte Klasse Portrait-Zeitreihe.asp
+    (übersprungen und berichtet); Katalog-Links in <NOSCRIPT>-Blöcken
+    (Scan mit scriptingEnabled: false); Regionale Suche JS-basiert (nicht
+    scrapebar); Encoding iso-8859-1 deklariert, dekodiert als Windows-1252.
+- Getroffene Entscheidungen: TypeScript statt Python; Spec-Inhalte Englisch;
+  Register-Update als CLI-Befehl mit Auto-Commit bei Änderungen.
+- Allium-CLI ist nicht installiert; Spec wurde manuell gegen die Sprach-
+  referenz validiert. Nach Installation: `allium`-Strukturcheck nachziehen.
+- Hinweis: In diesem Repo besteht die Pflicht, SESSIONS.md zu Session-Beginn
+  zu lesen und bei substanziellen Änderungen fortzuschreiben (Protokoll unten,
   Append-only).
 
 ## Protokoll
@@ -23,13 +38,55 @@
 ### 2026-12-14 — Spec und Plan erstellt
 - Brief vollständig ausgewertet; Klärung mit Nutzer: TypeScript statt Python,
   Plan als Implementierungsplan, Spec-Inhalte Englisch.
-- `specs/tls-statistik.allium` erstellt (Entitäten RegisterEntry/SearchOutcome/
-  SearchHit/TableData/CacheEntry, Regeln SearchRegister/ServeFromCache/
-  FetchLive, Contracts TlsHttpSource/TablePageParser, Config, zwei Register-
-  Defaults kr001302 + zr000101, Surfaces TableSearch/ServedTable, Invariante
-  CacheKeyUniqueness, 4 open questions).
+- `specs/tls-statistik.allium` erstellt (Entitäten, Regeln, Contracts,
+  Config, zwei Register-Defaults, Surfaces, Invarianten, open questions).
 - Manuelle Validierung gegen Allium-Sprachreferenz (CLI fehlt); Sum-Typen
   zugunsten Optional-Feld `regions` vermieden, abgeleitete Werte einzeilig.
-- `PLAN.md` erstellt: 10 Phasen (0–9) mit Abnahmekriterien, Testmatrix zu den
-  7 Abnahmekriterien des Briefs, Spec-Mapping auf Module.
-- Offen: Implementierung (Phase 0 ff.), URL-Verifikation, Fixtures, README.
+- `PLAN.md` erstellt: Phasen mit Abnahmekriterien, Testmatrix.
+
+### 2026-12-14 — Register-Update als Befehl modelliert (/tend)
+- Nutzer-Entscheidung: CLI-Befehl `npm run register:update`, automatischer
+  Commit bei Änderungen. Spec erweitert um Trigger `UpdateRegister`, Regel
+  `RefreshRegister`, Entitäten RegisterUpdateReport/RegisterChange, Werte
+  TableDescriptor/Catalogue, Enum Endpoint, Feld last_verified, Surface
+  RegisterMaintenance (Operator-CLI, PoliteScan/SpeakingFailure/
+  ChangesAreCommitted); PLAN.md Phase 3 entsprechend erweitert.
+
+### 2026-12-14 — Implementierung Phasen 0–9
+- Phase 0: Setup (package.json, tsconfig, Vitest; SDK 1.32.2, zod 3.25,
+  cheerio 1.2; Node 26).
+- Phase 1: URL-Verifikation live (robots.txt Allow, default2/oertlich/
+  NeuInDatenbank/tabauswahl-Blatt, portrait minimal-Params, Encoding-Bytes,
+  Tabellenwerte verifiziert). Fixtures nach `tests/fixtures/` (bytengenau).
+- Phasen 3–7: Implementierung (config, types, register, http, parser, cache,
+  tools, server, register-update). Parser-Besonderheiten: transponiertes
+  portrait-Layout (rowspan-Gruppierung → Label = vorletzte Zelle, Werte =
+  letzte N Zellen), mehrzeiliger TabAnzeige-Kopf mit colspan/rowspan und
+  Einheiten-Zeile, `<br>` in Labels → Leerzeichen, NBSP-Tausendertrenner.
+- Bugs gefunden/behoben: NOSCRIPT-Katalog-Links (scriptingEnabled: false),
+  main()-Entry-Guard gegen Import-Nebenwirkungen, theme null für
+  NeuInDatenbank, table_ids case-insensitiv.
+- Phase 8: Offline-Tests 33/33 grün (AK 1–4, 6: Werte, Summenprobe, Suche,
+  Fehlerpfade, Cache, Updater offline); Live-Smoke (AK 5) grün.
+- Phase 9: README mit URL-Verifikation, Konfiguration, LibreChat-Beispiel,
+  Updater-Doku.
+- Live-Lauf `npm run register:update` (2026-12-14): 206 Katalogseiten
+  gescannt (12 nicht erreichbar), 985 Tabellen gefunden, 44 geprüft,
+  941 hinzugefügt, 0 verschwunden, 110 über Portrait-Zeitreihe.asp
+  übersprungen und berichtet; register.json danach 985 Einträge, beide
+  Starteinträge geprüft (kr001302: Katalog-Titel/-Thema übernommen,
+  handgepflegte portrait-URL und Regionen erhalten).
+- Zwei Fehler beim Live-Lauf, beide behoben:
+  1) Auto-Commit scheiterte, weil `git commit` ohne `-m`/`-F` einen Editor
+     öffnet (notepad) — jetzt `git commit -F -` mit Message via stdin; der
+     Register-Commit wurde manuell mit der exakt generierten Message
+     nachgezogen.
+  2) Vor dem Entry-Guard startete ein Debug-Import ungewollt main() mit
+     echtem Live-Scan (alte Scan-Version, nur 2 Seiten) und erweiterte
+     register.json zwischenzeitlich um 42 NeuInDatenbank-Einträge — der
+     eigentliche Lauf fand diese 44 Einträge vor (daher „44 geprüft").
+     Seit Entry-Gard gefixt; Achtung: dadurch liefen zeitweise zwei Scans
+     parallel (je Prozess 1 req/s).
+- Offen: Allium-CLI-Strukturcheck nach Installation; erneuter Live-Lauf von
+  register:update zur Bestätigung „keine Änderungen — kein Commit"
+  (idempotent, dauert ~30 min); Portrait-Zeitreihe-Endpunkt ggf. später.

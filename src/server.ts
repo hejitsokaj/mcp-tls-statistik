@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+// MCP-Server „tls-statistik" — stdio-Transport, beide Werkzeuge.
+// Vollständig deterministisch: kein LLM-Aufruf, kein Embedding, kein Datenbankserver.
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+import { config } from "./config.js";
+import { loadRegister } from "./register.js";
+import { TableCache } from "./cache.js";
+import { tabellenSuchen, tabelleAbrufen } from "./tools.js";
+
+const entries = loadRegister();
+const cache = new TableCache();
+
+const server = new McpServer({ name: "tls-statistik", version: "0.1.0" });
+
+server.registerTool(
+  "tabellen_suchen",
+  {
+    description:
+      "Durchsucht das Tabellenregister des Thüringer Landesamts für Statistik (TLS) nach Thema — Titel, Thema und Tags, Groß-/Kleinschreibung egal, Wortbestandteile reichen. Optional filtert eine Region (Regionsschlüssel oder Regionsname). Liefert Treffer mit tabelle_id, Titel, verfügbaren Regionen und URL-Muster.",
+    inputSchema: {
+      thema: z.string().describe("Suchbegriff, z. B. „Schule“, „Bevölkerung“, „Absolventen“"),
+      region: z.string().optional().describe("Optional: Regionsschlüssel (z. B. „67“ = Landkreis Gotha, „90“ = Thüringen) oder Regionsname aus dem Register"),
+    },
+  },
+  async ({ thema, region }) => {
+    const result = tabellenSuchen(entries, thema, region);
+    return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  },
+);
+
+server.registerTool(
+  "tabelle_abrufen",
+  {
+    description:
+      "Ruft eine Datentabelle des TLS live von statistik.thueringen.de ab (Zeitreihe). Für Gebietstabellen ist eine Region anzugeben; optional filtern startjahr/endjahr die Zeilen. Jede Antwort enthält quelle, abrufdatum und hinweise (Fußnoten, Stichtage, Zählweise-Änderungen), damit die Herkunft zitierbar ist.",
+    inputSchema: {
+      tabelle_id: z.string().describe("Tabellen-ID aus dem Register, z. B. „kr001302“"),
+      region: z.string().optional().describe("Regionsschlüssel oder Regionsname — Pflicht für Gebietstabellen, unzulässig für landesweite Tabellen"),
+      startjahr: z.number().int().optional().describe("Optional: ältestes Jahr des Zeitraums (Schuljahr zählt nach Startjahr)"),
+      endjahr: z.number().int().optional().describe("Optional: jüngstes Jahr des Zeitraums"),
+    },
+  },
+  async ({ tabelle_id, region, startjahr, endjahr }) => {
+    const result = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id,
+      region,
+      startjahr,
+      endjahr,
+      userContext: config.userContext,
+    });
+    if (!result.ok) {
+      // Sprechende MCP-Fehler (@guarantee SpeakingErrors).
+      return { content: [{ type: "text", text: result.fehler }], isError: true };
+    }
+    return { content: [{ type: "text", text: JSON.stringify(result.daten, null, 2) }] };
+  },
+);
+
+async function main(): Promise<void> {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}
+
+main().catch((err) => {
+  console.error("MCP-Server konnte nicht gestartet werden:", err);
+  process.exit(1);
+});
