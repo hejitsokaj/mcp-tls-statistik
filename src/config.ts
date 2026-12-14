@@ -1,4 +1,12 @@
 // Zentrale Konfiguration — entspricht dem config-Block in specs/tls-statistik.allium.
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Projektwurzel (src/ bzw. dist/ liegt eine Ebene darunter). Der MCP-Client
+// (z. B. LibreChat) startet den Server mit eigenem Arbeitsverzeichnis —
+// register.json wird deshalb CWD-unabhängig aufgelöst.
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
 export const config = {
   /** Sprechender User-Agent (config.user_agent). */
   userAgent: "tls-statistik-mcp-prototyp/0.1",
@@ -12,8 +20,8 @@ export const config = {
   cacheTtlMs: Number(process.env.TLS_STATISTIK_CACHE_TTL_MS ?? 24 * 60 * 60 * 1_000),
   /** Basis-URL der TLS-Datenbank. */
   baseUrl: "https://statistik.thueringen.de/datenbank/",
-  /** Pfad zum Tabellenregister. */
-  registerPath: process.env.TLS_STATISTIK_REGISTER ?? "register.json",
+  /** Pfad zum Tabellenregister (absolut relativ zur Projektwurzel). */
+  registerPath: process.env.TLS_STATISTIK_REGISTER ?? resolve(projectRoot, "register.json"),
   /**
    * Nutzerkontext des MCP-Clients (transport-level, kein Agenten-Argument).
    * Geht in den Cache-Schlüssel ein, wenn gesetzt.
