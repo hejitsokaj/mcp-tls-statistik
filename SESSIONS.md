@@ -46,13 +46,17 @@
   Begriffe, stabile Zweitordnung, Cap 100 mit Begrenzungshinweis, Env
   TLS_STATISTIK_MAX_SEARCH_HITS), server.ts-Beschreibung, Tests (34/34),
   TOOLS.md, README.
-- Untersuchung „19 verschwunden“ aus dem Nutzer-Lauf (Commit 7edcf70):
-  NeuInDatenbank-Rotation ausgeschlossen (alle 42 NeuInDatenbank-Einträge
-  stehen noch auf der Seite); Arbeitshypothese: nicht erreichbare
-  Katalogseiten (Timeouts) lassen deren Tabellen als verschwunden
-  erscheinen. Scan protokolliert jetzt nicht erreichbare Seiten einzeln
-  (failedPages in Catalogue); Verifikation per Live-Neulauf siehe
-  Folgeeintrag.
+- Live-Neulauf register:update (nach der ODER-Umstellung): 206 Quellen,
+  987 geprüft, 0 hinzugefügt, **0 verschwunden**, 5 Seiten mit Timeout
+  (Tabelle= redundante Verlinkung). Die „19 Verschwindenen“ aus dem
+  Nutzer-Lauf waren **transiente Scan-Artefakte**: im Neulauf sind alle
+  wieder da; es waren Katalogseiten-Timeouts, keine echten Wegnahmen.
+  Der Lauf aktualisierte die Themen von 84 Einträgen (Blatt-Themen statt
+  Eltern-Themen) und committete automatisch (edaa14b) — der gefixte
+  Auto-Commit-Pfad (git commit -F -) ist damit live verifiziert; ein
+  weiterer Lauf ohne Änderung sollte „kein Commit“ ergeben (noch offen).
+- TOOLS.md dokumentiert das Timeout-/Verschwinden-Phänomen; der Bericht
+  listet nicht erreichbare Seiten einzeln.
 
 ### 2026-12-14 — Mehrfach-Suche + TOOLS.md (Live-Feedback)
 - Nutzer-Beobachtung aus LibreChat-Live-Test: das LLM übergab mehrere
