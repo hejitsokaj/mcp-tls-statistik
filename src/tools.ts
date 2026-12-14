@@ -1,9 +1,9 @@
 // Werkzeug-Logik für tabellen_suchen und tabelle_abrufen —
 // Regeln SearchRegister, ServeFromCache und FetchLive aus specs/tls-statistik.allium.
 import { fetchPage, type FetchResult } from "./http.js";
-import { parseTablePage } from "./parser.js";
+import { fullPageExtract, parseTablePage } from "./parser.js";
 import { endpointOf, findEntry, hasRegion, matchCount, regionNameOf, regionsOf, splitTerms } from "./register.js";
-import type { RegisterEntry, TableDataJson, TableRow } from "./types.js";
+import type { RegisterEntry, TableDataJson, TableRow, TableType, ParseStatus } from "./types.js";
 import type { TableCache } from "./cache.js";
 import { config } from "./config.js";
 
@@ -76,10 +76,20 @@ function startYear(zeitraum: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-/** startjahr/endjahr filtern die Zeilen; ein Schuljahr zählt nach seinem Startjahr. */
-export function filterZeilen<T extends { zeitraum: string }>(zeilen: T[], startjahr?: number, endjahr?: number): T[] {
+/**
+ * startjahr/endjahr filtern nur die zeitraum-Dimension; ein Schuljahr zählt
+ * nach seinem Startjahr. Zeilen ohne zeitraum-Dimension (z. B. Querschnitt)
+ * bleiben unverändert.
+ */
+export function filterZeilen<T extends { dimensionen?: Record<string, string> }>(
+  zeilen: T[],
+  startjahr?: number,
+  endjahr?: number,
+): T[] {
   return zeilen.filter((z) => {
-    const sy = startYear(z.zeitraum);
+    const zeitraum = z.dimensionen?.["zeitraum"];
+    if (zeitraum === undefined) return true;
+    const sy = startYear(zeitraum);
     if (sy === null) return true;
     if (startjahr !== undefined && sy < startjahr) return false;
     if (endjahr !== undefined && sy > endjahr) return false;
@@ -87,7 +97,7 @@ export function filterZeilen<T extends { zeitraum: string }>(zeilen: T[], startj
   });
 }
 
-function toJsonZeilen(zeilen: TableRow[]): TableDataJson["zeilen"] {
+function toJsonZeilen(zeilen: TableRow[]): NonNullable<TableDataJson["zeilen"]> {
   return zeilen.map((z) => {
     const werte: Record<string, number | null> = {};
     const gesperrt: string[] = [];
@@ -95,7 +105,7 @@ function toJsonZeilen(zeilen: TableRow[]): TableDataJson["zeilen"] {
       werte[column] = cell.wert;
       if (cell.gesperrt) gesperrt.push(column);
     }
-    return { zeitraum: z.zeitraum, werte, gesperrt };
+    return { dimensionen: z.dimensionen, werte, gesperrt };
   });
 }
 
@@ -121,6 +131,7 @@ export interface AbrufenOptions {
   startjahr?: number;
   endjahr?: number;
   userContext?: string | null;
+  raw?: boolean;
   fetch?: (url: string) => Promise<FetchResult>;
   now?: () => Date;
 }
@@ -135,6 +146,7 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
     startjahr,
     endjahr,
     userContext = config.userContext,
+    raw = false,
     fetch = fetchPage,
     now = () => new Date(),
   } = opts;
@@ -172,10 +184,13 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
     };
   }
 
+  const cacheRegion = endpoint === "portrait" ? region : null;
+
   // ServeFromCache: frischer Cache-Eintrag (Schlüssel aus Tabelle + Region + Nutzerkontext).
-  const cached = cache.get(entry.tabelle_id, endpoint === "portrait" ? region : null, userContext);
-  if (cached) {
-    return { ok: true, daten: { ...cached, zeilen: filterZeilen(cached.zeilen, startjahr, endjahr) } };
+  const cached = cache.get(entry.tabelle_id, cacheRegion, userContext);
+  if (cached && (!raw || cached.roh !== undefined)) {
+    const zeilen = cached.zeilen ? filterZeilen(cached.zeilen, startjahr, endjahr) : cached.zeilen;
+    return { ok: true, daten: { ...cached, zeilen } };
   }
 
   // FetchLive: URL aus dem Muster bauen, GET mit Timeout und einem Retry, dann parsen.
@@ -200,22 +215,52 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
 
   const parsed = parseTablePage(res.page);
   if (!parsed) {
-    return {
-      ok: false,
-      fehler: `Die Seitenstruktur von ${url} hat sich geändert — keine Datentabelle gefunden. Bitte das Register prüfen (zuletzt geprüft: ${entry.zuletzt_geprueft}).`,
+    // Echter Strukturbruch (Seite lädt, aber keine Tabelle auffindbar) — status fehler.
+    const daten: TableDataJson = {
+      tabelle_id: entry.tabelle_id,
+      titel: entry.titel,
+      typ: "unbekannt",
+      status: "fehler",
+      ...(endpoint === "portrait" ? { region: region!, region_name: regionNameOf(entry, region!) } : {}),
+      hinweise: [],
+      quelle: url,
+      abrufdatum: localIsoDate(now()),
     };
+    const fehler = `Die Seitenstruktur von ${url} hat sich geändert — keine Datentabelle auffindbar. Bitte das Register prüfen (zuletzt geprüft: ${entry.zuletzt_geprueft}).`;
+    return { ok: false, fehler: `${fehler}\n${JSON.stringify(daten)}` };
   }
 
   const daten: TableDataJson = {
     tabelle_id: entry.tabelle_id,
     titel: entry.titel,
+    typ: parsed.typ,
+    status: parsed.status,
     ...(endpoint === "portrait" ? { region: region!, region_name: regionNameOf(entry, region!) } : {}),
-    zeilen: toJsonZeilen(parsed.zeilen),
+    ...(parsed.status === "ok" ? { zeilen: toJsonZeilen(parsed.zeilen) } : { extrakt: parsed.extrakt ?? "" }),
+    ...(raw ? { roh: fullPageExtract(res.page) } : {}),
     hinweise: parsed.hinweise,
     quelle: url,
     abrufdatum: localIsoDate(now()),
   };
-  // Cache speichert immer die ungefilterte Gesamttabelle.
-  cache.set(entry.tabelle_id, endpoint === "portrait" ? region : null, userContext, daten);
-  return { ok: true, daten: { ...daten, zeilen: filterZeilen(daten.zeilen, startjahr, endjahr) } };
+
+  let hinweisText = "";
+  if (parsed.status === "nicht_unterstuetzt") {
+    if (parsed.typ === "matrix") {
+      hinweisText =
+        "Hinweis: Matrixstruktur erkannt, wird nicht konfektioniert. Die Antwort enthält den bereinigten Extrakt.";
+    } else {
+      hinweisText = "Hinweis: Tabellentyp nicht erkannt. Die Antwort enthält den bereinigten Extrakt.";
+    }
+  }
+
+  // Cache speichert immer die ungefilterte Gesamttabelle (nur geparste, keine Strukturbrüche).
+  cache.set(entry.tabelle_id, cacheRegion, userContext, daten);
+  const datenFiltered: TableDataJson = {
+    ...daten,
+    ...(daten.zeilen ? { zeilen: filterZeilen(daten.zeilen, startjahr, endjahr) } : {}),
+  };
+  return {
+    ok: true,
+    daten: hinweisText === "" ? datenFiltered : { ...datenFiltered, hinweise: [...daten.hinweise, hinweisText] },
+  };
 }

@@ -38,15 +38,16 @@ server.registerTool(
   "tabelle_abrufen",
   {
     description:
-      "Ruft eine Datentabelle des TLS live von statistik.thueringen.de ab (Zeitreihe). Für Gebietstabellen ist eine Region anzugeben; optional filtern startjahr/endjahr die Zeilen. Jede Antwort enthält quelle, abrufdatum und hinweise (Fußnoten, Stichtage, Zählweise-Änderungen), damit die Herkunft zitierbar ist.",
+      "Ruft eine Datentabelle des TLS live von statistik.thueringen.de ab. Jede Antwort nennt verbindlich typ (zeitreihe, querschnitt, blocktabelle, matrix, unbekannt) und status (ok, nicht_unterstuetzt, fehler). Konfektionierte Typen liefern zeilen mit dimensionen (zeitraum, region, block); matrix/unbekannt werden ehrlich mit status nicht_unterstuetzt und einem bereinigten Markdown-Extrakt geliefert — nie geraten, nie still verflacht. Für Gebietstabellen ist eine Region anzugeben; optional filtern startjahr/endjahr die zeitraum-Dimension. Jede Antwort enthält quelle, abrufdatum und hinweise, damit die Herkunft zitierbar ist.",
     inputSchema: {
       tabelle_id: z.string().describe("Tabellen-ID aus dem Register, z. B. „kr001302“"),
       region: z.string().optional().describe("Regionsschlüssel oder Regionsname — Pflicht für Gebietstabellen, unzulässig für landesweite Tabellen"),
-      startjahr: z.number().int().optional().describe("Optional: ältestes Jahr des Zeitraums (Schuljahr zählt nach Startjahr)"),
+      startjahr: z.number().int().optional().describe("Optional: ältestes Jahr des Zeitraums (Schuljahr zählt nach Startjahr; filtert nur die zeitraum-Dimension)"),
       endjahr: z.number().int().optional().describe("Optional: jüngstes Jahr des Zeitraums"),
+      raw: z.boolean().optional().describe("Optional (Standard false): zusätzlich vollständigen Seitenextrakt (roh) liefern — teuer, nur für Debugging"),
     },
   },
-  async ({ tabelle_id, region, startjahr, endjahr }) => {
+  async ({ tabelle_id, region, startjahr, endjahr, raw }) => {
     const result = await tabelleAbrufen({
       entries,
       cache,
@@ -54,6 +55,7 @@ server.registerTool(
       region,
       startjahr,
       endjahr,
+      raw,
       userContext: config.userContext,
     });
     if (!result.ok) {

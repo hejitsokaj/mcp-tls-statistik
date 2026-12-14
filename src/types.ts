@@ -37,31 +37,44 @@ export interface HtmlPage {
   content: string;
 }
 
+/** Enum TableType: Ergebnis von classify(); Mehrdeutigkeit wird nie geraten, sondern unbekannt geliefert. */
+export type TableType = "zeitreihe" | "querschnitt" | "blocktabelle" | "matrix" | "unbekannt";
+
+/** Enum ParseStatus: ok = konfektioniert; nicht_unterstuetzt = ehrlicher Extrakt; fehler = echter Strukturbruch. */
+export type ParseStatus = "ok" | "nicht_unterstuetzt" | "fehler";
+
 /** Wert einer Tabellenzelle (value Cell): "-" und "." = gesperrt (wert null). */
 export interface CellValue {
   wert: number | null;
   gesperrt: boolean;
 }
 
-/** value Row / Zeile der Datentabelle. */
+/** Zeile der Datentabelle (value Row): generische Dimensionen statt festem zeitraum. */
 export interface TableRow {
-  zeitraum: string;
+  dimensionen: Record<string, string>;
   werte: Record<string, CellValue>;
 }
 
-/** value ParsedTable: Ergebnis des Parsers. */
+/** value ParsedTable: Ergebnis des Parsers inkl. Typ und Status. */
 export interface ParsedTable {
+  typ: TableType;
+  status: Exclude<ParseStatus, "fehler">; // fehler = parseTablePage null
   zeilen: TableRow[];
+  extrakt: string | null;
   hinweise: string[];
 }
 
-/** Antwort von tabelle_abrufen (entity TableData), Pflichtfelder quelle/abrufdatum/hinweise. */
+/** Antwort von tabelle_abrufen (entity TableData), Pflichtfelder typ/status/quelle/abrufdatum/hinweise. */
 export interface TableDataJson {
   tabelle_id: string;
   titel: string;
+  typ: TableType;
+  status: ParseStatus;
   region?: string;
   region_name?: string;
-  zeilen: Array<{ zeitraum: string; werte: Record<string, number | null>; gesperrt: string[] }>;
+  zeilen?: Array<{ dimensionen: Record<string, string>; werte: Record<string, number | null>; gesperrt: string[] }>;
+  extrakt?: string;
+  roh?: string;
   hinweise: string[];
   quelle: string;
   abrufdatum: string;

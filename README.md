@@ -7,9 +7,14 @@ auf die Datentabellen des Thüringer Landesamts für Statistik
 - **`tabellen_suchen`** — Tabellen über das Register finden (Titel, Thema,
   Tags; Groß-/Kleinschreibung egal, Wortbestandteile reichen; optionale
   Region filtert).
-- **`tabelle_abrufen`** — ausgewählte Tabelle live abrufen (Zeitreihe);
-  jede Antwort enthält `quelle`, `abrufdatum` und `hinweise`
-  (Stichtage, Zählweise-Änderungen, Zensus-Anpassungen).
+- **`tabelle_abrufen`** — ausgewählte Tabelle live abrufen. Der Parser
+  klassifiziert deterministisch (`typ`: zeitreihe, querschnitt, blocktabelle,
+  matrix, unbekannt — nie ratend); zeitreihe/querschnitt/blocktabelle werden
+  konfektioniert (`zeilen` mit generischen `dimensionen`), matrix/unbekannt
+  ehrlich mit `status: "nicht_unterstuetzt"` und bereinigtem Markdown-Extrakt.
+  Jede Antwort enthält `typ`, `status`, `quelle`, `abrufdatum` und `hinweise`
+  (Stichtage, Zählweise-Änderungen, Zensus-Anpassungen). Details und Beispiele:
+  [`TOOLS.md`](TOOLS.md).
 
 Dazu ein CLI-Befehl:
 

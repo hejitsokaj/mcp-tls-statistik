@@ -1,36 +1,67 @@
 // HTML-Parsing der TLS-Datentabellen — contract TablePageParser.
 //
-// Selektionsregel „Datentabelle" (gegen die Fixtures entwickelt):
-//   Die Datentabelle ist das <table class="table_db">, dessen Zeilen bzw.
-//   Spalten Zeitraum-Zellen enthalten (Jahr, "Schuljahr YYYY/YYYY", YYYY).
-//   Versteckte Zellen (class ~ 'keinDruck' oder 'javascriptB') werden
-//   übergangen. Zwei Layouts (beide verifiziert, siehe README):
-//     - portrait.asp:   transponiert — Spalten = Zeiträume, Zeilen = Merkmale.
-//     - TabAnzeige.asp: Zeilen = Zeiträume, Kopf = Merkmale (mehrzeilig mit
-//                       colspan/rowspan; eine abschließende Einheiten-Zeile
-//                       (einheitlicher Text über allen Wertspalten) wird nicht
-//                       Teil der Spaltenbeschriftung).
-// Spaltenbeschriftungen werden 1:1 aus dem Tabellenkopf übernommen.
+// Kernstück ist classify() (Ä1 der Delta-Spec): deterministische,
+// geordnete Typerkennung, die nie rät. Konfektionierte Typen
+// (zeitreihe, querschnitt, blocktabelle) liefern zeilen mit generischen
+// dimensionen; matrix und unbekannt werden ehrlich mit status
+// nicht_unterstuetzt und einem bereinigten Markdown-Extrakt geliefert —
+// kein stiller Informationsverlust (Ä4, Ä6). null nur bei echtem
+// Strukturbruch (Seite lädt, aber keine Tabellenstruktur auffindbar).
+//
+// Selektionsregel „Tabellen der Seite": <table class="table_db">;
+// versteckte Zellen (class ~ 'keinDruck'/'javascriptB') werden überall
+// übergangen; Skript-/Auswahlsteuerungen entfallen im Extrakt.
 import * as cheerio from "cheerio";
 import type { CheerioAPI } from "cheerio";
 import type { Element } from "domhandler";
-import type { CellValue, HtmlPage, ParsedTable, TableRow } from "./types.js";
+import type { HtmlPage, ParsedTable, TableRow, TableType } from "./types.js";
 
-/** Tausendertrennzeichen (NBSP, schmales NBSP, schmales Leerzeichen, Punkt) entfernen; Dezimalkomma → Punkt. */
-export function normalizeNumber(raw: string): CellValue {
+/* ------------------------------------------------------------------ */
+/* Label-Hygiene (Ä5)                                                  */
+/* ------------------------------------------------------------------ */
+
+/** Silbentrenn-Artefakte rückgängig: „Auslands- gäste" → „Auslandsgäste" (nur Buchstaben, nie „5 - 10"). */
+export function deHyphenate(label: string): string {
+  return label.replace(/(\p{L})- (?=\p{L})/gu, "$1").replace(/(\p{L})\u00AD(?=\p{L})/gu, "$1");
+}
+
+/**
+ * Zelltext: <br> wird zu Leerzeichen, versteckte Elemente (keinDruck,
+ * javascriptB, script, noscript) entfallen, NBSP/Whitespace normalisiert.
+ * Silbentrennung wird NICHT verändert — das macht cleanLabel nur bei
+ * konfektionierten Labels und Dimensionswerten.
+ */
+function cellText($: CheerioAPI, cell: Element): string {
+  const html = $(cell).clone().find("script, noscript, .keinDruck, .javascriptB").remove().end().html() ?? "";
+  const text = cheerio.load(`<div>${html.replace(/<br\s*\/?>/gi, " ")}</div>`)("div").text();
+  return text.replace(/\u00a0|\u202f/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/** Konfektioniertes Label/Dimensionswert: Hygiene gemäß Ä5 (Trenn-Artefakte rückgängig, NBSP → Leerzeichen). */
+function cleanLabel(raw: string): string {
+  return deHyphenate(raw.replace(/\u00a0|\u202f/g, " ").replace(/\s+/g, " ").trim());
+}
+
+/** Zahlen: Tausenderpunkte/-läckchen (NBSP) entfernen; Dezimalkomma → Punkt. */
+export function normalizeNumber(raw: string): { wert: number | null; gesperrt: boolean } {
   const t = raw.replace(/[\u00a0\u202f\u2009\s]/g, "").trim();
-  if (t === "-" || t === "") return { wert: null, gesperrt: true };
-  if (t === ".") return { wert: null, gesperrt: true };
+  if (t === "-" || t === "" || t === ".") return { wert: null, gesperrt: true };
   let s = t;
   if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
   else s = s.replace(/\./g, "");
   const n = Number(s);
   if (Number.isFinite(n)) return { wert: n, gesperrt: false };
-  // Unerwartete Zellinhalte werden wie gesperrte Werte geliefert (dokumentiert).
+  // Unerwartete Zellinhalte (z. B. „X") werden wie gesperrte Werte geliefert.
   return { wert: null, gesperrt: true };
 }
 
-/** Zeiträume normalisieren; Schuljahre wie "1994/95" bleiben String. */
+/** Zeitschlüssel: Jahr oder Schuljahr (auch mit Präfix „Schuljahr"). */
+export function isTimeKey(raw: string): boolean {
+  const t = raw.replace(/\u00a0/g, " ").trim().replace(/^Schuljahr\s+/i, "");
+  return /^\d{4}$/.test(t) || /^\d{4}\/\d{2,4}$/.test(t);
+}
+
+/** Zeiträume normalisieren; Schuljahre wie „1994/95" bleiben String. */
 export function normalizePeriod(raw: string): string {
   const t = raw.replace(/\u00a0/g, " ").trim().replace(/^Schuljahr\s+/i, "");
   const m = /^(\d{4})\s*\/\s*(\d{4})$/.exec(t);
@@ -38,13 +69,11 @@ export function normalizePeriod(raw: string): string {
   return t;
 }
 
-function periodLike(raw: string): boolean {
-  const t = raw.replace(/\u00a0/g, " ").trim();
-  return (
-    /^\d{4}$/.test(t) ||
-    /^\d{4}\/\d{2,4}$/.test(t) ||
-    /^Schuljahr\s+\d{4}\/\d{2,4}$/i.test(t)
-  );
+/** Zahlformat einer Kopfzelle (Ä1 Regel 1): Tausendertrenner-Zahl oder „X". */
+function isNumberFormat(raw: string): boolean {
+  const t = raw.replace(/\u00a0|\u202f/g, " ").trim();
+  if (t === "X") return true;
+  return /^\d{1,3}([. ]\d{3})+(,\d+)?$/.test(t);
 }
 
 function isHidden(cell: Element): boolean {
@@ -52,13 +81,9 @@ function isHidden(cell: Element): boolean {
   return cls.includes("keinDruck") || cls.includes("javascriptB");
 }
 
-function cellText($: CheerioAPI, cell: Element): string {
-  // <br> in Beschriftungen wird zu Leerzeichen („Einwohner<br>je km²“),
-  // sonst wäre das Label zusammengewachsen; Whitespaces normalisieren.
-  const html = ($(cell).html() ?? "").replace(/<br\s*\/?>/gi, " ");
-  const text = cheerio.load(`<div>${html}</div>`)("div").text();
-  return text.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
-}
+/* ------------------------------------------------------------------ */
+/* Strukturzerlegung                                                   */
+/* ------------------------------------------------------------------ */
 
 interface VisibleRow {
   cells: Element[];
@@ -69,70 +94,50 @@ function visibleRows($table: cheerio.Cheerio<Element>, $: CheerioAPI): VisibleRo
   $table.find("tr").each((_, tr) => {
     const cells: Element[] = [];
     $(tr).children("td,th").each((__, cell) => {
-      if (!isHidden(cell)) cells.push(cell);
+      if (!isHidden(cell as Element)) cells.push(cell as Element);
     });
     rows.push({ cells });
   });
   return rows;
 }
 
-/** Transponiertes Layout (portrait.asp): Spalten = Zeiträume, Zeilen = Merkmale.
- *  Die Merkmalsspalte ist gruppiert (rowspan-Überschriften wie „Absolventen/…“,
- *  „davon“), daher liegt das eigentliche Label als vorletzte Zelle vor den
- *  Werten; die Werte sind immer die letzten N Zellen (N = Anzahl Zeiträume). */
-function parseTransposed(rows: VisibleRow[], $: CheerioAPI): ParsedTable | null {
-  const header = rows.find((r) => r.cells.filter((c) => periodLike(cellText($, c))).length >= 2);
-  if (!header) return null;
-  const periods = header.cells.filter((c) => periodLike(cellText($, c))).map((c) => normalizePeriod(cellText($, c)));
-  const n = periods.length;
-  const merkmale: Array<{ label: string; values: string[] }> = [];
-  for (const row of rows) {
-    if (row === header) continue;
-    if (row.cells.length < n + 2) continue; // Titel-/Hinweiszeile o.ä.
-    const label = cellText($, row.cells[row.cells.length - n - 2]);
-    if (!label) continue;
-    const values = row.cells.slice(-n).map((c) => cellText($, c));
-    merkmale.push({ label, values });
+/** thead (oder ersatzweise die Kopfzeilen) zu Spaltenbeschriftungen abflachen; Einheiten-Zeile ignorieren. */
+function flattenHead($table: cheerio.Cheerio<Element>, $: CheerioAPI): { labels: string[]; headTrs: Set<Element> } | null {
+  const headTrs = new Set<Element>($table.find("thead tr").toArray() as Element[]);
+  let sourceRows: Element[];
+  if (headTrs.size > 0) {
+    sourceRows = [...headTrs];
+  } else {
+    // thead-lose Seiten (portrait): Kopfzeile = Zeile mit ≥2 Zeitschlüsseln.
+    const candidate = $table.find("tr").toArray().find((tr) => {
+      return $(tr).children("td,th").filter((_, c) => !isHidden(c as Element) && isTimeKey(cellText($, c as Element))).length >= 2;
+    });
+    if (!candidate) return null;
+    sourceRows = [candidate as Element];
+    headTrs.add(candidate as Element);
   }
-  if (merkmale.length === 0) return null;
-  const zeilen: TableRow[] = periods.map((zeitraum, i) => {
-    const werte: TableRow["werte"] = {};
-    for (const m of merkmale) werte[m.label] = normalizeNumber(m.values[i]);
-    return { zeitraum, werte };
-  });
-  return { zeilen, hinweise: [] };
-}
-
-/** thead zu Spaltenbeschriftungen abflachen (colspan/rowspan auflösen, Einheiten-Zeile ignorieren). */
-function flattenHead($table: cheerio.Cheerio<Element>, $: CheerioAPI): string[] | null {
-  const headRows = $table.find("thead tr").toArray() as Element[];
-  if (headRows.length === 0) return null;
   const occupied = new Map<string, string>();
   let maxCol = 0;
-  headRows.forEach((tr, r) => {
+  sourceRows.forEach((tr, r) => {
     let c = 0;
-    $(tr).children("th,td").each((__, cell) => {
+    $(tr).children("th,td").each((_, cell) => {
       if (isHidden(cell as Element)) return;
       while (occupied.has(`${r},${c}`)) c++;
       const el = $(cell);
       const cs = Number(el.attr("colspan") ?? 1);
       const rs = Number(el.attr("rowspan") ?? 1);
       const text = cellText($, cell as Element);
-      for (let i = 0; i < cs; i++) {
-        for (let j = 0; j < rs; j++) {
-          occupied.set(`${r + j},${c + i}`, text);
-        }
-      }
+      for (let i = 0; i < cs; i++) for (let j = 0; j < rs; j++) occupied.set(`${r + j},${c + i}`, text);
       c += cs;
       maxCol = Math.max(maxCol, c);
     });
   });
-  const nRows = headRows.length;
+  const nRows = sourceRows.length;
   const textAt = (r: number, c: number): string | undefined => {
     const t = occupied.get(`${r},${c}`);
     return t && t.trim() ? t.trim() : undefined;
   };
-  // Einheiten-Zeile: letzte Kopfzeile mit einheitlichem Text über allen Wertspalten (Spalten 1..n).
+  // Einheiten-Zeile: letzte Kopfzeile mit einheitlichem Text über allen Wertspalten.
   let lastLabelRow = nRows - 1;
   if (nRows >= 2) {
     const lastTexts = new Set<string>();
@@ -155,34 +160,255 @@ function flattenHead($table: cheerio.Cheerio<Element>, $: CheerioAPI): string[] 
     }
     labels.push(parts.join(" "));
   }
-  return labels;
+  return { labels, headTrs };
 }
 
-/** Zeilen-Layout (TabAnzeige.asp): Zeilen = Zeiträume. */
-function parseRowPeriods($table: cheerio.Cheerio<Element>, $: CheerioAPI): ParsedTable | null {
-  const labels = flattenHead($table, $);
-  if (!labels || labels.length < 2) return null;
-  const valueLabels = labels.slice(1);
-  const headTrs = new Set($table.find("thead tr").toArray());
-  const zeilen: TableRow[] = [];
-  $table.find("tbody tr, tr").each((_, tr) => {
-    if (headTrs.has(tr)) return;
+interface BodyRow {
+  tr: Element | null;
+  cells: Element[];
+  texts: string[];
+}
+
+interface TableStructure {
+  labels: string[]; // Spaltenbeschriftungen (inkl. erster Spalte)
+  headTrs: Set<Element>;
+  headTimeCells: string[]; // Zeitschlüssel-Zellen in Kopfzeilen
+  headHasNumberFormat: boolean;
+  blockLabelRows: { tr: Element | null; label: string }[];
+  dataRows: BodyRow[]; // Zeilen mit Zahlen in Wertspalten
+  allLabelableRows: BodyRow[]; // alles außer Kopfzeilen
+}
+
+function analyze($table: cheerio.Cheerio<Element>, $: CheerioAPI): TableStructure | null {
+  const head = flattenHead($table, $);
+  const rows = visibleRows($table, $);
+  if (rows.length === 0) return null;
+
+  const headTrs = head?.headTrs ?? new Set<Element>();
+  const headTimeCells: string[] = [];
+  let headHasNumberFormat = false;
+  for (const tr of headTrs) {
+    $(tr).children("th,td").each((_, cell) => {
+      if (isHidden(cell as Element)) return;
+      const t = cellText($, cell as Element);
+      if (isTimeKey(t)) headTimeCells.push(t);
+      if (isNumberFormat(t)) headHasNumberFormat = true;
+    });
+  }
+
+  const blockLabelRows: { tr: Element | null; label: string }[] = [];
+  const candidates: BodyRow[] = [];
+  for (const row of rows) {
+    const tr = rowTr(row);
+    if (tr && headTrs.has(tr)) continue;
+    if (row.cells.length === 0) continue;
+    const texts = row.cells.map((c) => cellText($, c));
+    candidates.push({ tr, cells: row.cells, texts });
+  }
+
+  const dataRows = candidates.filter((r) =>
+    r.texts.slice(1).some((t) => t !== "" && /[0-9]/.test(t)),
+  );
+  // Blocklabel-Zeile: einzelne Zelle über die ganze Breite, ohne Zahlen.
+  const blockLabelRowsFiltered = candidates.filter((r) => {
+    if (r.cells.length !== 1) return false;
+    const colspan = Number($(r.cells[0]).attr("colspan") ?? 1);
+    const label = r.texts[0];
+    return colspan >= 2 && label !== "" && !/\d/.test(label);
+  });
+  for (const r of blockLabelRowsFiltered) blockLabelRows.push({ tr: r.tr, label: cleanLabel(r.texts[0]) });
+
+  return {
+    labels: head?.labels ?? [],
+    headTrs,
+    headTimeCells,
+    headHasNumberFormat,
+    blockLabelRows,
+    dataRows,
+    allLabelableRows: candidates,
+  };
+}
+
+function rowTr(row: VisibleRow): Element | null {
+  // Zellen liegen unterhalb ihres tr; cheerio .parent() liefert das tr.
+  const tr = row.cells[0]?.parent ?? null;
+  return tr as Element | null;
+}
+
+/* ------------------------------------------------------------------ */
+/* classify() — Ä1, geordnet, ohne Raten                               */
+/* ------------------------------------------------------------------ */
+
+export function classify(s: TableStructure): TableType {
+  const col0Texts = s.dataRows.map((r) => r.texts[0] ?? "");
+  const col0TimeKeys = col0Texts.filter((t) => isTimeKey(t));
+  const col0Unique = new Set(col0Texts.map((t) => t)).size === col0Texts.length;
+
+  // Regel 1: Zahlformate im Kopf oder zwei Zeit-Dimensionen (Kopf und erste Spalte) → matrix.
+  if (s.headHasNumberFormat) return "matrix";
+  if (s.headTimeCells.length >= 2 && col0TimeKeys.length >= 2) return "matrix";
+
+  // Regel 2a: transponierte Zeitreihe — Kopf mit ≥2 Zeitschlüsseln, erste Spalte ohne Zeitschlüssel, Zeitschlüssel eindeutig.
+  const headTimeUnique = new Set(s.headTimeCells.map((t) => normalizePeriod(t))).size === s.headTimeCells.length;
+  if (s.headTimeCells.length >= 2 && col0TimeKeys.length === 0 && headTimeUnique) return "zeitreihe";
+
+  // Regel 2b: Zeitschlüssel in der ersten Spalte, eindeutig, keine Duplikate → zeitreihe.
+  if (col0TimeKeys.length === col0Texts.length && col0Texts.length > 0 && col0Unique) return "zeitreihe";
+
+  // Regel 3: Zeitschlüssel mit Duplikaten plus Blocklabel-Zeilen → blocktabelle.
+  if (col0TimeKeys.length >= 2 && !col0Unique && s.blockLabelRows.length > 0) return "blocktabelle";
+
+  // Regel 4: keine Zeitschlüssel, aber Textwerte (Regionen/Gemeinden) in der ersten Spalte, Kopf mit Merkmalen.
+  const col0TextValues = col0Texts.filter((t) => /\p{L}/u.test(t));
+  if (
+    col0TimeKeys.length === 0 &&
+    col0TextValues.length >= 2 &&
+    col0TextValues.length === col0Texts.length &&
+    s.labels.length >= 2
+  ) {
+    return "querschnitt";
+  }
+
+  // Regel 5: sonst ehrlich unbekannt — auch Duplikat-Zeitschlüssel ohne Blocklabels (Ä6).
+  return "unbekannt";
+}
+
+/* ------------------------------------------------------------------ */
+/* Konfektionierung                                                    */
+/* ------------------------------------------------------------------ */
+
+function uniqueLabel(labels: Set<string>, base: string): string {
+  if (!labels.has(base)) {
+    labels.add(base);
+    return base;
+  }
+  let i = 2;
+  while (labels.has(`${base} (${i})`)) i++;
+  const l = `${base} (${i})`;
+  labels.add(l);
+  return l;
+}
+
+function buildRowWerte(texts: string[], labels: string[]): TableRow["werte"] {
+  const seen = new Set<string>();
+  const werte: TableRow["werte"] = {};
+  for (let i = 1; i < labels.length && i < texts.length; i++) {
+    const label = uniqueLabel(seen, cleanLabel(labels[i]));
+    werte[label] = normalizeNumber(texts[i]);
+  }
+  return werte;
+}
+
+function konfektioniereZeitreihe(s: TableStructure): TableRow[] | null {
+  if (s.headTimeCells.length >= 2 && s.dataRows.every((r) => !isTimeKey(r.texts[0] ?? ""))) {
+    // Transponiert (portrait): Spalten = Zeiträume, Zeilen = Merkmale.
+    // Kopfzeile = die Zeile mit den Zeitschlüsseln (aus flattenHead ersatzweise erkannt).
+    const periods = s.headTimeCells.map((t) => normalizePeriod(t));
+    const merkmale: { label: string; texts: string[] }[] = [];
+    for (const r of s.allLabelableRows) {
+      if (r.texts.length < periods.length + 2) continue;
+      const label = cleanLabel(r.texts[r.texts.length - periods.length - 2]);
+      if (!label) continue;
+      merkmale.push({ label, texts: r.texts.slice(-periods.length) });
+    }
+    if (merkmale.length === 0) return null;
+    return periods.map((zeitraum, i) => {
+      const werte: TableRow["werte"] = {};
+      for (const m of merkmale) werte[m.label] = normalizeNumber(m.texts[i]);
+      return { dimensionen: { zeitraum }, werte };
+    });
+  }
+  // Zeilen-Layout: erste Spalte = Zeitschlüssel.
+  const rows: TableRow[] = [];
+  for (const r of s.dataRows) {
+    if (!isTimeKey(r.texts[0] ?? "")) continue;
+    const werte = buildRowWerte(r.texts, s.labels);
+    if (Object.keys(werte).length === 0) continue;
+    rows.push({ dimensionen: { zeitraum: normalizePeriod(r.texts[0]) }, werte });
+  }
+  return rows.length > 0 ? rows : null;
+}
+
+function konfektioniereBlocktabelle(s: TableStructure): TableRow[] | null {
+  const blockByTr = new Map<Element, string>();
+  for (const b of s.blockLabelRows) if (b.tr) blockByTr.set(b.tr, b.label);
+  // Reihenfolge aller Zeilen beachten: Blocklabel gilt ab seiner Zeile.
+  const orderedRows = [...s.allLabelableRows].filter((r) => r.tr !== null);
+  let currentBlock: string | null = null;
+  const rows: TableRow[] = [];
+  for (const r of orderedRows) {
+    const blockLabel = r.tr ? blockByTr.get(r.tr) : undefined;
+    if (blockLabel !== undefined) {
+      currentBlock = blockLabel;
+      continue;
+    }
+    if (!isTimeKey(r.texts[0] ?? "")) continue;
+    const werte = buildRowWerte(r.texts, s.labels);
+    if (Object.keys(werte).length === 0) continue;
+    const dimensionen: Record<string, string> = { zeitraum: normalizePeriod(r.texts[0]) };
+    if (currentBlock !== null) dimensionen.block = currentBlock;
+    rows.push({ dimensionen, werte });
+  }
+  return rows.length > 0 ? rows : null;
+}
+
+function konfektioniereQuerschnitt(s: TableStructure): TableRow[] | null {
+  const rows: TableRow[] = [];
+  for (const r of s.dataRows) {
+    const region = cleanLabel(r.texts[0] ?? "");
+    if (!region || /\d/.test(region)) continue; // Unter-Steuerzeilen ohne Regionsnamen überspringen
+    const werte = buildRowWerte(r.texts, s.labels);
+    if (Object.keys(werte).length === 0) continue;
+    rows.push({ dimensionen: { region }, werte });
+  }
+  return rows.length > 0 ? rows : null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Extrakt (Ä4) — Worte 1:1, nur Seitentabellen, keine Navigation      */
+/* ------------------------------------------------------------------ */
+
+function markdownRows($table: cheerio.Cheerio<Element>, $: CheerioAPI): string[] {
+  const out: string[] = [];
+  let separatorPending = false;
+  $table.find("tr").each((_, tr) => {
     const cells: Element[] = [];
     $(tr).children("td,th").each((__, cell) => {
       if (!isHidden(cell as Element)) cells.push(cell as Element);
     });
-    if (cells.length === 0 || cells.length !== labels.length) return;
-    const zeitraum = normalizePeriod(cellText($, cells[0]));
-    if (!periodLike(cellText($, cells[0]))) return;
-    const werte: TableRow["werte"] = {};
-    for (let i = 1; i < cells.length; i++) {
-      werte[valueLabels[i - 1]] = normalizeNumber(cellText($, cells[i]));
+    if (cells.length === 0) return;
+    const texts = cells.map((c) => cellText($, c));
+    if (texts.every((t) => t === "")) return;
+    // Blocklabel-Zeile: einzelne Zelle über die ganze Breite → Zwischenüberschrift.
+    const colspan = Number($(cells[0]).attr("colspan") ?? 1);
+    if (cells.length === 1 && colspan >= 2 && texts[0] !== "" && !/\d/.test(texts[0])) {
+      out.push(`**${texts[0]}**`);
+      separatorPending = false;
+      return;
     }
-    zeilen.push({ zeitraum, werte });
+    out.push(`| ${texts.join(" | ")} |`);
+    if (!separatorPending) {
+      out.push(`|${texts.map(() => " --- ").join("|")}|`);
+      separatorPending = true;
+    }
   });
-  if (zeilen.length === 0) return null;
-  return { zeilen, hinweise: [] };
+  return out;
 }
+
+/** Bereinigter Extrakt der (ersten) Datentabelle der Seite. */
+export function buildExtract($table: cheerio.Cheerio<Element>, $: CheerioAPI): string {
+  return markdownRows($table, $).join("\n");
+}
+
+/** Vollständiger Seitenextrakt (raw): alle Tabellen der Seite. */
+export function fullPageExtract(page: HtmlPage): string {
+  const $ = cheerio.load(page.content);
+  return $("table.table_db").toArray().map((t) => buildExtract($(t), $)).join("\n\n");
+}
+
+/* ------------------------------------------------------------------ */
+/* parse_data_table                                                     */
+/* ------------------------------------------------------------------ */
 
 /** Fußnoten und Erläuterungsblöcke (class 'mini', <br>-getrennt) als hinweise. */
 export function extractHinweise($: CheerioAPI): string[] {
@@ -197,15 +423,31 @@ export function extractHinweise($: CheerioAPI): string[] {
   return hinweise;
 }
 
-/** parse_data_table: liefert null, wenn keine Datentabelle gefunden wurde (Seitenstruktur geändert). */
+/**
+ * parseTablePage: klassifiziert und konfektioniert oder liefert den ehrlichen
+ * Extrakt. null nur bei echtem Strukturbruch (keine verwertbare Tabellenstruktur).
+ */
 export function parseTablePage(page: HtmlPage): ParsedTable | null {
   const $ = cheerio.load(page.content);
   for (const table of $("table.table_db").toArray()) {
     const $table = $(table);
-    const rows = visibleRows($table, $);
-    const parsed = parseTransposed(rows, $) ?? parseRowPeriods($table, $);
-    if (parsed && parsed.zeilen.length > 0) {
-      return { zeilen: parsed.zeilen, hinweise: extractHinweise($) };
+    const s = analyze($table, $);
+    if (!s) continue;
+    const typ = classify(s);
+    const hinweise = extractHinweise($);
+    if (typ === "zeitreihe") {
+      const zeilen = konfektioniereZeitreihe(s);
+      if (zeilen) return { typ, status: "ok", zeilen, extrakt: null, hinweise };
+    } else if (typ === "blocktabelle") {
+      const zeilen = konfektioniereBlocktabelle(s);
+      if (zeilen) return { typ, status: "ok", zeilen, extrakt: null, hinweise };
+    } else if (typ === "querschnitt") {
+      const zeilen = konfektioniereQuerschnitt(s);
+      if (zeilen) return { typ, status: "ok", zeilen, extrakt: null, hinweise };
+    } else {
+      // matrix, unbekannt: ehrlicher Extrakt, kein zeilen-Output.
+      const extrakt = buildExtract($table, $);
+      if (extrakt !== "") return { typ, status: "nicht_unterstuetzt", zeilen: [], extrakt, hinweise };
     }
   }
   return null;

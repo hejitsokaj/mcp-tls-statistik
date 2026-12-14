@@ -82,10 +82,13 @@ Titeln, verfügbaren Regionen und URL-Mustern. Basis ist `register.json`
 
 ### Beschreibung
 
-Ruft eine Datentabelle des TLS live von statistik.thueringen.de ab und
-liefert die Zeitreihe als strukturiertes JSON. Jede Antwort zitiert ihre
-Herkunft (`quelle`, `abrufdatum`) und die fachlichen Einschränkungen
-(`hinweise`: Stichtage, Zählweise-Änderungen, Zensus-Anpassungen).
+Ruft eine Datentabelle des TLS live von statistik.thueringen.de ab. Der Parser
+klassifiziert die Seite deterministisch (`classify()`, nie ratend): **zeitreihe**,
+**querschnitt**, **blocktabelle** werden konfektioniert geliefert; **matrix** und
+**unbekannt** werden ehrlich mit `status: "nicht_unterstuetzt"` und einem
+bereinigten Markdown-Extrakt geliefert — kein stiller Informationsverlust.
+Jede Antwort zitiert ihre Herkunft (`quelle`, `abrufdatum`) und die fachlichen
+Einschränkungen (`hinweise`: Stichtage, Zählweise-Änderungen, Zensus-Anpassungen).
 
 ### Input
 
@@ -93,37 +96,59 @@ Herkunft (`quelle`, `abrufdatum`) und die fachlichen Einschränkungen
 |---|---|---|---|
 | `tabelle_id` | String | ja | Tabellen-ID aus dem Register (case-insensitiv), z. B. `kr001302` |
 | `region` | String | je nach Tabelle | Schlüssel oder Name — **Pflicht** für Gebietstabellen, **unzulässig** für landesweite Tabellen |
-| `startjahr` | Integer | nein | ältestes Jahr des Zeitraums (filtert Zeilen) |
-| `endjahr` | Integer | nein | jüngstes Jahr des Zeitraums (filtert Zeilen) |
+| `startjahr` | Integer | nein | ältestes Jahr (filtert nur die `zeitraum`-Dimension) |
+| `endjahr` | Integer | nein | jüngstes Jahr (filtert nur die `zeitraum`-Dimension) |
+| `raw` | Boolean | nein | Standard `false`; `true` liefert zusätzlich `roh` (vollständiger Seitenextrakt) — teuer, nur für Debugging |
 
 ### Output (JSON, als Text-Content)
 
+Pflichtfelder jeder Antwort: `tabelle_id`, `titel`, `typ`, `status`, `hinweise`,
+`quelle`, `abrufdatum`.
+
+**Konfektioniert (`status: "ok"`)** — `zeilen` mit generischen `dimensionen`:
+
 ```json
 {
-  "tabelle_id": "kr001302",
-  "titel": "…",
-  "region": "67",
-  "region_name": "Landkreis Gotha",
+  "tabelle_id": "kr001302", "titel": "…", "typ": "zeitreihe", "status": "ok",
+  "region": "67", "region_name": "Landkreis Gotha",
   "zeilen": [
-    {
-      "zeitraum": "2023/24",
-      "werte": { "insgesamt": 1231, "ohne Hauptschulabschluss": 126, "…": null },
-      "gesperrt": ["…"]
-    }
+    { "dimensionen": { "zeitraum": "2023/24" }, "werte": { "insgesamt": 1231, "ohne Hauptschulabschluss": 126, "…": null }, "gesperrt": ["…"] }
   ],
-  "hinweise": ["2024: Stichtag: 21. August 2024", "…"],
-  "quelle": "https://statistik.thueringen.de/datenbank/portrait.asp?…",
+  "hinweise": ["2024: Stichtag: 21. August 2024"],
+  "quelle": "https://…/portrait.asp?TabelleID=kr001302&nr=67&daten=jahr",
   "abrufdatum": "2026-12-14T10:15:00+01:00"
 }
 ```
 
-- `region`/`region_name` **entfallen** bei landesweiten Tabellen.
+- `typ=zeitreihe`: `dimensionen.zeitraum` (Schuljahr als String, z. B. `"2023/24"`).
+- `typ=querschnitt`: `dimensionen.region` aus der Zeilenbeschriftung
+  (z. B. `"Gotha"`, `"Thüringen"`), Zeilen = Regionen.
+- `typ=blocktabelle`: `dimensionen.block` (Blocklabel 1:1, z. B.
+  `"Nordthüringen"`, `"Erfurt: Bergstraße"`) **und** `dimensionen.zeitraum`.
 - `werte` bildet die Spaltenbeschriftung 1:1 aus dem Tabellenkopf auf den
-  Zahlwert; gesperrte Werte („-"/„." auf der Seite) sind `null`.
-- `gesperrt` listet je Zeile die Spalten mit gesperrten Werten.
-- `quelle`, `abrufdatum` und `hinweise` sind Pflichtfelder jeder Antwort.
-- `zeilen` ist nach `startjahr`/`endjahr` gefiltert; der Cache hält immer die
-  ungefilterte Gesamttabelle.
+  Zahlwert (Trenn-Artefakte rückgängig gemacht, Fußnotenmarker erhalten);
+  gesperrte Werte („-"/„."/"X") sind `null`, `gesperrt` listet die Spalten.
+- `region`/`region_name` entfallen bei landesweiten Tabellen.
+
+**Nicht konfektioniert (`status: "nicht_unterstuetzt"`)** — ehrlicher Extrakt:
+
+```json
+{
+  "tabelle_id": "nt000420", "typ": "matrix", "status": "nicht_unterstuetzt",
+  "extrakt": "| Gegenstand der Nachweisung | Eröffnete Insolvenzverfahren | …\n**Anzahl**\n| … |",
+  "hinweise": ["1 Deckungsquote im engeren Sinne: …", "Hinweis: Matrixstruktur erkannt, wird nicht konfektioniert. Die Antwort enthält den bereinigten Extrakt."],
+  "quelle": "https://…", "abrufdatum": "…"
+}
+```
+
+- `typ=matrix`: Matrixstruktur erkannt (z. B. Zeit in Kopf und erster Spalte,
+  Zahlformate im Kopf) — wird nicht konfektioniert.
+- `typ=unbekannt`: Typ nicht erkennbar — wird nicht geraten.
+- Der Extrakt hält die Worte der Seite 1:1 (inkl. Silbentrennung und
+  gesperrter Wertzeichen wie „-"), Blocklabel-Zeilen als `**…**`,
+  Kopfzeilen als Markdown-Tabellenkopf; nur Tabellen der Seite, keine
+  Navigation/Menütexte; der Werkzeug-Hinweis wird `hinweise` mit Präfix
+  „Hinweis:" angehängt (erkennbar gegenüber Seiten-Fußnoten).
 
 ### Besonderheiten
 
@@ -131,22 +156,25 @@ Herkunft (`quelle`, `abrufdatum`) und die fachlichen Einschränkungen
   Gebietstabelle (region Pflicht; muss im Register stehen), `TabAnzeige.asp`
   = landesweit (region unzulässig). Verstöße sind sprechende Fehler mit den
   verfügbaren Regionen im Text.
-- **Jahresfilter:** Ein Schuljahr wie `2023/24` zählt zu seinem **Startjahr**
-  (2023); reine Jahre wie `2023` normal. Zeiträume ohne erkennbare Jahreszahl
-  bleiben immer im Ergebnis.
+- **Jahresfilter:** `startjahr`/`endjahr` wirken nur auf die `zeitraum`-Dimension;
+  ein Schuljahr zählt zu seinem Startjahr; Zeilen ohne `zeitraum`-Dimension
+  (z. B. Querschnitt) bleiben unangetastet.
+- **Fehlertypen:** `status: "fehler"` nur bei echtem Strukturbruch (Seite lädt,
+  aber keine Tabelle auffindbar) — als MCP-Fehler (`isError`) mit Meldung
+  „Seitenstruktur hat sich geändert — Register prüfen" **plus** JSON-Body mit
+  `typ`/`status`. Querschnitt, matrix und unbekannt sind **keine** Fehler.
+  Übrige Fehler (unbekannte `tabelle_id` mit Anzahl + Beispielen, unbekannte
+  Region, Region fehlt/unzulässig, HTTP-Fehler mit Status und URL) bleiben
+  sprechende MCP-Fehler.
 - **Cache:** TTL 24 h (Env `TLS_STATISTIK_CACHE_TTL_MS`), Schlüssel aus
-  Tabelle + Region + Nutzerkontext. Ohne Nutzerkontext cachet der Prototyp
-  global — muss vor Produktion user-scoped werden (siehe `src/cache.ts` und
-  `@guarantee UserScopedCache`). Die Cache-Antwort behält das ursprüngliche
-  `abrufdatum`.
+  Tabelle + Region + Nutzerkontext; Cache speichert die ungefilterte
+  Gesamttabelle (keine Strukturbrüche). Ohne Nutzerkontext cachet der
+  Prototyp global — muss vor Produktion user-scoped werden (siehe
+  `src/cache.ts`). `raw` nutzt den gecachten `roh`-Extrakt, wenn vorhanden,
+  sonst wird live geladen.
 - **HTTP:** GET mit 10 s Timeout, genau einem Retry, max. 1 Request/s gegen
   den Host, User-Agent `tls-statistik-mcp-prototyp/0.1`; Dekodierung der
   Seiten als Windows-1252.
-- **Fehler** (alles sprechende MCP-Fehler, `isError: true`): unbekannte
-  `tabelle_id` (mit Anzahl + Beispielen aus dem Register), unbekannte Region,
-  Region fehlt/unzulässig, HTTP-Fehler (mit Status und URL), sowie
-  „Seitenstruktur hat sich geändert — Register prüfen", wenn die geladene
-  Seite keine Datentabelle mehr enthält.
 - Vollständig deterministisch, kein LLM-Aufruf, kein Datenbankserver.
 
 ---

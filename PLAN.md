@@ -1,5 +1,36 @@
 # PLAN — Implementierung tls-statistik MCP-Server (Prototyp)
 
+> **Phase 0–9 (Erstbau) ist abgeschlossen** — siehe Abschnitt unten.
+> Aktuell: **Delta „Stichprobentest 2026-12-14"** (Phasen D0–D5) auf Basis
+> von `delta-spec-änderungen-am-tls-mcp-server-nach-stichprobentest-14-12-2026.md`
+> und der getendeten Spec `specs/tls-statistik.allium`.
+
+## Delta: Änderungen nach Stichprobentest (D0–D5)
+
+Ziel: kein stiller Informationsverlust mehr; alles nicht sicher
+Konfektionierbare wird ehrlich als Extrakt geliefert. Deterministisch, kein LLM.
+
+| Phase | Inhalt | Abnahme |
+|---|---|---|
+| D0 | Fixtures live speichern: `zt000642_planungsregionen.html`, `zt002204_messorte.html`, `nt000420_matrix.html`, `kr000618_querschnitt.html`, `ztw00232.html` | 5 Dateien bytengenau in `tests/fixtures/` |
+| D1 (Ä1+Ä6) | `classify()` im Parser: matrix → zeitreihe → blocktabelle → querschnitt → unbekannt, in dieser Reihenfolge, bei Mehrdeutigkeit `unbekannt`; Duplikat-/Kopfzeilenprüfung (kein zeitreihe bei Duplikaten ohne Blocklabels, kein zeitreihe bei Zahlformat-Kopf) | Unit-Tests der Prüfungen (Ä6) |
+| D2 (Ä2+Ä3) | Antwortschema: Pflichtfelder `typ`/`status`, `zeilen[].dimensionen` statt `zeitraum`; Meldungen (Querschnitt konfektioniert statt Fehler; matrix/unbekannt = nicht_unterstuetzt + Meldung; Strukturbruch nur bei echtem Strukturbruch, `status: "fehler"`) | Bestehende Fixture-Tests (kr001302, zr000101) auf dimensionen-Schema umgebaut, Werte/Summenprobe unverändert |
+| D3 (Ä4+Ä5) | Extrakt-Fallback (Markdown-Tabelle, `**Block**`-Überschriften, nur Seitentabellen, Worte 1:1 inkl. Silbentrennung und gesperrte Werte); Label-Hygiene (Trenn-Artefakte rückgängig, NBSP); `raw`-Parameter (vol roh Extrakt, Standard false) | nt000420/kr000618-Lookup liefert Extrakt bzw. konfektionierten Querschnitt |
+| D4 (Ä7) | Sechs Fixture-Akzeptanztests: zt000642 (blocktabelle, 4×18, Werte), zt002204 (blocktabelle, 3×23, Werte), nt000420 (matrix/nicht_unterstuetzt, Extrakt enthält „30 148"/„3 967", Fußnote), kr000618 (querschnitt, Gotha/Thüringen-Werte), kr001302+zr000101 (neu), ztw00232 (Regression: 102 Zeilen, 1991/2024-Werte, keine Trenn-Artefakte) | Alle 6 grün (`npm test`) |
+| D5 (Ä8) | TOOLS.md (Schema mit typ/status/dimensionen/extrakt, je ein Beispiel je Typ, `raw`), README, SESSIONS | Doku aktuell |
+| D6 | Live-Akzeptanz: Wiederholung der 20er-Stichprobe (sample.csv) über den MCP-Pfad gegen aktuelles register.json | Keine Meldung „Seitenstruktur geändert" bei intakten Querschnitten; keine zeitreihe-Antwort mit Duplikat-Zeitschlüsseln; keine Zahlwerte als Keys in `werte` |
+
+Nicht im Scope (bewusst): Mehrfachtabellen pro Seite, Auswahlsteuerungen,
+Registerpflege, Caching-Verhalten. Kompaktformat für breite Tabellen nur bei
+Restkapazität (nicht Teil der Abnahme).
+
+Verbindliche Regeln: Spec zuerst (/tend, erfolgt), keine Tests schwächen,
+TOOLS.md im selben Commit wie Verhaltensänderungen.
+
+---
+
+## Erstbau (Phasen 0–9, abgeschlossen 2026-12-14)
+
 Basis: `konzept-tls-mcp-prototyp-brief-für-vibe-code.md` (Auftrag) und
 `specs/tls-statistik.allium` (verhaltensbezogene Spezifikation, Allium v3,
 Englisch). Dieser Plan ist das Arbeitsprogramm für die Umsetzung; jede Phase

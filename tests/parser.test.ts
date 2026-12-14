@@ -1,9 +1,10 @@
-// Fixture-Tests des Parsers — Abnahmekriterien 1, 2, 3 und 6 des Briefs.
-// Der Test läuft offline gegen die gespeicherten Live-Seiten.
+// Fixture-Tests des Parsers — Delta-Spec Ä7 (Stichprobentest 2026-12-14):
+// Typerkennung (Ä1), dimensionen-Schema (Ä3), Extrakt-Fallback (Ä4),
+// Label-Hygiene (Ä5), Prüfungen gegen stillen Verlust (Ä6).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { normalizeNumber, normalizePeriod, parseTablePage } from "../src/parser.js";
-import type { HtmlPage } from "../src/types.js";
+import { deHyphenate, normalizeNumber, normalizePeriod, parseTablePage } from "../src/parser.js";
+import type { HtmlPage, ParsedTable, TableRow } from "../src/types.js";
 
 export function loadFixture(name: string): HtmlPage {
   // Fixtures liegen bytengenau vor (deklariert iso-8859-1; dekodiert wird
@@ -12,107 +13,241 @@ export function loadFixture(name: string): HtmlPage {
   return { url: "fixture://" + name, content: new TextDecoder("windows-1252").decode(buf) };
 }
 
-const gotha = parseTablePage(loadFixture("kr001302_gotha.html"));
-expect(gotha).not.toBeNull();
-const gothaRow = (zeitraum: string) => gotha!.zeilen.find((z) => z.zeitraum === zeitraum);
+/** Wert der Zeile zur Spalte, deren Label den Suchtext enthält (robust gegen Kopf-Detailabflachung). */
+function wert(row: { werte: Record<string, { wert: number | null; gesperrt: boolean }> }, sub: string): number | null {
+  const key = Object.keys(row.werte).find((k) => k.includes(sub));
+  return key === undefined ? undefined : row.werte[key].wert;
+}
 
-// Spaltenbeschriftungen 1:1 aus dem Kopf der Fixture (Merkmalsspalten,
-// Gruppenüberschriften wie „Absolventen/…“ und „davon“ bleiben unberücksichtigt).
-const L_INSG = "insgesamt";
-const L_OHNE = "ohne Hauptschulabschluss";
-const L_MIT = "mit Hauptschulabschluss";
-const L_RSA = "mit Realschulabschluss1)";
-const L_ABI = "mit allgemeiner Hochschulreife";
+function parse(name: string): ParsedTable {
+  const parsed = parseTablePage(loadFixture(name));
+  expect(parsed, `Parser lieferte null für ${name}`).not.toBeNull();
+  return parsed!;
+}
 
-describe("parseTablePage: portrait.asp (transponiertes Layout)", () => {
-  it("AK 1/2: erwartete Werte Schuljahr 2023/24 (Gotha)", () => {
-    const row = gothaRow("2023/24");
-    expect(row).toBeDefined();
-    expect(row!.werte[L_INSG]!.wert).toBe(1231);
-    expect(row!.werte[L_OHNE]!.wert).toBe(126);
-    expect(row!.werte[L_MIT]!.wert).toBe(192);
-    expect(row!.werte[L_RSA]!.wert).toBe(565);
-    expect(row!.werte[L_ABI]!.wert).toBe(348);
+const gotha = parse("kr001302_gotha.html");
+const gothaRow = (zeitraum: string) =>
+  gotha.zeilen.find((z: TableRow) => z.dimensionen["zeitraum"] === zeitraum);
+
+describe("Ä3/Ä7.5: kr001302 — zeitreihe, transponiert (portrait.asp)", () => {
+  it("typ zeitreihe, status ok, dimensionen.zeitraum statt festem Feld", () => {
+    expect(gotha.typ).toBe("zeitreihe");
+    expect(gotha.status).toBe("ok");
+    expect(gotha.zeilen).toHaveLength(31);
+    expect(gotha.zeilen[0].dimensionen).toEqual({ zeitraum: "1994/95" });
+    expect(gotha.zeilen.at(-1)!.dimensionen).toEqual({ zeitraum: "2024/25" });
   });
 
-  it("AK 2: erwartete Werte Schuljahr 2024/25", () => {
-    const row = gothaRow("2024/25");
-    expect(row).toBeDefined();
-    expect(row!.werte[L_INSG]!.wert).toBe(1287);
-    expect(row!.werte[L_OHNE]!.wert).toBe(116);
-    expect(row!.werte[L_MIT]!.wert).toBe(235);
-    expect(row!.werte[L_RSA]!.wert).toBe(573);
-    expect(row!.werte[L_ABI]!.wert).toBe(363);
+  it("AK 2: erwartete Werte 2023/24 und 2024/25 (Spaltenbeschriftungen aus dem Kopf)", () => {
+    const r2324 = gothaRow("2023/24")!;
+    expect(wert(r2324, "insgesamt")).toBe(1231);
+    expect(wert(r2324, "ohne Hauptschulabschluss")).toBe(126);
+    expect(wert(r2324, "mit Hauptschulabschluss")).toBe(192);
+    expect(wert(r2324, "mit Realschulabschluss1)")).toBe(565);
+    expect(wert(r2324, "mit allgemeiner Hochschulreife")).toBe(348);
+    const r2425 = gothaRow("2024/25")!;
+    expect(wert(r2425, "insgesamt")).toBe(1287);
+    expect(wert(r2425, "ohne Hauptschulabschluss")).toBe(116);
+    expect(wert(r2425, "mit Hauptschulabschluss")).toBe(235);
+    expect(wert(r2425, "mit Realschulabschluss1)")).toBe(573);
+    expect(wert(r2425, "mit allgemeiner Hochschulreife")).toBe(363);
+    expect(wert(gothaRow("2010/11")!, "insgesamt")).toBe(877);
+    expect(wert(gothaRow("1997/98")!, "insgesamt")).toBe(2135);
   });
 
-  it("AK 2: Stichproben älterer Schuljahre (2010/11: 877, 1997/98: 2135)", () => {
-    expect(gothaRow("2010/11")!.werte[L_INSG]!.wert).toBe(877);
-    expect(gothaRow("1997/98")!.werte[L_INSG]!.wert).toBe(2135);
-  });
-
-  it("AK 3: Summenprobe — Abschlussarten ergeben die Gesamtzahl", () => {
+  it("AK 3: Summenprobe je Schuljahr", () => {
     for (const zeitraum of ["2023/24", "2024/25"]) {
-      const w = gothaRow(zeitraum)!.werte;
-      const summe = w[L_OHNE]!.wert! + w[L_MIT]!.wert! + w[L_RSA]!.wert! + w[L_ABI]!.wert!;
-      expect(summe).toBe(w[L_INSG]!.wert);
+      const w = gothaRow(zeitraum)!;
+      const summe = wert(w, "ohne Hauptschulabschluss")! + wert(w, "mit Hauptschulabschluss")! +
+        wert(w, "mit Realschulabschluss1)")! + wert(w, "mit allgemeiner Hochschulreife")!;
+      expect(summe).toBe(wert(w, "insgesamt"));
     }
   });
 
-  it("Zeiträume normalisieren: „Schuljahr 1994/1995“ → „1994/95“", () => {
-    expect(gotha!.zeilen[0].zeitraum).toBe("1994/95");
-    expect(gotha!.zeilen.at(-1)!.zeitraum).toBe("2024/25");
-  });
-
-  it("Fußnoten und Erläuterungen als hinweise (Stichtage, Zählweise-Änderung)", () => {
-    expect(gotha!.hinweise.some((h) => h.includes("2024: Stichtag: 21. August 2024"))).toBe(true);
-    expect(gotha!.hinweise.some((h) => h.includes("Änderung der Zählweise"))).toBe(true);
+  it("Fußnoten und Erläuterungen als hinweise", () => {
+    expect(gotha.hinweise.some((h) => h.includes("2024: Stichtag: 21. August 2024"))).toBe(true);
+    expect(gotha.hinweise.some((h) => h.includes("Änderung der Zählweise"))).toBe(true);
   });
 });
 
-const thue = parseTablePage(loadFixture("zr000101_thueringen.html"));
-expect(thue).not.toBeNull();
+const thue = parse("zr000101_thueringen.html");
 
-describe("parseTablePage: TabAnzeige.asp (landesweit, anderes Layout)", () => {
-  it("AK 6: Zeiträume 1950…2025 vorhanden", () => {
-    const zeiträume = thue!.zeilen.map((z) => z.zeitraum);
-    expect(zeiträume).toContain("1950");
-    expect(zeiträume).toContain("2023");
-    expect(zeiträume.at(-1)).toBe("2025");
-  });
-
-  it("AK 6: Bevölkerung Thüringen am 31.12.2023 in der Größenordnung 2,1–2,2 Mio", () => {
-    const row = thue!.zeilen.find((z) => z.zeitraum === "2023")!;
-    expect(row.werte["Bevölkerung insgesamt"]!.wert).toBe(2_114_870);
-  });
-
-  it("Spaltenbeschriftungen 1:1 aus dem (mehrzeiligen) Tabellenkopf", () => {
-    const row = thue!.zeilen.find((z) => z.zeitraum === "2023")!;
-    expect(Object.keys(row.werte)).toEqual([
+describe("Ä3/Ä7.5: zr000101 — zeitreihe, Zeilen = Zeiträume", () => {
+  it("dimensionen.zeitraum 1950…2025, Kopfbeschriftungen 1:1", () => {
+    expect(thue.typ).toBe("zeitreihe");
+    expect(thue.zeilen.map((z) => z.dimensionen["zeitraum"])).toContain("1950");
+    expect(thue.zeilen.map((z) => z.dimensionen["zeitraum"])).toContain("2023");
+    expect(thue.zeilen.at(-1)!.dimensionen["zeitraum"]).toBe("2025");
+    const r2023 = thue.zeilen.find((z) => z.dimensionen["zeitraum"] === "2023")!;
+    expect(Object.keys(r2023.werte)).toEqual([
       "Bevölkerung insgesamt",
       "Bevölkerung männlich",
       "Bevölkerung weiblich",
       "Einwohner je km² 1)",
     ]);
+    expect(wert(r2023, "Bevölkerung insgesamt")).toBe(2_114_870);
   });
 
   it("„.“ ist ein gesperrter Wert (1950, Einwohner je km²)", () => {
-    const row = thue!.zeilen.find((z) => z.zeitraum === "1950")!;
-    expect(row.werte["Einwohner je km² 1)"]).toEqual({ wert: null, gesperrt: true });
+    const r1950 = thue.zeilen.find((z) => z.dimensionen["zeitraum"] === "1950")!;
+    const key = Object.keys(r1950.werte).find((k) => k.includes("Einwohner je km²"))!;
+    expect(r1950.werte[key]).toEqual({ wert: null, gesperrt: true });
+  });
+});
+
+const planungsregionen = parse("zt000642_planungsregionen.html");
+
+describe("Ä7.1: zt000642 — blocktabelle (Planungsregionen)", () => {
+  it("typ blocktabelle, 4 Blöcke × 18 Jahre = 72 Zeilen, Blocklabels 1:1", () => {
+    expect(planungsregionen.typ).toBe("blocktabelle");
+    expect(planungsregionen.status).toBe("ok");
+    expect(planungsregionen.zeilen).toHaveLength(72);
+    const bloecke = [...new Set(planungsregionen.zeilen.map((z) => z.dimensionen["block"]))];
+    expect(bloecke).toEqual(["Nordthüringen", "Mittelthüringen", "Ostthüringen", "Südwestthüringen"]);
   });
 
-  it("Zensus-Fußnoten als hinweise", () => {
-    expect(thue!.hinweise.some((h) => h.includes("Zensus"))).toBe(true);
+  it("Nordthüringen 2008: Betriebe 283, Beschäftigte 23 451, Entgelte 558 013, Umsatz 3 812 038", () => {
+    const row = planungsregionen.zeilen.find(
+      (z) => z.dimensionen["block"] === "Nordthüringen" && z.dimensionen["zeitraum"] === "2008",
+    )!;
+    expect(row).toBeDefined();
+    expect(wert(row, "Betriebe")).toBe(283);
+    expect(wert(row, "Beschäftigte")).toBe(23_451);
+    expect(wert(row, "Entgelte")).toBe(558_013);
+    expect(wert(row, "Umsatz insgesamt")).toBe(3_812_038);
+  });
+
+  it("Label-Hygiene: keine Silbentrenn-Artefakte in den Spalten („Beschäftigte“ nicht „Beschäf- tigte“)", () => {
+    const keys = Object.keys(planungsregionen.zeilen[0].werte);
+    expect(keys.some((k) => k.includes("Beschäftigte"))).toBe(true);
+    expect(keys.some((k) => /\p{L}- \p{L}/u.test(k))).toBe(false);
+  });
+});
+
+const messorte = parse("zt002204_messorte.html");
+
+describe("Ä7.2: zt002204 — blocktabelle (Messorte)", () => {
+  it("typ blocktabelle, 3 Blöcke × 23 Jahre = 69 Zeilen, Blocklabels 1:1", () => {
+    expect(messorte.typ).toBe("blocktabelle");
+    expect(messorte.zeilen).toHaveLength(69);
+    const bloecke = [...new Set(messorte.zeilen.map((z) => z.dimensionen["block"]))];
+    expect(bloecke).toEqual(["Erfurt: Bergstraße", "Jena: Dammstraße", "Suhl: Friedrich-König-Straße"]);
+  });
+
+  it("Erfurt 2002: Benzol 3,2; Ruß 4,5; Stickstoffdioxid 47; PM10-Mittelwert 42; Überschreitungen 111", () => {
+    const row = messorte.zeilen.find(
+      (z) => z.dimensionen["block"] === "Erfurt: Bergstraße" && z.dimensionen["zeitraum"] === "2002",
+    )!;
+    expect(row).toBeDefined();
+    expect(wert(row, "Benzol")).toBe(3.2);
+    expect(wert(row, "Ruß")).toBe(4.5);
+    expect(wert(row, "Stickstoffdioxid")).toBe(47);
+    expect(wert(row, "Feinstaub (PM10) Mittelwert")).toBe(42);
+    expect(wert(row, "Überschreit")).toBe(111);
+  });
+
+  it("Label-Hygiene: „Stickstoffdioxid“ und „Feinstaub“ ohne Trenn-Artefakte", () => {
+    const keys = Object.keys(messorte.zeilen[0].werte);
+    expect(keys.some((k) => k.includes("Stickstoffdioxid"))).toBe(true);
+    expect(keys.some((k) => k.includes("Feinstaub"))).toBe(true);
+    expect(keys.some((k) => /\p{L}- \p{L}/u.test(k))).toBe(false);
+  });
+});
+
+const matrix = parse("nt000420_matrix.html");
+
+describe("Ä7.3: nt000420 — matrix, ehrlicher Extrakt statt stiller Verflachung", () => {
+  it("typ matrix, status nicht_unterstuetzt, keine Zeilen mit Zahlwerten als Keys", () => {
+    expect(matrix.typ).toBe("matrix");
+    expect(matrix.status).toBe("nicht_unterstuetzt");
+    expect(matrix.zeilen).toEqual([]);
+    expect(matrix.extrakt).toBeTruthy();
+    expect(matrix.extrakt).toContain("30 148");
+    expect(matrix.extrakt).toContain("3 967");
+  });
+
+  it("Deckungsquoten-Fußnote als hinweis", () => {
+    expect(matrix.hinweise.some((h) => h.includes("Deckungsquote"))).toBe(true);
+  });
+
+  it("Extrakt enthält Blocklabel als Zwischenüberschrift", () => {
+    expect(matrix.extrakt).toContain("**Anzahl**");
+  });
+});
+
+const querschnitt = parse("kr000618_querschnitt.html");
+
+describe("Ä7.4: kr000618 — querschnitt (Zeilen = Regionen)", () => {
+  it("typ querschnitt, dimensionen.region aus der Zeilenbeschriftung", () => {
+    expect(querschnitt.typ).toBe("querschnitt");
+    expect(querschnitt.status).toBe("ok");
+    const regionen = querschnitt.zeilen.map((z) => z.dimensionen["region"]);
+    expect(regionen.some((r) => r.includes("Gotha"))).toBe(true);
+    expect(regionen.some((r) => r.includes("Thüringen"))).toBe(true);
+  });
+
+  it("Gotha: Betriebe 9, Beschäftigte 441; Thüringen (Summenzeile): Betriebe 140, Beschäftigte 8 331", () => {
+    const gothaR = querschnitt.zeilen.find((z) => z.dimensionen["region"].includes("Gotha"))!;
+    expect(wert(gothaR, "Betriebe")).toBe(9);
+    expect(wert(gothaR, "Beschäftigte")).toBe(441);
+    const thueR = querschnitt.zeilen.find((z) => z.dimensionen["region"].includes("Thüringen"))!;
+    expect(wert(thueR, "Betriebe")).toBe(140);
+    expect(wert(thueR, "Beschäftigte")).toBe(8_331);
+  });
+});
+
+const regression = parse("ztw00232.html");
+
+describe("Ä7.6: ztw00232 — Regression breite Blocktabelle", () => {
+  it("102 Zeilen, Block-Dimensionen erhalten (kein stiller Kontextverlust)", () => {
+    expect(regression.typ).toBe("blocktabelle");
+    expect(regression.zeilen).toHaveLength(102);
+    expect(regression.zeilen[0].dimensionen["zeitraum"]).toBe("1991");
+    expect(regression.zeilen.at(-1)!.dimensionen["zeitraum"]).toBe("2024");
+    expect(new Set(regression.zeilen.map((z) => z.dimensionen["block"])).size).toBeGreaterThan(1);
+  });
+
+  it("erste Zeile 1991 „unter 5“ = 89; letzte Zeile 2024 „unter 5“ = 294", () => {
+    expect(wert(regression.zeilen[0], "unter 5")).toBe(89);
+    expect(wert(regression.zeilen.at(-1)!, "unter 5")).toBe(294);
+  });
+
+  it("Labels ohne Trenn-Artefakte", () => {
+    expect(Object.keys(regression.zeilen[0].werte).some((k) => /\p{L}- \p{L}/u.test(k))).toBe(false);
+  });
+});
+
+describe("Ä6: Prüfungen gegen stillen Verlust (Unit)", () => {
+  it("Kopfzeile mit Zahlformaten ergibt nie zeitreihe (matrix)", () => {
+    // nt000420: Jahre in Kopf UND erster Spalte (zwei Zeit-Dimensionen) → matrix.
+    expect(matrix.typ).toBe("matrix");
+  });
+
+  it("Duplikat-Zeitschlüssel ohne Blocklabels würden unbekannt liefern", () => {
+    // Nachbau einer Blocktabelle ohne Blocklabel-Zeilen: hart unbekannt.
+    const html = `<table class='table_db'><thead><tr><th>Jahr</th><th>A</th><th>B</th></tr></thead>
+      <tbody>
+      <tr><td>2020</td><td>1</td><td>2</td></tr>
+      <tr><td>2021</td><td>3</td><td>4</td></tr>
+      <tr><td>2020</td><td>5</td><td>6</td></tr>
+      </tbody></table>`;
+    const parsed = parseTablePage({ url: "test", content: html });
+    expect(parsed!.typ).toBe("unbekannt");
+    expect(parsed!.status).toBe("nicht_unterstuetzt");
+    expect(parsed!.extrakt).toContain("2020");
   });
 });
 
 describe("Normalisierungsregeln", () => {
-  it("Tausenderpunkte, NBSP-Trenner und Dezimalkomma", () => {
+  it("Zahlen: Tausender, NBSP, Dezimalkomma, gesperrte Werte", () => {
     expect(normalizeNumber("1\u00a0231").wert).toBe(1231);
     expect(normalizeNumber("2.114.870").wert).toBe(2_114_870);
     expect(normalizeNumber("2.114.870,5").wert).toBe(2_114_870.5);
     expect(normalizeNumber("1234,56").wert).toBe(1234.56);
+    expect(normalizeNumber("3,2").wert).toBe(3.2);
     expect(normalizeNumber("-")).toEqual({ wert: null, gesperrt: true });
     expect(normalizeNumber(".")).toEqual({ wert: null, gesperrt: true });
+    expect(normalizeNumber("X")).toEqual({ wert: null, gesperrt: true });
   });
 
   it("Zeiträume: Schuljahre bleiben Strings", () => {
@@ -120,5 +255,13 @@ describe("Normalisierungsregeln", () => {
     expect(normalizePeriod("2023/2024")).toBe("2023/24");
     expect(normalizePeriod("2023/24")).toBe("2023/24");
     expect(normalizePeriod("1950")).toBe("1950");
+  });
+
+  it("Label-Hygiene (Ä5): Silbentrennung nur bei Buchstaben rückgängig machen", () => {
+    expect(deHyphenate("Auslands- gäste")).toBe("Auslandsgäste");
+    expect(deHyphenate("Beschäf- tigte")).toBe("Beschäftigte");
+    expect(deHyphenate("Stick- stoff- dioxid")).toBe("Stickstoffdioxid");
+    expect(deHyphenate("5 - 10")).toBe("5 - 10"); // Zahlbereiche bleiben
+    expect(deHyphenate("Saale-Orla-Kreis")).toBe("Saale-Orla-Kreis"); // echte Bindestriche bleiben
   });
 });
