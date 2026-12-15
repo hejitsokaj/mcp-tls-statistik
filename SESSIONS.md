@@ -44,6 +44,26 @@
 
 ## Protokoll
 
+### 2026-12-15 — Verifikation Portrait-Ansichten (regionales/thematisches Portrait)
+- Portrait deep-probed: URL `portrait.asp?TabelleID={id}&nr={region}&daten=jahr`;
+  `daten` praktisch konstant (ohne/jahr byte-identisch, monat/quartal/zeit
+  ändern die Tabelle nicht — Korrektur zu delta-spec-2).
+- Availability-Marker: `table_db` mit Datenzeilen; ohne Portrait exakte
+  Leerhülle (15 558 Bytes; gs: 15 332). Stichproben: kr/kt/km/kz/kv mit
+  Portrait, ld/ge/gg/zr/zt/mr/mt/vr/vt/nt/gt/lm/nm/gm/gs/lg/lz ohne.
+- Formular-Marker der Arbeitsseiten extrahierbar: `ListeJahre` (Zeitachse,
+  kz: '0000' als Pseudo!), `nr`, `tabelle` ({id}||), `mitWerte`, `datcsv`/
+  `XLS` (Exporte), weitere (`auswahl`, `AnzeigeAuswahl`, `umsort`,
+  `portraitArt`) nur dokumentieren.
+- Regionen-Matrix: 51–77/90 immer; **96/97 tabellenabhängig** (kr/kz ja,
+  kt000118/KM000322 nein — Erweiterung/Korrektur zu delta-spec-2);
+  161–164 nie; Seiten nennen keine Regionsliste → pro Tabelle prüfen.
+- Ziel (noch nicht umgesetzt): Register je Eintrag um hat_portrait,
+  portrait_url_muster, portrait_regionen, portrait_jahre ergänzen;
+  register:update kann hat_portrait + ListeJahre mit 1 Request je Tabelle
+  erfassen. Bericht: `verifikation-portrait-ansichten.md`.
+- Läuft: Portrait-Vollscan aller 987 Tabellen (nr=90) — Verteilung folgt.
+
 ### 2026-12-15 — Verifikation &zeit=-Konventionen TabAnzeige.asp (delta-spec-2-Nachlese)
 - Nutzerliste zu Präfix-Zeitcodes + delta-spec-2 geprüft: 48 passive
   Stichproben (2–3 je Präfix, Option-Werte/Labels/selected extrahiert) und
