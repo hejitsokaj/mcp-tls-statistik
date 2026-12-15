@@ -1,6 +1,5 @@
-// Werkzeug-Tests — Abnahmekriterium 4 des Briefs plus Fehler- und Cache-Pfade.
-// Festes Testregister (die zwei Seed-Einträge), unabhängig vom Live-Register,
-// das der Update-Befehl verändert.
+// Werkzeug-Tests — Abnahmekriterium 4 des Briefs plus Fehler-, Zeitwahl- und Cache-Pfade.
+// Festes Testregister, unabhängig vom Live-Register des Update-Befehls.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TableCache } from "../src/cache.js";
@@ -11,15 +10,16 @@ import type { HtmlPage, RegisterEntry } from "../src/types.js";
 const entries: RegisterEntry[] = [
   {
     tabelle_id: "kr001302",
-    endpunkt: "portrait.asp",
+    endpunkt: "TabAnzeige.asp",
     titel: "Absolvierende/Abgehende allgemeinbildender Schulen nach Abschlussarten",
     thema: "Bildung und Schule",
     regionen: { "67": "Landkreis Gotha", "90": "Thüringen" },
     tags: ["Schule", "Abschluss", "Bildung", "Absolventen"],
-    url_muster:
-      "https://statistik.thueringen.de/datenbank/portrait.asp?TabelleID=kr001302&nr={region}&daten=jahr",
+    url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=kr001302",
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
+    hat_portrait: true,
+    zeitwahl: { modus: "jahr", default: "2025||se", codes: ["2023||se", "2024||se", "2025||se"] },
   },
   {
     tabelle_id: "zr000101",
@@ -31,6 +31,7 @@ const entries: RegisterEntry[] = [
     url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr000101",
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
+    zeitwahl: { modus: "keine", default: null, codes: ["0000||01"] },
   },
   {
     tabelle_id: "kr000102",
@@ -42,6 +43,7 @@ const entries: RegisterEntry[] = [
     url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=kr000102",
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
+    zeitwahl: { modus: "jahr", default: "2024||99", codes: ["2023||99", "2024||99"] },
   },
   {
     tabelle_id: "nt000420",
@@ -53,6 +55,7 @@ const entries: RegisterEntry[] = [
     url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=nt000420",
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
+    zeitwahl: { modus: "jahr", default: "2018||z2", codes: ["2018||z2"] },
   },
   {
     tabelle_id: "kr000618",
@@ -64,11 +67,56 @@ const entries: RegisterEntry[] = [
     url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=kr000618",
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
+    zeitwahl: { modus: "jahr", default: "2024||99", codes: ["2023||99", "2024||99"] },
+  },
+  {
+    tabelle_id: "KM000322",
+    endpunkt: "TabAnzeige.asp",
+    titel: "Monatsergebnisse im produzierenden Verarbeitenden Gewerbe",
+    thema: "",
+    regionen: { "67": "Gotha", "90": "Thüringen" },
+    tags: [],
+    url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=KM000322",
+    zuletzt_geprueft: "2026-12-14",
+    status: "aktiv",
+    hat_portrait: true,
+    zeitwahl: { modus: "jahr_monat", default: "2026||01", codes: ["2022||06", "2022||07", "2026||01"] },
+  },
+  {
+    tabelle_id: "kr000401",
+    endpunkt: "TabAnzeige.asp",
+    titel: "Fläche je Kreis",
+    thema: "",
+    regionen: { "67": "Gotha", "90": "Thüringen" },
+    tags: [],
+    url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=kr000401",
+    zuletzt_geprueft: "2026-12-14",
+    status: "aktiv",
+    hat_portrait: true,
+    zeitwahl: { modus: "jahr", default: "2025||99", codes: ["2015||99", "2025||99"] },
+  },
+  {
+    tabelle_id: "gg000501",
+    endpunkt: "TabAnzeige.asp",
+    titel: "Gemeindestatistik (Beispiel)",
+    thema: "",
+    regionen: null,
+    tags: [],
+    url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=gg000501",
+    zuletzt_geprueft: "2026-12-14",
+    status: "aktiv",
+    zeitwahl: { modus: "jahr", default: "2024||99", codes: ["1999||99", "2024||99"] },
   },
 ];
 
 const GOtha_URL = "https://statistik.thueringen.de/datenbank/portrait.asp?TabelleID=kr001302&nr=67&daten=jahr";
+const KR401_URL = "https://statistik.thueringen.de/datenbank/portrait.asp?TabelleID=kr000401&nr=67&daten=jahr";
+const KR_SACHLICH = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=kr001302";
+const KR_SACHLICH_2023 = KR_SACHLICH + "&zeit=2023%7C%7Cse";
+const KR_SACHLICH_2024 = KR_SACHLICH + "&zeit=2024%7C%7Cse";
 const ZR_URL = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr000101";
+const KM_SACHLICH_2022_06 = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=KM000322&zeit=2022%7C%7C06";
+const GG_SACHLICH_1999 = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=gg000501&zeit=1999%7C%7C99";
 
 function fixtureTransport(map: Record<string, string>, calls?: { count: number }) {
   return async (url: string): Promise<FetchResult> => {
@@ -87,10 +135,11 @@ describe("tabellen_suchen (AK 4)", () => {
     // obligation: surface-exposure.TableSearch
     const r = tabellenSuchen(entries, "Schule");
     expect(r.treffer.map((t) => t.tabelle_id)).toContain("kr001302");
-    expect(r.treffer.find((t) => t.tabelle_id === "kr001302")!.verfuegbare_regionen).toEqual({
-      "67": "Landkreis Gotha",
-      "90": "Thüringen",
-    });
+    const hit = r.treffer.find((t) => t.tabelle_id === "kr001302")!;
+    expect(hit.verfuegbare_regionen).toEqual({ "67": "Landkreis Gotha", "90": "Thüringen" });
+    // obligation: surface-exposure.TableSearch (hat_regional: Regionalansicht verfügbar)
+    expect(hit.hat_regional).toBe(true);
+    expect(hit.zeitmodus).toBe("jahr");
   });
 
   it('findet zr000101 für „Bevölkerung“ (case-insensitiv, Wortbestandteile reichen)', () => {
@@ -101,13 +150,24 @@ describe("tabellen_suchen (AK 4)", () => {
     expect(tabellenSuchen(entries, "ABSOLVENTEN").treffer.map((t) => t.tabelle_id)).toContain("kr001302");
   });
 
+  it("liefert hat_regional und zeitmodus je Treffer (Regionen-Map ≠ Regionalansicht)", () => {
+    // obligation: surface-exposure.TableSearch
+    const r = tabellenSuchen(entries, "Bevölkerung");
+    const zr = r.treffer.find((t) => t.tabelle_id === "zr000101")!;
+    expect(zr.hat_regional).toBe(false); // regionen: null, kein portrait
+    expect(zr.zeitmodus).toBe("keine");
+    const km = tabellenSuchen(entries, "Gewerbe").treffer.find((t) => t.tabelle_id === "KM000322")!;
+    expect(km.hat_regional).toBe(true);
+    expect(km.zeitmodus).toBe("jahr_monat");
+  });
+
   it("unterstützt mehrere leerzeichengetrennte Suchbegriffe (ODER-verknüpft, gerankt)", () => {
     // obligation: rule-success.SearchRegister
     // obligation: surface-provides.TableSearch
     // ODER: ein Begriff genügt für einen Treffer — der Suchraum wird erweitert.
     const r = tabellenSuchen(entries, "Schule Absolventen");
     expect(r.treffer.map((t) => t.tabelle_id)).toContain("kr001302"); // beide Begriffe
-    expect(r.treffer.map((t) => t.tabelle_id)).toContain("kr000102"); // nur „Schule" (Thema)
+    expect(r.treffer.map((t) => t.tabelle_id)).toContain("kr000102"); // nur „Schule“ (Thema)
     // Ranking: mehr passende Begriffe zuerst (kr001302: 2, kr000102: 1).
     expect(r.treffer[0].tabelle_id).toBe("kr001302");
     // Feldübergreifend (Titel + Tags) und Whitespace-tolerant:
@@ -156,7 +216,7 @@ describe("tabelle_abrufen", () => {
     cache = new TableCache();
   });
 
-  it("live-Pfad gegen Fixture: typ/status, dimensionen, Pflichtfelder quelle/abrufdatum/hinweise", async () => {
+  it("Regionalansicht kr001302 (region=67): zeitreihe, region_name, keine Zeitwahl nötig", async () => {
     // obligation: rule-success.FetchLive
     // obligation: surface-exposure.ServedTable
     // obligation: surface-actor.ServedTable
@@ -183,10 +243,87 @@ describe("tabelle_abrufen", () => {
     const row = r.daten.zeilen!.find((z) => z.dimensionen["zeitraum"] === "2023/24")!;
     expect(row.werte["insgesamt"]).toBe(1231);
     expect(row.gesperrt).toEqual([]);
+    // obligation: entity-optional.TableData.selected_period (Regionalansicht: ganze Reihe, kein zeitraum-Feld)
+    expect(r.daten.zeitraum).toBeUndefined();
+  });
+
+  it("sachliche Ansicht kr001302 (ohne region): querschnitt, Default-Zeitraum ehrlich genannt", async () => {
+    // obligation: rule-success.FetchLive
+    // obligation: entity-optional.TableData.region
+    // obligation: entity-optional.TableData.region_name
+    // obligation: surface-guarantee.ServedTable.HonestPeriod (zeitraum = markierter Default der Seite)
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "kr001302",
+      fetch: fixtureTransport({ [KR_SACHLICH]: "kr001302_sachlich_default.html" }),
+    });
+    if (!r.ok) throw new Error(r.fehler);
+    expect(r.daten.typ).toBe("querschnitt");
+    expect(r.daten.status).toBe("ok");
+    expect(r.daten.region).toBeUndefined();
+    expect(r.daten.region_name).toBeUndefined();
+    expect(r.daten.quelle).toBe(KR_SACHLICH);
+    // obligation: entity-optional.TableData.selected_period (sachlich: zeitraum gesetzt)
+    expect(r.daten.zeitraum).toBe("Schuljahr 2024/2025");
+    const gotha = r.daten.zeilen!.find((z) => z.dimensionen["region"] === "Gotha")!;
+    expect(gotha.werte["Absolventen/Abgänger aus allgemeinbildenden Schulen insgesamt"]).toBe(1287);
+  });
+
+  it("sachliche Ansicht mit jahr=2023 (Schuljahr-Code se): URL und zeitraum folgen der Wahl", async () => {
+    // obligation: surface-provides.ServedTable (Parameter jahr)
+    // obligation: surface-guarantee.ServedTable.HonestPeriod (zeitraum = gewählte Zeit, nicht Default)
+    // obligation: rule-success.FetchLive
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "kr001302",
+      jahr: 2023,
+      fetch: fixtureTransport({ [KR_SACHLICH_2023]: "kr001302_sachlich_2023_se.html" }),
+    });
+    if (!r.ok) throw new Error(r.fehler);
+    expect(r.daten.quelle).toBe(KR_SACHLICH_2023);
+    expect(r.daten.zeitraum).toBe("Schuljahr 2022/2023");
+    const gotha = r.daten.zeilen!.find((z) => z.dimensionen["region"] === "Gotha")!;
+    expect(gotha.werte["Absolventen/Abgänger aus allgemeinbildenden Schulen insgesamt"]).toBe(1261);
+  });
+
+  it("Zeitmodus jahr_monat (KM000322, jahr=2022 monat=6): konkreter Monatscode", async () => {
+    // obligation: surface-provides.ServedTable (Parameter monat)
+    // obligation: surface-guarantee.ServedTable.HonestPeriod
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "KM000322",
+      jahr: 2022,
+      monat: 6,
+      fetch: fixtureTransport({ [KM_SACHLICH_2022_06]: "km000322_sachlich_2022_06.html" }),
+    });
+    if (!r.ok) throw new Error(r.fehler);
+    expect(r.daten.quelle).toBe(KM_SACHLICH_2022_06);
+    expect(r.daten.zeitraum).toBe("Jun 2022");
+    expect(r.daten.zeilen!.find((z) => z.dimensionen["region"] === "Gotha")!.werte["Arbeitslose insgesamt Personen"]).toBe(3583);
+  });
+
+  it("Regionalansicht kr000401 (region=67): zeitreihe je Jahr", async () => {
+    // obligation: rule-success.FetchLive
+    // obligation: surface-provides.ServedTable
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "kr000401",
+      region: "67",
+      fetch: fixtureTransport({ [KR401_URL]: "kr000401_regional_gotha.html" }),
+    });
+    if (!r.ok) throw new Error(r.fehler);
+    expect(r.daten.typ).toBe("zeitreihe");
+    expect(r.daten.status).toBe("ok");
+    expect(r.daten.region_name).toBe("Gotha");
+    expect(r.daten.quelle).toBe(KR401_URL);
+    expect(r.daten.zeilen!.length).toBe(30);
   });
 
   it("landesweite Tabelle: kein region-Feld; tabelle_id case-insensitiv", async () => {
-    // obligation: rule-failure.FetchLive.4
     // obligation: entity-optional.TableData.region
     // obligation: entity-optional.TableData.region_name
     const r = await tabelleAbrufen({
@@ -199,6 +336,8 @@ describe("tabelle_abrufen", () => {
     expect(r.daten.region).toBeUndefined();
     expect(r.daten.region_name).toBeUndefined();
     expect(r.daten.typ).toBe("zeitreihe");
+    // Gesamtreihe ohne Zeitwahl: kein zeitraum-Feld.
+    expect(r.daten.zeitraum).toBeUndefined();
     expect(r.daten.zeilen!.find((z) => z.dimensionen["zeitraum"] === "2023")!.werte["Bevölkerung insgesamt"]).toBe(2_114_870);
   });
 
@@ -285,6 +424,27 @@ describe("tabelle_abrufen", () => {
     expect(calls.count).toBe(2);
   });
 
+  it("Cache trennt Zeitwahlen: Default und jahr=2024 sind getrennte Einträge", async () => {
+    // obligation: invariant.CacheKeyUniqueness (zeit im Schlüssel)
+    // obligation: rule-success.ServeFromCache
+    const calls = { count: 0 };
+    const fetch = fixtureTransport(
+      {
+        [KR_SACHLICH]: "kr001302_sachlich_default.html",
+        [KR_SACHLICH_2024]: "kr001302_sachlich_2023_se.html",
+      },
+      calls,
+    );
+    const r1 = await tabelleAbrufen({ entries, cache, tabelle_id: "kr001302", fetch });
+    const r2 = await tabelleAbrufen({ entries, cache, tabelle_id: "kr001302", jahr: 2024, fetch });
+    const r3 = await tabelleAbrufen({ entries, cache, tabelle_id: "kr001302", fetch });
+    if (!r1.ok || !r2.ok || !r3.ok) throw new Error("abruf gescheitert");
+    expect(calls.count).toBe(2); // Default und 2024 je einmal; zweiter Default aus dem Cache
+    expect(r1.daten.zeitraum).toBe("Schuljahr 2024/2025");
+    expect(r2.daten.quelle).toBe(KR_SACHLICH_2024);
+    expect(r3.daten.quelle).toBe(KR_SACHLICH);
+  });
+
   it("Fehler: unbekannte tabelle_id", async () => {
     // obligation: rule-failure.ServeFromCache.1
     // obligation: rule-failure.FetchLive.1
@@ -294,15 +454,18 @@ describe("tabelle_abrufen", () => {
     if (!r.ok) expect(r.fehler).toContain("Unbekannte tabelle_id");
   });
 
-  it("Fehler: Region fehlt für Gebietstabelle", async () => {
+  it("Fehler: Region angegeben, aber Tabelle ohne Regionalansicht", async () => {
     // obligation: rule-failure.FetchLive.3
     // obligation: surface-guarantee.ServedTable.SpeakingErrors
-    const r = await tabelleAbrufen({ entries, cache, tabelle_id: "kr001302", fetch: fixtureTransport({}) });
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "zr000101",
+      region: "67",
+      fetch: fixtureTransport({}),
+    });
     expect(r.ok).toBe(false);
-    if (!r.ok) {
-      expect(r.fehler).toContain("Gebietstabelle");
-      expect(r.fehler).toContain("Landkreis Gotha");
-    }
+    if (!r.ok) expect(r.fehler).toContain("keine Regionalansicht");
   });
 
   it("Fehler: unbekannte Region", async () => {
@@ -316,25 +479,94 @@ describe("tabelle_abrufen", () => {
       fetch: fixtureTransport({}),
     });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.fehler).toContain("Unbekannte Region");
+    if (!r.ok) {
+      expect(r.fehler).toContain("Unbekannte Region");
+      expect(r.fehler).toContain("Landkreis Gotha");
+    }
   });
 
-  it("Fehler: Region angegeben für landesweite Tabelle", async () => {
-    // obligation: rule-failure.FetchLive.4
+  it("Fehler: leere Region wird nicht stillschweigend zur sachlichen Ansicht", async () => {
+    // obligation: rule-failure.FetchLive.4 (view.region = null erfordert region = null)
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
+    const r = await tabelleAbrufen({ entries, cache, tabelle_id: "kr001302", region: "  ", fetch: fixtureTransport({}) });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.fehler).toContain("Region wurde angegeben, ist aber leer");
+  });
+
+  it("Fehler: jahr ohne Zeitwahl (zr000101, Gesamtreihe)", async () => {
+    // obligation: rule-failure.FetchLive.5 (zeitwahl_accepts)
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
+    const r = await tabelleAbrufen({ entries, cache, tabelle_id: "zr000101", jahr: 2015, fetch: fixtureTransport({}) });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.fehler).toContain("bietet keine Zeitwahl");
+  });
+
+  it("Fehler: jahr außerhalb der Optionsliste (kr001302, Jahr 2030)", async () => {
+    // obligation: rule-failure.FetchLive.5 (zeitwahl_accepts)
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
+    const r = await tabelleAbrufen({ entries, cache, tabelle_id: "kr001302", jahr: 2030, fetch: fixtureTransport({}) });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.fehler).toContain("Jahr 2030 ist für Tabelle kr001302 nicht verfügbar");
+      expect(r.fehler).toContain("2023, 2024, 2025");
+    }
+  });
+
+  it("Fehler: monat im Zeitmodus jahr (kr001302)", async () => {
+    // obligation: rule-failure.FetchLive.5 (zeitwahl_accepts)
     // obligation: surface-guarantee.ServedTable.SpeakingErrors
     const r = await tabelleAbrufen({
       entries,
       cache,
-      tabelle_id: "zr000101",
-      region: "67",
+      tabelle_id: "kr001302",
+      jahr: 2023,
+      monat: 5,
       fetch: fixtureTransport({}),
     });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.fehler).toContain("landesweit");
+    if (!r.ok) expect(r.fehler).toContain('nur nach Jahr (Zeitmodus "jahr")');
+  });
+
+  it("Fehler: monat ohne jahr", async () => {
+    // obligation: rule-failure.FetchLive.5 (zeitwahl_accepts)
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
+    const r = await tabelleAbrufen({ entries, cache, tabelle_id: "KM000322", monat: 6, fetch: fixtureTransport({}) });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.fehler).toContain("monat/vierteljahr erfordern zusätzlich die Angabe von jahr");
+  });
+
+  it("Fehler: Register ohne Zeitwahl-Daten, aber jahr angefragt (nt000420-artig)", async () => {
+    // obligation: rule-failure.FetchLive.5 (zeitwahl_accepts)
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
+    const ohneDaten = entries.map((e) =>
+      e.tabelle_id === "kr000618" ? { ...e, zeitwahl: undefined } : e,
+    );
+    const r = await tabelleAbrufen({ entries: ohneDaten, cache, tabelle_id: "kr000618", jahr: 2023, fetch: fixtureTransport({}) });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.fehler).toContain("keine Zeitwahl-Daten im Register");
+  });
+
+  it("Fehler: explizit gewählte Zeit, Seite bleibt ohne Daten — kein stiller Rückfall auf Default", async () => {
+    // obligation: rule-failure.FetchLive.7 (page_is_period_empty)
+    // obligation: surface-guarantee.ServedTable.NoSilentPeriodFallback
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "gg000501",
+      jahr: 1999,
+      fetch: fixtureTransport({ [GG_SACHLICH_1999]: "gg000501_sachlich_1999_99_leer.html" }),
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.fehler).toContain("wird von Tabelle gg000501 nicht geliefert");
+      expect(r.fehler).toContain("blieb ohne Daten");
+      expect(r.fehler).toContain('Code "99"');
+    }
   });
 
   it("Fehler: HTTP-Fehler (nach Wiederholung)", async () => {
-    // obligation: rule-failure.FetchLive.5
+    // obligation: rule-failure.FetchLive.6 (page != null)
     // obligation: surface-guarantee.ServedTable.SpeakingErrors
     const fetch = vi.fn(async (): Promise<FetchResult> => ({ ok: false, reason: "HTTP 500", httpStatus: 500 }));
     const r = await tabelleAbrufen({ entries, cache, tabelle_id: "zr000101", fetch });
@@ -343,7 +575,7 @@ describe("tabelle_abrufen", () => {
   });
 
   it("Fehler: echter Strukturbruch liefert status fehler (keine Tabelle auffindbar)", async () => {
-    // obligation: rule-failure.FetchLive.6
+    // obligation: rule-failure.FetchLive.8 (parsed != null)
     // obligation: surface-guarantee.ServedTable.SpeakingErrors
     const fetch = async (): Promise<FetchResult> => ({
       ok: true,

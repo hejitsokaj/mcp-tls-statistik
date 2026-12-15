@@ -1,0 +1,215 @@
+// Register-Anreicherung — empirische Zeitwahl- und Portrait-Daten je Tabelle
+// (Delta 2, Phase E1). Quelle der Wahrheit sind die Seiten selbst:
+// die Optionsliste der Zeitwahlleiste (Codes + selected) und die
+// Datenzeilen der Portrait-Ansicht. Siehe verifikation-zeitwahl-tabellenpraefixe.md
+// und verifikation-portrait-ansichten.md.
+import { execSync } from "node:child_process";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { fetchPage } from "./http.js";
+import { extractSelectedPeriod } from "./parser.js";
+import { config } from "./config.js";
+import type { RegisterEntry, Zeitmodus, Zeitwahl } from "./types.js";
+
+/**
+ * Empirisch gesicherte Regionalansichts-Regionen (Kreisportraits der
+ * TLS-Datenbank, per Wertabgleich kr001302 gesichert — TLS-Nummerierung,
+ * weicht von der AGS-Reihenfolge ab: 63 = Wartburgkreis, 67 = Gotha, …).
+ * 96/97 (Aggregate) sind tabellenabhängig verfügbar und werden hier nicht
+ * gesetzt; Gemeindeebene ist offen.
+ */
+export const KREIS_REGIONEN: Record<string, string> = {
+  "51": "Stadt Erfurt",
+  "52": "Stadt Gera",
+  "53": "Stadt Jena",
+  "54": "Stadt Suhl",
+  "55": "Stadt Weimar",
+  "56": "Stadt Eisenach",
+  "61": "Eichsfeld",
+  "62": "Nordhausen",
+  "63": "Wartburgkreis",
+  "64": "Unstrut-Hainich-Kreis",
+  "65": "Kyffhäuserkreis",
+  "66": "Schmalkalden-Meiningen",
+  "67": "Gotha",
+  "68": "Sömmerda",
+  "69": "Hildburghausen",
+  "70": "Ilm-Kreis",
+  "71": "Weimarer Land",
+  "72": "Sonneberg",
+  "73": "Saalfeld-Rudolstadt",
+  "74": "Saale-Holzland-Kreis",
+  "75": "Saale-Orla-Kreis",
+  "76": "Greiz",
+  "77": "Altenburger Land",
+  "90": "Thüringen",
+};
+
+/** Zeitwahl-Scan einer TabAnzeige-Seite (Optionsliste + selected). */
+export interface ZeitwahlScan {
+  codes: string[];
+  selected: string | null;
+}
+
+/** Portrait-Scan einer portrait-Seite (Datenzeilen vorhanden? ListeJahre). */
+export interface PortraitScan {
+  hat_portrait: boolean;
+  liste_jahre: string | null;
+}
+
+/** Zeitmodus aus den Options-Codes ableiten (Spec, enum Zeitmodus). */
+export function zeitmodusAusCodes(codes: string[], selected: string | null): Zeitmodus {
+  const echte = codes.filter((c) => c.includes("||") && !c.startsWith("0000|"));
+  if (echte.length === 0) return "keine";
+  const suffix = suffixOf(selected ?? echte[0]).toLowerCase();
+  if (/^k[0-9ab]$/.test(suffix)) return "jahr_monat"; // kumulativ: Januar bis Monat m
+  if (/^(0[1-9]|1[0-2])$/.test(suffix)) return "jahr_monat";
+  if (/^v[1-9]$/.test(suffix)) return "jahr_vierteljahr";
+  return "jahr"; // 99, 00, se/sj, s1/s2/s5-s9, mm, vv, ws, t2/t3, z1-z3, gb, sz, d1 …
+}
+
+function suffixOf(code: string): string {
+  const i = code.indexOf("||");
+  return i >= 0 ? code.slice(i + 2) : "";
+}
+
+/** value Zeitwahl aus Scan-Daten; codes 1:1 aus der Seite. */
+export function zeitwahlAusScan(scan: ZeitwahlScan): Zeitwahl {
+  return {
+    modus: zeitmodusAusCodes(scan.codes, scan.selected),
+    default: scan.selected,
+    codes: [...scan.codes].sort(),
+  };
+}
+
+/** Jahre aus dem portrait-Seiten-Marker ListeJahre; null = unbekannt/pseudo. */
+export function jahreAusListeJahre(listeJahre: string | null): string[] | null {
+  if (!listeJahre || listeJahre.trim() === "" || listeJahre.trim() === "0000") return null;
+  const jahre = listeJahre
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => /^\d{4}$/.test(s));
+  return jahre.length > 0 ? jahre : null;
+}
+
+/**
+ * anreichern: Scan-Ergebnisse in die Register-Einträge mergen (rein, ohne IO).
+ * - zeitwahl: aus dem Zeitwahl-Scan (modus/default/codes).
+ * - hat_portrait/portrait_jahre: aus dem Portrait-Scan.
+ * - regionen: bei Portrait-Tabellen die empirische Kreis-Map (51–90), wenn
+ *   der Eintrag noch keine hat.
+ * Vorhandene Werte werden überschrieben (der Scan ist die neuere Quelle);
+ * Einträge ohne Scan-Daten bleiben unangetastet.
+ */
+export function anreichern(
+  entries: RegisterEntry[],
+  zeitScans: Record<string, ZeitwahlScan | undefined>,
+  portraitScans: Record<string, PortraitScan | undefined>,
+): { entries: RegisterEntry[]; angereichert: number } {
+  let angereichert = 0;
+  const out = entries.map((e) => {
+    const zs = zeitScans[e.tabelle_id.toLowerCase()];
+    const ps = portraitScans[e.tabelle_id.toLowerCase()];
+    if (!zs && !ps) return e;
+    const neu: RegisterEntry = { ...e };
+    if (zs) {
+      neu.zeitwahl = zeitwahlAusScan(zs);
+    }
+    if (ps) {
+      neu.hat_portrait = ps.hat_portrait;
+      neu.portrait_jahre = jahreAusListeJahre(ps.liste_jahre);
+      if (ps.hat_portrait && !neu.regionen) {
+        neu.regionen = { ...KREIS_REGIONEN };
+      }
+    }
+    angereichert++;
+    return neu;
+  });
+  return { entries: out, angereichert };
+}
+
+/* ------------------------------------------------------------------ */
+/* Seiten-Scan (extrahiert die Marker aus dem HTML)                     */
+/* ------------------------------------------------------------------ */
+
+/** Zeitwahl-Codes und selected aus dem Roh-HTML einer TabAnzeige-Seite. */
+export function scanZeitwahl(html: string): ZeitwahlScan {
+  const codes = new Set<string>();
+  for (const m of html.matchAll(/value=['"](\d{4}(?:\/\d{2,4})?\|\|[^'"]*)['"]/g)) {
+    codes.add(m[1]);
+  }
+  const marker = extractSelectedPeriod(html);
+  return { codes: [...codes], selected: marker?.value ?? null };
+}
+
+/** Portrait-Marker aus dem Roh-HTML einer portrait-Seite: Datenzeilen + ListeJahre. */
+export function scanPortrait(html: string): PortraitScan {
+  const tabellen = html.match(/<table class=.table_db.*?<\/table>/gs) ?? [];
+  let datenzeilen = 0;
+  for (const t of tabellen) {
+    for (const tr of t.match(/<tr.*?<\/tr>/gs) ?? []) {
+      const zellen = (tr.match(/<t[d][^>]*>[\s\S]*?<\/t[d]>/gs) ?? []).slice(1);
+      const text = zellen.map((z) => z.replace(/<[^>]+>/g, " ").replace(/\u00a0/g, " "));
+      if (text.some((z) => /\d/.test(z))) datenzeilen++;
+    }
+  }
+  const m = /name=['"]ListeJahre['"][^>]*value=['"]([^'"]*)['"]/.exec(html);
+  return { hat_portrait: datenzeilen > 0, liste_jahre: m ? m[1] : null };
+}
+
+/* ------------------------------------------------------------------ */
+/* CLI: npm run register:anreichern (Live-Scan, max. 1 Request/s)        */
+/* ------------------------------------------------------------------ */
+
+async function main(): Promise<void> {
+  console.error("Register-Anreicherung: Scan aller Tabellen (Zeitwahl + Portrait, max. 1 Request/s) …");
+  const before = readFileSync(config.registerPath, "utf8");
+  const entries = JSON.parse(before) as RegisterEntry[];
+
+  const zeitScans: Record<string, ZeitwahlScan> = {};
+  const portraitScans: Record<string, PortraitScan> = {};
+  let n = 0;
+  for (const e of entries) {
+    n++;
+    const sachlich = await fetchPage(e.url_muster);
+    if (sachlich.ok) {
+      zeitScans[e.tabelle_id.toLowerCase()] = scanZeitwahl(sachlich.page.content);
+    }
+    const regional = await fetchPage(
+      `${config.baseUrl}portrait.asp?TabelleID=${encodeURIComponent(e.tabelle_id)}&nr=90&daten=jahr`,
+    );
+    if (regional.ok) {
+      portraitScans[e.tabelle_id.toLowerCase()] = scanPortrait(regional.page.content);
+    }
+    if (n % 50 === 0) console.error(`  … ${n}/${entries.length}`);
+    await new Promise((r) => setTimeout(r, config.minRequestIntervalMs));
+  }
+
+  const { entries: enriched, angereichert } = anreichern(entries, zeitScans, portraitScans);
+  const after = JSON.stringify(enriched, null, 2) + "\n";
+  const changed = before !== after;
+  console.error(`\nAnreicherung: ${angereichert}/${entries.length} Einträge, Änderungen: ${changed ? "ja" : "nein"}`);
+
+  if (!changed) {
+    console.error("Keine Änderungen am Register — kein Commit.");
+    return;
+  }
+  writeFileSync(`${config.registerPath}.tmp`, after, "utf8");
+  renameSync(`${config.registerPath}.tmp`, config.registerPath);
+  const message = [
+    `Register-Anreicherung: ${angereichert} Einträge mit Zeitwahl/Portrait-Daten`,
+    "",
+    "Generated by Mistral Vibe.",
+    "Co-Authored-By: Mistral Vibe <vibe@mistral.ai>",
+  ].join("\n");
+  execSync(`git add -- ${config.registerPath}`, { stdio: "inherit" });
+  execSync("git commit -F -", { input: message, stdio: ["pipe", "inherit", "inherit"] });
+  console.error("register.json angereichert und committet.");
+}
+
+import { pathToFileURL } from "node:url";
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error("Register-Anreicherung fehlgeschlagen:", err);
+    process.exit(1);
+  });
+}

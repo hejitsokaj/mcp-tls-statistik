@@ -38,21 +38,27 @@ server.registerTool(
   "tabelle_abrufen",
   {
     description:
-      "Ruft eine Datentabelle des TLS live von statistik.thueringen.de ab. Jede Antwort nennt verbindlich typ (zeitreihe, querschnitt, blocktabelle, matrix, unbekannt) und status (ok, nicht_unterstuetzt, fehler). Konfektionierte Typen liefern zeilen mit dimensionen (zeitraum, region, block); matrix/unbekannt werden ehrlich mit status nicht_unterstuetzt und einem bereinigten Markdown-Extrakt geliefert — nie geraten, nie still verflacht. Für Gebietstabellen ist eine Region anzugeben; optional filtern startjahr/endjahr die zeitraum-Dimension. Jede Antwort enthält quelle, abrufdatum und hinweise, damit die Herkunft zitierbar ist.",
+      "Ruft eine Datentabelle des TLS live von statistik.thueringen.de ab. Jede Antwort nennt verbindlich typ (zeitreihe, querschnitt, blocktabelle, matrix, unbekannt) und status (ok, nicht_unterstuetzt, fehler). Konfektionierte Typen liefern zeilen mit dimensionen (zeitraum, region, block); matrix/unbekannt werden ehrlich mit status nicht_unterstuetzt und einem bereinigten Markdown-Extrakt geliefert — nie geraten, nie still verflacht. Ohne region wird die sachliche Ansicht geliefert (alle Regionen als Zeilen, aktuellster Zeitraum; das Feld zeitraum weist den gelieferten Zeitraum aus). Mit region wird die Regionalansicht (Kreis-Zeitreihe) geliefert — nur wenn tabellen_suchen hat_regional=true meldet. Optional wählen jahr (bei Zeitmodus jahr), jahr+monat (Zeitmodus jahr_monat) oder jahr+vierteljahr (Zeitmodus jahr_vierteljahr) den Zeitraum der sachlichen Ansicht; ungültige Werte sind sprechende Fehler mit den verfügbaren Werten. startjahr/endjahr filtern die zeitraum-Dimension. Jede Antwort enthält quelle, abrufdatum und hinweise, damit die Herkunft zitierbar ist.",
     inputSchema: {
       tabelle_id: z.string().describe("Tabellen-ID aus dem Register, z. B. „kr001302“"),
-      region: z.string().optional().describe("Regionsschlüssel oder Regionsname — Pflicht für Gebietstabellen, unzulässig für landesweite Tabellen"),
+      region: z.string().optional().describe("Regionsschlüssel oder Regionsname — wählt die Regionalansicht (nur bei Tabellen mit hat_regional=true; verfuegbare_regionen aus tabellen_suchen)"),
+      jahr: z.number().int().optional().describe("Optional: Jahr der sachlichen Ansicht (Zeitmodus jahr oder in Kombination mit monat/vierteljahr)"),
+      monat: z.number().int().optional().describe("Optional: Monat 1–12 (nur Zeitmodus jahr_monat, zusammen mit jahr)"),
+      vierteljahr: z.number().int().optional().describe("Optional: Vierteljahr 1–4 (nur Zeitmodus jahr_vierteljahr, zusammen mit jahr)"),
       startjahr: z.number().int().optional().describe("Optional: ältestes Jahr des Zeitraums (Schuljahr zählt nach Startjahr; filtert nur die zeitraum-Dimension)"),
       endjahr: z.number().int().optional().describe("Optional: jüngstes Jahr des Zeitraums"),
       raw: z.boolean().optional().describe("Optional (Standard false): zusätzlich vollständigen Seitenextrakt (roh) liefern — teuer, nur für Debugging"),
     },
   },
-  async ({ tabelle_id, region, startjahr, endjahr, raw }) => {
+  async ({ tabelle_id, region, jahr, monat, vierteljahr, startjahr, endjahr, raw }) => {
     const result = await tabelleAbrufen({
       entries,
       cache,
       tabelle_id,
       region,
+      jahr,
+      monat,
+      vierteljahr,
       startjahr,
       endjahr,
       raw,

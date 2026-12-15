@@ -3,7 +3,7 @@
 // Label-Hygiene (Ä5), Prüfungen gegen stillen Verlust (Ä6).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { deHyphenate, isTimeKey, normalizeNumber, normalizePeriod, parseTablePage } from "../src/parser.js";
+import { deHyphenate, extractSelectedPeriod, isTimeKey, normalizeNumber, normalizePeriod, parseTablePage } from "../src/parser.js";
 import type { HtmlPage, ParsedTable, TableRow } from "../src/types.js";
 
 export function loadFixture(name: string): HtmlPage {
@@ -392,5 +392,37 @@ describe("Normalisierungsregeln", () => {
     expect(deHyphenate("Stick- stoff- dioxid")).toBe("Stickstoffdioxid");
     expect(deHyphenate("5 - 10")).toBe("5 - 10"); // Zahlbereiche bleiben
     expect(deHyphenate("Saale-Orla-Kreis")).toBe("Saale-Orla-Kreis"); // echte Bindestriche bleiben
+  });
+});
+
+describe("Delta 2: Zeitwahl-Marker (selected) der TabAnzeige-Seiten", () => {
+  it("extractSelectedPeriod: markierter Zeitwert und Label 1:1 (kr001302 Default und gewählt)", () => {
+    // obligation: contract-invariant.TablePageParser.PeriodMarker
+    const def = extractSelectedPeriod(loadFixture("kr001302_sachlich_default.html").content)!;
+    expect(def.value).toBe("2025||se");
+    expect(def.label).toBe("Schuljahr 2024/2025");
+    const gew = extractSelectedPeriod(loadFixture("kr001302_sachlich_2023_se.html").content)!;
+    expect(gew.value).toBe("2023||se");
+    expect(gew.label).toBe("Schuljahr 2022/2023");
+    // Monat und Vierteljahr-Label:
+    const monat = extractSelectedPeriod(loadFixture("km000322_sachlich_2022_06.html").content)!;
+    expect(monat.value).toBe("2022||06");
+    expect(monat.label).toBe("Jun 2022");
+  });
+
+  it("extractSelectedPeriod: ohne Marker null (Gesamtreihe, Regionalansicht)", () => {
+    // obligation: contract-invariant.TablePageParser.PeriodMarker
+    expect(extractSelectedPeriod(loadFixture("zr000101_thueringen.html").content)).toBeNull();
+    expect(extractSelectedPeriod(loadFixture("kr001302_gotha.html").content)).toBeNull();
+  });
+
+  it("parseTablePage: zeitraum_wert/zeitraum_label aus dem Marker (ParsedTable)", () => {
+    // obligation: entity-fields.ParsedTable
+    const p = parse("kr001302_sachlich_2023_se.html");
+    expect(p.zeitraum_wert).toBe("2023||se");
+    expect(p.zeitraum_label).toBe("Schuljahr 2022/2023");
+    const reihe = parse("zr000101_thueringen.html");
+    expect(reihe.zeitraum_wert).toBeNull();
+    expect(reihe.zeitraum_label).toBeNull();
   });
 });

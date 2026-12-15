@@ -187,6 +187,7 @@ export function updateRegister(entries: RegisterEntry[], catalogue: Catalogue, t
       url_muster: d.url_pattern,
       zuletzt_geprueft: today,
       status: "aktiv",
+      hat_portrait: false, // bis ein Portrait-Scan die Regionalansicht bestätigt
     };
     updatedEntries.push(entry);
     added.push(entry);

@@ -13,6 +13,7 @@ weicht TOOLS.md davon ab, gilt die Spec.
 | `tabellen_suchen` | MCP-Tool | Tabellen im Register finden |
 | `tabelle_abrufen` | MCP-Tool | ausgewählte Tabelle live abrufen |
 | `npm run register:update` | CLI-Befehl | Register aus den Katalogseiten aktualisieren |
+| `npm run register:anreichern` | CLI-Befehl | Register mit Zeitwahl-/Portrait-Daten anreichern (Live-Scan) |
 
 ---
 
@@ -41,6 +42,8 @@ Titeln, verfügbaren Regionen und URL-Mustern. Basis ist `register.json`
       "tabelle_id": "kr001302",
       "titel": "…",
       "verfuegbare_regionen": { "67": "Landkreis Gotha", "90": "Thüringen" },
+      "hat_regional": true,
+      "zeitmodus": "jahr",
       "url_muster": "https://…"
     }
   ],
@@ -49,7 +52,15 @@ Titeln, verfügbaren Regionen und URL-Mustern. Basis ist `register.json`
 ```
 
 - `treffer`: Liste der Treffer; `verfuegbare_regionen` ist `null` bei
-  landesweiten Tabellen.
+  Tabellen ohne Regionen-Map.
+- `hat_regional`: hat die Tabelle eine Regionalansicht (`portrait.asp`),
+  die Daten liefert (Registerfeld `hat_portrait`, empirisch gescannt)?
+  Das ist **nicht** dasselbe wie `verfuegbare_regionen !== null` — eine
+  Regionen-Map allein sagt nichts über die Regionalansicht aus.
+- `zeitmodus`: wie die sachliche Ansicht ihre Zeitwahl annimmt —
+  `"jahr"` (Jahr, z. B. Schuljahr/Stichtag/`99`-Familie), `"jahr_monat"`,
+  `"jahr_vierteljahr"`, `"keine"` (Gesamtreihe, Zeitwahl unzulässig),
+  `null` (noch nicht gescannt).
 - `hinweis`: Handlungsanweisung für den Agenten — bei Treffern der Hinweis,
   die Daten per `tabelle_abrufen` zu holen (plus Begrenzungshinweis, falls
   das Ergebnis gekappt wurde); bei leeren Treffern ein klarer, sprechender
@@ -95,7 +106,10 @@ Einschränkungen (`hinweise`: Stichtage, Zählweise-Änderungen, Zensus-Anpassun
 | Parameter | Typ | Pflicht | Bedeutung |
 |---|---|---|---|
 | `tabelle_id` | String | ja | Tabellen-ID aus dem Register (case-insensitiv), z. B. `kr001302` |
-| `region` | String | je nach Tabelle | Schlüssel oder Name — **Pflicht** für Gebietstabellen, **unzulässig** für landesweite Tabellen |
+| `region` | String | nein | Schlüssel oder Name — wählt die **Regionalansicht** (`portrait.asp`, ganze Zeitreihe je Region); **ohne** `region`: sachliche Ansicht (`TabAnzeige.asp`) |
+| `jahr` | Integer | nein | Jahr der Zeitwahl der sachlichen Ansicht (z. B. `2023` → Schuljahr 2022/23 bei `se`-Tabellen); ohne Angabe liefert die Seite ihren Default-Zeitraum |
+| `monat` | Integer | nein | Monat 1–12, nur mit `jahr` und nur bei `zeitmodus: "jahr_monat"` |
+| `vierteljahr` | Integer | nein | Vierteljahr 1–9, nur mit `jahr` und nur bei `zeitmodus: "jahr_vierteljahr"` |
 | `startjahr` | Integer | nein | ältestes Jahr (filtert nur die `zeitraum`-Dimension) |
 | `endjahr` | Integer | nein | jüngstes Jahr (filtert nur die `zeitraum`-Dimension) |
 | `raw` | Boolean | nein | Standard `false`; `true` liefert zusätzlich `roh` (vollständiger Seitenextrakt) — teuer, nur für Debugging |
@@ -103,7 +117,10 @@ Einschränkungen (`hinweise`: Stichtage, Zählweise-Änderungen, Zensus-Anpassun
 ### Output (JSON, als Text-Content)
 
 Pflichtfelder jeder Antwort: `tabelle_id`, `titel`, `typ`, `status`, `hinweise`,
-`quelle`, `abrufdatum`.
+`quelle`, `abrufdatum`. In der sachlichen Ansicht kommt `zeitraum` hinzu: das
+Anzeige-Label der gewählten Zeit **1:1 aus der Seite** (z. B.
+`"Schuljahr 2024/2025"`, `"Jun 2022"`, `"2025"`); die Regionalansicht
+zeigt die ganze Reihe und hat kein `zeitraum`-Feld.
 
 **Konfektioniert (`status: "ok"`)** — `zeilen` mit generischen `dimensionen`:
 
@@ -130,7 +147,7 @@ Pflichtfelder jeder Antwort: `tabelle_id`, `titel`, `typ`, `status`, `hinweise`,
 - `werte` bildet die Spaltenbeschriftung 1:1 aus dem Tabellenkopf auf den
   Zahlwert (Trenn-Artefakte rückgängig gemacht, Fußnotenmarker erhalten);
   gesperrte Werte („-"/„."/"X") sind `null`, `gesperrt` listet die Spalten.
-- `region`/`region_name` entfallen bei landesweiten Tabellen.
+- `region`/`region_name` entfallen in der sachlichen Ansicht (ohne `region`).
 
 **Nicht konfektioniert (`status: "nicht_unterstuetzt"`)** — ehrlicher Extrakt:
 
@@ -156,10 +173,14 @@ Pflichtfelder jeder Antwort: `tabelle_id`, `titel`, `typ`, `status`, `hinweise`,
 
 ### Besonderheiten
 
-- **Region-Regeln** je Endpunktklasse des Registers: `portrait.asp` =
-  Gebietstabelle (region Pflicht; muss im Register stehen), `TabAnzeige.asp`
-  = landesweit (region unzulässig). Verstöße sind sprechende Fehler mit den
-  verfügbaren Regionen im Text.
+- **Ansichten:** `region` wählt die Regionalansicht — nur bei Tabellen mit
+  `hat_portrait: true` (sonst sprechender Fehler „keine Regionalansicht“);
+  die Region muss in der Register-Map stehen (sonst „Unbekannte Region“ mit
+  Liste). Ohne `region` wird die sachliche Ansicht abgerufen — auch bei
+  Tabellen mit Regionalansicht (die sachliche Ansicht zeigt dann z. B.
+  alle Kreise als Querschnitt zur gewählten Zeit). Eine angegebene, aber
+  leere Region ist ein Fehler (kein stiller Rückfall auf die sachliche
+  Ansicht).
 - **Jahresfilter:** `startjahr`/`endjahr` wirken nur auf die `zeitraum`-Dimension;
   ein Schuljahr zählt zu seinem Startjahr; Zeilen ohne `zeitraum`-Dimension
   (z. B. Querschnitt) bleiben unangetastet.
@@ -167,11 +188,19 @@ Pflichtfelder jeder Antwort: `tabelle_id`, `titel`, `typ`, `status`, `hinweise`,
   aber keine Tabelle auffindbar) — als MCP-Fehler (`isError`) mit Meldung
   „Seitenstruktur hat sich geändert — Register prüfen" **plus** JSON-Body mit
   `typ`/`status`. Querschnitt, matrix und unbekannt sind **keine** Fehler.
-  Übrige Fehler (unbekannte `tabelle_id` mit Anzahl + Beispielen, unbekannte
-  Region, Region fehlt/unzulässig, HTTP-Fehler mit Status und URL) bleiben
-  sprechende MCP-Fehler.
+  Übrige Fehler bleiben sprechende MCP-Fehler: unbekannte `tabelle_id`
+  (mit Anzahl + Beispielen), Region angegeben ohne Regionalansicht,
+  unbekannte Region (mit Liste), leere Region, ungültige Zeitwahl
+  (Jahr nicht in der Optionsliste mit verfügbaren Jahren; `monat`/`vierteljahr`
+  im falschen Zeitmodus; `monat`/`vierteljahr` ohne `jahr`; Zeitwahl bei
+  `zeitmodus: "keine"` oder ohne Register-Daten), HTTP-Fehler mit Status
+  und URL — sowie **kein stiller Zeit-Rückfall**: eine explizit gewählte
+  Zeit, die die Seite nicht bedient (keine Datenzeilen), ist ein Fehler mit
+  den verfügbaren Zeiträumen, nie still der Default (`@guarantee
+  NoSilentPeriodFallback`).
 - **Cache:** TTL 24 h (Env `TLS_STATISTIK_CACHE_TTL_MS`), Schlüssel aus
-  Tabelle + Region + Nutzerkontext; Cache speichert die ungefilterte
+  Tabelle + Ansicht (Region) + gewählter Zeit + Nutzerkontext —
+  verschiedene Zeitwahlen sind getrennte Einträge; Cache speichert die ungefilterte
   Gesamttabelle (keine Strukturbrüche). Ohne Nutzerkontext cachet der
   Prototyp global — muss vor Produktion user-scoped werden (siehe
   `src/cache.ts`). `raw` nutzt den gecachten `roh`-Extrakt, wenn vorhanden,
@@ -220,8 +249,9 @@ Keine Argumente. Konfiguration über `src/config.ts` bzw. Env:
   Endpunkt, das URL-Muster (z. B. gebietsabhängige portrait-URLs) und die
   Regionen bleiben erhalten.
 - **Neue Einträge** bekommen Endpunkt `TabAnzeige.asp`, leere Tags, `regionen:
-  null`, `status: "aktiv"`; Regionen/Tags sind aus dem Katalog nicht
-  extrahierbar (hand nachzupflegen).
+  null`, `status: "aktiv"`, `hat_portrait: false` (bis ein
+  `register:anreichern`-Lauf die Regionalansicht prüft); Regionen/Tags sind
+  aus dem Katalog nicht extrahierbar (hand nachzupflegen).
 - **Verschwundene** Einträge (nicht im Katalog gefunden) bleiben unverändert
   im Register und werden nur berichtet — Entfernen bleibt manuell.
 - **Auto-Commit:** geänderte register.json wird mit sprechender Message
@@ -231,3 +261,45 @@ Keine Argumente. Konfiguration über `src/config.ts` bzw. Env:
 - Die „Regionale Suche" ist JavaScript-basiert und wird nicht gescannt
   (README → „URL-Verifikation").
 - Operator-Werkzeug, **kein** MCP-Tool; dem LLM-Agenten nicht ausgesetzt.
+
+---
+
+## `npm run register:anreichern` (CLI-Befehl)
+
+### Beschreibung
+
+Reichert `register.json` mit empirisch gescannten Daten an: je Tabelle die
+**Zeitwahl** der sachlichen Ansicht (Options-Codes + markierter Default aus
+der TabAnzeige-Seite) und die **Portrait-Verfügbarkeit** (Datenzeilen der
+`portrait.asp`-Ansicht, Seiten-Marker `ListeJahre`). Beides wird je Tabelle
+gescannt — nie aus Tabellen-Präfixen abgeleitet (siehe
+`verifikation-zeitwahl-tabellenpraefixe.md`, `verifikation-portrait-ansichten.md`).
+
+### Input
+
+Keine Argumente. Scan läuft über alle Registereinträge: je Tabelle die
+sachliche Ansicht (`url_muster`) und die Regionalansicht
+(`portrait.asp?TabelleID=…&nr=90&daten=jahr`), max. 1 Request/s.
+
+### Output
+
+- Je Eintrag: `zeitwahl` (`{ modus, default, codes }` — Codes 1:1 aus der
+  Optionsliste), `hat_portrait` (Boolean), `portrait_jahre` (Jahre aus
+  `ListeJahre`; `null` bei Pseudo-Wert `0000`/unbekannt).
+- Bei Portrait-Tabellen ohne eigene Regionen-Map wird die empirische
+  Kreis-Map gesetzt (TLS-Nummerierung 51–56 kreisfreie Städte, 61–77
+  Landkreise, 90 Thüringen — per Wertabgleich gesichert, **nicht** die
+  AGS-Reihenfolge; 96/97 Aggregate tabellenabhängig, Gemeindeebene offen).
+- Abschlussbericht + atomares Schreiben + Auto-Commit wie `register:update`;
+  ohne Änderung kein Commit.
+
+### Besonderheiten
+
+- Die Optionsliste der Seite ist die Quelle der Wahrheit: `se` = Schuljahr
+  (Jahr ist Schuljahresende), `sj` = Anfangsjahr, `99`/`00`/`s1`–`s9`/`t2`/
+  `t3` = Stichtage/Jahreswerte, `01`–`12` = konkreter Monat, `k0`–`kb` =
+  kumulativ „Januar bis Monat m“, `v1`–`v9` = Vierteljahr, `mm`/`vv` = Raster,
+  `0000||xx` = keine Zeitwahl (Gesamtreihe).
+- Einträge ohne Scan-Ergebnis (Seite nicht erreichbar) bleiben unangetastet.
+- Operator-Werkzeug, **kein** MCP-Tool; ein voller Lauf über 987 Tabellen
+  dauert wegen 2 Requests/Tabelle und 1 Request/s etwa 35–40 Minuten.

@@ -429,6 +429,34 @@ export function extractHinweise($: CheerioAPI): string[] {
 }
 
 /**
+ * extractSelectedPeriod: der selected-Marker der Zeitwahlleiste (Invariante
+ * PeriodMarker der Spec). Wert und Anzeige-Label kommen 1:1 aus der Seite;
+ * die Options stehen teils in document.write-Strings, deshalb wird das Label
+ * am Write-String-Rand gesäubert. Ohne Marker (Gesamtreihen, Regionalansicht):
+ * null.
+ */
+export function extractSelectedPeriod(html: string): { value: string; label: string } | null {
+  const muster = [
+    /<option[^>]*value=["']([^"']*)["'][^>]*\bselected\b[^>]*>([\s\S]*?)<\/option>/gi,
+    /<option[^>]*\bselected\b[^>]*value=["']([^"']*)["'][^>]*>([\s\S]*?)<\/option>/gi,
+  ];
+  for (const re of muster) {
+    re.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(html)) !== null) {
+      const value = m[1];
+      if (!value.includes("||")) continue;
+      // Label: bis zum Ende des document.write-Strings, Tags/Entities raus.
+      let label = m[2].split('");')[0];
+      label = label.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+      label = label.replace(/\s+/g, " ").trim();
+      return { value, label };
+    }
+  }
+  return null;
+}
+
+/**
  * parseTablePage: klassifiziert und konfektioniert oder liefert den ehrlichen
  * Extrakt. null nur bei echtem Strukturbruch (keine verwertbare Tabellenstruktur);
  * scheitert die Konfektionierung einer gefundenen Tabelle, ist das kein
@@ -436,6 +464,7 @@ export function extractHinweise($: CheerioAPI): string[] {
  */
 export function parseTablePage(page: HtmlPage): ParsedTable | null {
   const $ = cheerio.load(page.content);
+  const marker = extractSelectedPeriod(page.content);
   let fallback: ParsedTable | null = null;
   for (const table of $("table.table_db").toArray()) {
     const $table = $(table);
@@ -445,13 +474,13 @@ export function parseTablePage(page: HtmlPage): ParsedTable | null {
     const hinweise = extractHinweise($);
     if (typ === "zeitreihe") {
       const zeilen = konfektioniereZeitreihe(s);
-      if (zeilen) return { typ, status: "ok", zeilen, extrakt: null, hinweise };
+      if (zeilen) return { typ, status: "ok", zeilen, extrakt: null, hinweise, zeitraum_wert: marker?.value ?? null, zeitraum_label: marker?.label ?? null };
     } else if (typ === "blocktabelle") {
       const zeilen = konfektioniereBlocktabelle(s);
-      if (zeilen) return { typ, status: "ok", zeilen, extrakt: null, hinweise };
+      if (zeilen) return { typ, status: "ok", zeilen, extrakt: null, hinweise, zeitraum_wert: marker?.value ?? null, zeitraum_label: marker?.label ?? null };
     } else if (typ === "querschnitt") {
       const zeilen = konfektioniereQuerschnitt(s);
-      if (zeilen) return { typ, status: "ok", zeilen, extrakt: null, hinweise };
+      if (zeilen) return { typ, status: "ok", zeilen, extrakt: null, hinweise, zeitraum_wert: marker?.value ?? null, zeitraum_label: marker?.label ?? null };
     }
     // matrix, unbekannt — oder gescheiterte Konfektionierung: ehrlicher
     // Extrakt, kein zeilen-Output, kein Strukturbruch.
@@ -464,6 +493,8 @@ export function parseTablePage(page: HtmlPage): ParsedTable | null {
           zeilen: [],
           extrakt,
           hinweise,
+          zeitraum_wert: marker?.value ?? null,
+          zeitraum_label: marker?.label ?? null,
         };
       }
     }

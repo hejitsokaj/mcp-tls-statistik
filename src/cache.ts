@@ -14,22 +14,23 @@ export class TableCache {
   private static key(
     tableId: string,
     region: string | null | undefined,
+    zeit: string | null | undefined,
     userContext: string | null | undefined,
   ): string {
-    return `${tableId.toLowerCase()}|${region ?? ""}|${userContext ?? ""}`;
+    return `${tableId.toLowerCase()}|${region ?? ""}|${zeit ?? ""}|${userContext ?? ""}`;
   }
 
-  get(tableId: string, region: string | null | undefined, userContext: string | null | undefined): TableDataJson | undefined {
-    const hit = this.entries.get(TableCache.key(tableId, region, userContext));
+  get(tableId: string, region: string | null | undefined, zeit: string | null | undefined, userContext: string | null | undefined): TableDataJson | undefined {
+    const hit = this.entries.get(TableCache.key(tableId, region, zeit, userContext));
     if (!hit) return undefined;
     if (Date.now() - hit.storedAt > config.cacheTtlMs) {
-      this.entries.delete(TableCache.key(tableId, region, userContext));
+      this.entries.delete(TableCache.key(tableId, region, zeit, userContext));
       return undefined;
     }
     return hit.payload;
   }
 
-  set(tableId: string, region: string | null | undefined, userContext: string | null | undefined, payload: TableDataJson): void {
-    this.entries.set(TableCache.key(tableId, region, userContext), { payload, storedAt: Date.now() });
+  set(tableId: string, region: string | null | undefined, zeit: string | null | undefined, userContext: string | null | undefined, payload: TableDataJson): void {
+    this.entries.set(TableCache.key(tableId, region, zeit, userContext), { payload, storedAt: Date.now() });
   }
 }

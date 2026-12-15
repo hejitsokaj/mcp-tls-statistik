@@ -43,7 +43,7 @@ describe("Live-Smoke gegen statistik.thueringen.de", () => {
       expect(wert(row2324!, "mit allgemeiner Hochschulreife")).toBe(348);
       expect(wert(row2425!, "insgesamt")).toBe(1287);
       expect(daten.quelle).toContain("portrait.asp?TabelleID=kr001302&nr=67");
-      expect(daten.region_name).toBe("Landkreis Gotha");
+      expect(daten.region_name).toBe("Gotha"); // TLS-Nummerierung (67 = Landkreis Gotha)
     },
     120_000,
   );

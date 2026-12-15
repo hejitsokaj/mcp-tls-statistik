@@ -3,7 +3,7 @@
 import { fetchPage, type FetchResult } from "./http.js";
 import { fullPageExtract, parseTablePage } from "./parser.js";
 import { endpointOf, findEntry, hasRegion, matchCount, regionNameOf, regionsOf, splitTerms } from "./register.js";
-import type { RegisterEntry, TableDataJson, TableRow, TableType, ParseStatus } from "./types.js";
+import type { ParseStatus, RegisterEntry, TableDataJson, TableRow, TableType, Zeitmodus, Zeitwahl } from "./types.js";
 import type { TableCache } from "./cache.js";
 import { config } from "./config.js";
 
@@ -11,6 +11,10 @@ export interface SearchHitJson {
   tabelle_id: string;
   titel: string;
   verfuegbare_regionen: Record<string, string> | null;
+  /** Regionalansicht (portrait.asp) verfügbar? (spec has_regional) */
+  hat_regional: boolean;
+  /** Zeitmodus der sachlichen Ansicht (null = noch nicht gescannt). */
+  zeitmodus: Zeitmodus | null;
   url_muster: string;
 }
 
@@ -40,6 +44,8 @@ export function tabellenSuchen(
     tabelle_id: e.tabelle_id,
     titel: e.titel,
     verfuegbare_regionen: e.regionen,
+    hat_regional: e.hat_portrait === true,
+    zeitmodus: e.zeitwahl?.modus ?? null,
     url_muster: e.url_muster,
   }));
 
@@ -127,13 +133,150 @@ export interface AbrufenOptions {
   entries: RegisterEntry[];
   cache: TableCache;
   tabelle_id: string;
+  /** Region wählt die Regionalansicht (portrait.asp); ohne region: sachliche Ansicht. */
   region?: string;
+  /** Zeitwahl der sachlichen Ansicht (validiert gegen die Register-Zeitwahl). */
+  jahr?: number;
+  monat?: number;
+  vierteljahr?: number;
   startjahr?: number;
   endjahr?: number;
   userContext?: string | null;
   raw?: boolean;
   fetch?: (url: string) => Promise<FetchResult>;
   now?: () => Date;
+}
+
+/** Suffix eines Zeitwahl-Codes ("2025||99" -> "99"). */
+function zeitSuffix(code: string): string {
+  const i = code.indexOf("||");
+  return i >= 0 ? code.slice(i + 2) : code;
+}
+
+/** Jahre einer Suffix-Familie, aufsteigend und ohne Duplikate. */
+function jahreMitSuffix(zw: Zeitwahl, suffix: string): string[] {
+  const jahre = new Set<string>();
+  for (const c of zw.codes) {
+    const i = c.indexOf("||");
+    if (i >= 0 && c.slice(i + 2).toLowerCase() === suffix.toLowerCase()) jahre.add(c.slice(0, i));
+  }
+  return [...jahre].sort();
+}
+
+/** Verfügbare Zeiträume kompakt je Suffix-Familie (für sprechende Fehler). */
+function verfuegbareZeitraeume(entry: RegisterEntry): string {
+  const zw = entry.zeitwahl;
+  if (!zw || zw.codes.length === 0) return "unbekannt (Register ohne Zeitwahl-Daten)";
+  const familien = new Map<string, string[]>();
+  for (const c of zw.codes) {
+    const i = c.indexOf("||");
+    if (i < 0) continue;
+    const jahr = c.slice(0, i);
+    const sfx = c.slice(i + 2).toLowerCase();
+    const list = familien.get(sfx) ?? [];
+    list.push(jahr);
+    familien.set(sfx, list);
+  }
+  return [...familien.entries()]
+    .map(([sfx, jahre]) => {
+      const sortiert = [...new Set(jahre)].sort();
+      const v = sortiert.length <= 8 ? sortiert.join(", ") : `${sortiert[0]}–${sortiert.at(-1)} (${sortiert.length} Jahre)`;
+      return `Code "${sfx}": ${v}`;
+    })
+    .join("; ");
+}
+
+/**
+ * chosen_view/zeitwahl_accepts: Auflösung von jahr/monat/vierteljahr gegen
+ * die Register-Zeitwahl der Tabelle (Quelle der Wahrheit: Optionsliste der
+ * Seite). null = Seiten-Default (neuester verfügbarer Zeitraum).
+ */
+function resolveZeitwahl(
+  entry: RegisterEntry,
+  p: { jahr?: number; monat?: number; vierteljahr?: number },
+): { ok: true; zeit: string | null } | { ok: false; fehler: string } {
+  const id = entry.tabelle_id;
+  if (p.jahr === undefined && p.monat === undefined && p.vierteljahr === undefined) {
+    return { ok: true, zeit: null };
+  }
+  const zw = entry.zeitwahl ?? null;
+  if (!zw) {
+    return {
+      ok: false,
+      fehler: `Für Tabelle ${id} liegen keine Zeitwahl-Daten im Register vor — bitte ohne jahr/monat/vierteljahr abrufen (liefert den Default-Zeitraum).`,
+    };
+  }
+  if (zw.modus === "keine") {
+    return {
+      ok: false,
+      fehler: `Die Tabelle ${id} bietet keine Zeitwahl (die Seite zeigt die Gesamtreihe) — bitte ohne jahr/monat/vierteljahr abrufen.`,
+    };
+  }
+  if ((p.monat !== undefined || p.vierteljahr !== undefined) && p.jahr === undefined) {
+    return { ok: false, fehler: "monat/vierteljahr erfordern zusätzlich die Angabe von jahr." };
+  }
+  const defaultSuffix = zw.default ? zeitSuffix(zw.default) : zw.codes[0] !== undefined ? zeitSuffix(zw.codes[0]) : null;
+
+  if (zw.modus === "jahr") {
+    if (p.monat !== undefined || p.vierteljahr !== undefined) {
+      return {
+        ok: false,
+        fehler: `Die Tabelle ${id} wählt nur nach Jahr (Zeitmodus "jahr") — monat/vierteljahr sind hier nicht zulässig.`,
+      };
+    }
+    const sfx = defaultSuffix;
+    if (sfx === null) return { ok: false, fehler: `Die Tabelle ${id} hat keine auswertbare Zeitwahl.` };
+    const zeit = `${p.jahr}||${sfx}`;
+    if (!zw.codes.includes(zeit)) {
+      return {
+        ok: false,
+        fehler: `Jahr ${p.jahr} ist für Tabelle ${id} nicht verfügbar. Verfügbar: ${jahreMitSuffix(zw, sfx).join(", ")}.`,
+      };
+    }
+    return { ok: true, zeit };
+  }
+
+  if (zw.modus === "jahr_monat") {
+    if (p.vierteljahr !== undefined) {
+      return { ok: false, fehler: `Die Tabelle ${id} wählt nach Jahr und Monat (Zeitmodus "jahr_monat") — vierteljahr ist hier nicht zulässig.` };
+    }
+    if (p.monat === undefined) {
+      return { ok: false, fehler: `Die Tabelle ${id} verlangt jahr und monat (Zeitmodus "jahr_monat").` };
+    }
+    if (p.monat < 1 || p.monat > 12) {
+      return { ok: false, fehler: `monat muss zwischen 1 und 12 liegen (erhalten: ${p.monat}).` };
+    }
+    // Suffix-Familie: konkreter Monat (01–12) oder kumulativ "Januar bis Monat m" (k0–kb).
+    const kumulativ = zw.codes.some((c) => /^k[0-9ab]$/i.test(zeitSuffix(c)));
+    const sfx = kumulativ ? `k${"0123456789ab"[p.monat - 1]}` : String(p.monat).padStart(2, "0");
+    const zeit = `${p.jahr}||${sfx}`;
+    if (!zw.codes.includes(zeit)) {
+      return {
+        ok: false,
+        fehler: `Zeitraum ${p.jahr}/${p.monat} ist für Tabelle ${id} nicht verfügbar. Verfügbar: ${verfuegbareZeitraeume(entry)}.`,
+      };
+    }
+    return { ok: true, zeit };
+  }
+
+  // modus jahr_vierteljahr
+  if (p.monat !== undefined) {
+    return { ok: false, fehler: `Die Tabelle ${id} wählt nach Jahr und Vierteljahr (Zeitmodus "jahr_vierteljahr") — monat ist hier nicht zulässig.` };
+  }
+  if (p.vierteljahr === undefined) {
+    return { ok: false, fehler: `Die Tabelle ${id} verlangt jahr und vierteljahr (Zeitmodus "jahr_vierteljahr").` };
+  }
+  if (p.vierteljahr < 1 || p.vierteljahr > 9) {
+    return { ok: false, fehler: `vierteljahr muss zwischen 1 und 9 liegen (erhalten: ${p.vierteljahr}).` };
+  }
+  const zeit = `${p.jahr}||v${p.vierteljahr}`;
+  if (!zw.codes.includes(zeit)) {
+    return {
+      ok: false,
+      fehler: `Zeitraum ${p.jahr}/${p.vierteljahr}. Vierteljahr ist für Tabelle ${id} nicht verfügbar. Verfügbar: ${verfuegbareZeitraeume(entry)}.`,
+    };
+  }
+  return { ok: true, zeit };
 }
 
 /** tabelle_abrufen (Regeln ServeFromCache und FetchLive). */
@@ -143,6 +286,9 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
     cache,
     tabelle_id,
     region,
+    jahr,
+    monat,
+    vierteljahr,
     startjahr,
     endjahr,
     userContext = config.userContext,
@@ -163,12 +309,21 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
     };
   }
 
-  const endpoint = endpointOf(entry);
-  if (endpoint === "portrait") {
-    if (region === undefined || region === "") {
+  // Ansicht: region wählt die Regionalansicht (portrait.asp), sonst sachlich.
+  // Eine angegebene, aber leere Region wird nicht stillschweigend verworfen
+  // (FetchLive: view.region = null implies region = null).
+  if (region !== undefined && region.trim() === "") {
+    return {
+      ok: false,
+      fehler: `Region wurde angegeben, ist aber leer — bitte eine gültige Region (siehe tabellen_suchen) oder kein region-Argument übergeben.`,
+    };
+  }
+  const regional = region !== undefined;
+  if (regional) {
+    if (entry.hat_portrait !== true) {
       return {
         ok: false,
-        fehler: `Die Tabelle „${entry.titel}“ ist eine Gebietstabelle — bitte eine Region angeben. Verfügbare Regionen: ${availableRegionsHint(entry)}.`,
+        fehler: `Die Tabelle „${entry.titel}“ (${entry.tabelle_id}) hat keine Regionalansicht — bitte ohne region abrufen (sachliche Ansicht).`,
       };
     }
     if (!hasRegion(entry, region)) {
@@ -177,32 +332,31 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
         fehler: `Unbekannte Region „${region}“ für Tabelle ${entry.tabelle_id}. Verfügbare Regionen: ${availableRegionsHint(entry)}.`,
       };
     }
-  } else if (region !== undefined && region !== "") {
-    return {
-      ok: false,
-      fehler: `Die Tabelle „${entry.titel}“ ist landesweit (Endpunkt ${entry.endpunkt}) — der Parameter region ist hier nicht zulässig.`,
-    };
   }
 
-  const cacheRegion = endpoint === "portrait" ? region : null;
+  // Zeitwahl (nur sachliche Ansicht; die Regionalansicht zeigt die ganze Reihe).
+  const zeitResult = regional ? ({ ok: true, zeit: null } as const) : resolveZeitwahl(entry, { jahr, monat, vierteljahr });
+  if (!zeitResult.ok) return { ok: false, fehler: zeitResult.fehler };
+  const zeit = zeitResult.zeit;
 
-  // ServeFromCache: frischer Cache-Eintrag (Schlüssel aus Tabelle + Region + Nutzerkontext).
-  const cached = cache.get(entry.tabelle_id, cacheRegion, userContext);
+  const cacheRegion = regional ? region : null;
+
+  // ServeFromCache: frischer Cache-Eintrag (Schlüssel aus Tabelle + Ansicht + Zeit + Nutzerkontext).
+  const cached = cache.get(entry.tabelle_id, cacheRegion, zeit, userContext);
   if (cached && (!raw || cached.roh !== undefined)) {
     const zeilen = cached.zeilen ? filterZeilen(cached.zeilen, startjahr, endjahr) : cached.zeilen;
     return { ok: true, daten: { ...cached, zeilen } };
   }
 
-  // FetchLive: URL aus dem Muster bauen, GET mit Timeout und einem Retry, dann parsen.
-  let url = entry.url_muster;
-  if (endpoint === "portrait") {
-    if (!url.includes("{region}")) {
-      return {
-        ok: false,
-        fehler: `Register-Eintrag ${entry.tabelle_id} hat kein {region}-Platzhalter im URL-Muster — Register prüfen.`,
-      };
+  // FetchLive: URL je Ansicht; sachlich mit gewählter Zeit (percent-kodiert).
+  let url: string;
+  if (regional) {
+    url = `${config.baseUrl}portrait.asp?TabelleID=${encodeURIComponent(entry.tabelle_id)}&nr=${encodeURIComponent(region)}&daten=jahr`;
+  } else {
+    url = entry.url_muster;
+    if (zeit !== null) {
+      url += (url.includes("?") ? "&" : "?") + "zeit=" + encodeURIComponent(zeit);
     }
-    url = url.replace("{region}", encodeURIComponent(region!));
   }
 
   const res = await fetch(url);
@@ -214,6 +368,15 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
   }
 
   const parsed = parseTablePage(res.page);
+  // Kein stiller Rückfall (page_is_period_empty): Eine explizit gewählte Zeit,
+  // die die Seite nicht bedient (Tabelle fehlt oder bleibt ohne Datenzeilen),
+  // ist ein sprechender Fehler mit den verfügbaren Werten — nie der Default.
+  if (zeit !== null && (!parsed || parsed.status !== "ok")) {
+    return {
+      ok: false,
+      fehler: `Zeitwahl „${zeit}“ wird von Tabelle ${entry.tabelle_id} nicht geliefert (die Seite blieb ohne Daten). Verfügbar: ${verfuegbareZeitraeume(entry)}.`,
+    };
+  }
   if (!parsed) {
     // Echter Strukturbruch (Seite lädt, aber keine Tabelle auffindbar) — status fehler.
     const daten: TableDataJson = {
@@ -221,7 +384,7 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
       titel: entry.titel,
       typ: "unbekannt",
       status: "fehler",
-      ...(endpoint === "portrait" ? { region: region!, region_name: regionNameOf(entry, region!) } : {}),
+      ...(regional ? { region: region!, region_name: regionNameOf(entry, region!) } : {}),
       hinweise: [],
       quelle: url,
       abrufdatum: localIsoDate(now()),
@@ -235,8 +398,9 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
     titel: entry.titel,
     typ: parsed.typ,
     status: parsed.status,
-    ...(endpoint === "portrait" ? { region: region!, region_name: regionNameOf(entry, region!) } : {}),
+    ...(regional ? { region: region!, region_name: regionNameOf(entry, region!) } : {}),
     ...(parsed.status === "ok" ? { zeilen: toJsonZeilen(parsed.zeilen) } : { extrakt: parsed.extrakt ?? "" }),
+    ...(!regional && parsed.zeitraum_label ? { zeitraum: parsed.zeitraum_label } : {}),
     ...(raw ? { roh: fullPageExtract(res.page) } : {}),
     hinweise: parsed.hinweise,
     quelle: url,
@@ -254,7 +418,7 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
   }
 
   // Cache speichert immer die ungefilterte Gesamttabelle (nur geparste, keine Strukturbrüche).
-  cache.set(entry.tabelle_id, cacheRegion, userContext, daten);
+  cache.set(entry.tabelle_id, cacheRegion, zeit, userContext, daten);
   const datenFiltered: TableDataJson = {
     ...daten,
     ...(daten.zeilen ? { zeilen: filterZeilen(daten.zeilen, startjahr, endjahr) } : {}),

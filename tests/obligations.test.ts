@@ -29,6 +29,7 @@ const regionalEntry: RegisterEntry = {
   url_muster: "https://statistik.thueringen.de/datenbank/portrait.asp?TabelleID=kr001302&nr={region}&daten=jahr",
   zuletzt_geprueft: "2026-12-14",
   status: "aktiv",
+  hat_portrait: true,
 };
 
 describe("Value types: Felder und strukturelle Gleichheit", () => {
@@ -73,11 +74,11 @@ describe("Value types: Felder und strukturelle Gleichheit", () => {
     expect(p1).not.toEqual({ url: "https://y/", content: "<html/>" });
 
     // ParsedTable
-    const pt1: ParsedTable = { typ: "zeitreihe", status: "ok", zeilen: [r1], extrakt: null, hinweise: [] };
+    const pt1: ParsedTable = { typ: "zeitreihe", status: "ok", zeilen: [r1], extrakt: null, hinweise: [], zeitraum_wert: null, zeitraum_label: null };
     // obligation: entity-fields.ParsedTable
-    expect(Object.keys(pt1).sort()).toEqual(["extrakt", "hinweise", "status", "typ", "zeilen"]);
+    expect(Object.keys(pt1).sort()).toEqual(["extrakt", "hinweise", "status", "typ", "zeilen", "zeitraum_label", "zeitraum_wert"]);
     // obligation: value-equality.ParsedTable
-    expect(pt1).toEqual({ typ: "zeitreihe", status: "ok", zeilen: [r2], extrakt: null, hinweise: [] });
+    expect(pt1).toEqual({ typ: "zeitreihe", status: "ok", zeilen: [r2], extrakt: null, hinweise: [], zeitraum_wert: null, zeitraum_label: null });
 
     // TableDescriptor / Catalogue
     const td: TableDescriptor = {
@@ -126,11 +127,23 @@ describe("entity RegisterEntry", () => {
   it("Felder, Optionals und derived regional", () => {
     // obligation: entity-fields.RegisterEntry
     expect(Object.keys(regionalEntry).sort()).toEqual(
-      ["endpunkt", "regionen", "status", "tabelle_id", "tags", "thema", "titel", "url_muster", "zuletzt_geprueft"],
+      ["endpunkt", "hat_portrait", "regionen", "status", "tabelle_id", "tags", "thema", "titel", "url_muster", "zuletzt_geprueft"],
     );
-    // obligation: derived.RegisterEntry.regional (endpoint = portrait)
+    // derived RegisterEntry.regional: hat_portrait (Regionalansicht mit Daten); keine eigene Plan-Obligation
+    const statewide: RegisterEntry = { ...regionalEntry, tabelle_id: "zr000101", endpunkt: "TabAnzeige.asp", regionen: null, hat_portrait: false };
+    expect(regionalEntry.hat_portrait).toBe(true);
+    expect(statewide.hat_portrait).toBe(false);
+    // obligation: entity-optional.RegisterEntry.zeitwahl (null = noch nicht gescannt)
+    expect(statewide.zeitwahl).toBeUndefined();
+    const mitZeitwahl: RegisterEntry = {
+      ...statewide,
+      zeitwahl: { modus: "jahr", default: "2025||se", codes: ["2023||se", "2025||se"] },
+    };
+    expect(mitZeitwahl.zeitwahl!.modus).toBe("jahr");
+    // obligation: entity-optional.RegisterEntry.regional_years (ListeJahre; null = unbekannt)
+    expect(statewide.portrait_jahre).toBeUndefined();
+    expect({ ...statewide, portrait_jahre: ["2023", "2024"] }.portrait_jahre).toEqual(["2023", "2024"]);
     expect(regionalEntry.endpunkt === "portrait.asp").toBe(true);
-    const statewide: RegisterEntry = { ...regionalEntry, tabelle_id: "zr000101", endpunkt: "TabAnzeige.asp", regionen: null };
     expect(statewide.endpunkt === "portrait.asp").toBe(false);
     // obligation: entity-optional.RegisterEntry.regions (null = landesweit)
     expect(regionalEntry.regionen).not.toBeNull();
@@ -185,6 +198,10 @@ describe("entity TableData (Antwort von tabelle_abrufen)", () => {
     expect(m.zeilen).toBeUndefined();
     // obligation: entity-optional.TableData.raw_extract (nur auf Anforderung)
     expect(d.roh).toBeUndefined();
+    // obligation: entity-optional.TableData.selected_period (zeitraum: Label der gewählten Zeit, nur sachlich)
+    expect(d.zeitraum).toBeUndefined();
+    const mitZeitraum: TableDataJson = { ...d, zeitraum: "Schuljahr 2022/2023" };
+    expect(mitZeitraum.zeitraum).toBe("Schuljahr 2022/2023");
   });
 });
 

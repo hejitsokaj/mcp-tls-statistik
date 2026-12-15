@@ -16,19 +16,40 @@ export interface RegionBinding {
   name: string;
 }
 
+/** Wie die sachliche Ansicht eine Zeitwahl annimmt (enum Zeitmodus, empirisch
+ *  aus den Options-Codes der Seiten abgeleitet — je Tabelle, nie je Präfix). */
+export type Zeitmodus = "jahr" | "jahr_monat" | "jahr_vierteljahr" | "keine";
+
+/** Zeitwahl einer Tabelle (value Zeitwahl): Quelle der Wahrheit ist die
+ *  Optionsliste der Seite; der Default ist der dort markierte Eintrag. */
+export interface Zeitwahl {
+  modus: Zeitmodus;
+  /** z. B. "2025||99" oder null (kein selected-Marker, z. B. Gesamtreihen). */
+  default: string | null;
+  /** Alle Options-Werte 1:1 aus der Seite (z. B. "2015||99", "2022||06"). */
+  codes: string[];
+}
+
 /** register.json: ein Eintrag je Tabelle (entity RegisterEntry). */
 export interface RegisterEntry {
   tabelle_id: string;
   endpunkt: "portrait.asp" | "TabAnzeige.asp";
   titel: string;
   thema: string;
-  /** Schlüssel → Name; null = landesweite Tabelle ohne Gebietswahl. */
+  /** Regionalansicht (portrait.asp): gültige Regionen; null = keine. */
   regionen: Record<string, string> | null;
   tags: string[];
   url_muster: string;
   /** Handgepflegt (Status/Prüfdatum liegen außerhalb der Spec). */
   zuletzt_geprueft: string;
   status: "aktiv" | "inaktiv";
+  /** Zeitwahl der sachlichen Ansicht (null = noch nicht gescannt). */
+  zeitwahl?: Zeitwahl | null;
+  /** Regionalansicht vorhanden (spec has_regional, empirisch geprüft;
+   *  Neueinträge aus dem Katalog-Scan starten mit false, bis ein Portrait-Scan läuft). */
+  hat_portrait: boolean;
+  /** Jahre der Regionalansicht (Seiten-Marker ListeJahre); null = unbekannt. */
+  portrait_jahre?: string[] | null;
 }
 
 /** value HtmlPage */
@@ -62,6 +83,10 @@ export interface ParsedTable {
   zeilen: TableRow[];
   extrakt: string | null;
   hinweise: string[];
+  /** Markierte Zeitwahl der Seite als Wert 1:1 (z. B. "2025||se"); null ohne Marker. */
+  zeitraum_wert: string | null;
+  /** Anzeige-Label des Markers 1:1 (z. B. "Schuljahr 2024/2025"); null ohne Marker. */
+  zeitraum_label: string | null;
 }
 
 /** Antwort von tabelle_abrufen (entity TableData), Pflichtfelder typ/status/quelle/abrufdatum/hinweise. */
@@ -72,6 +97,9 @@ export interface TableDataJson {
   status: ParseStatus;
   region?: string;
   region_name?: string;
+  /** Gelieferter Zeitraum der sachlichen Ansicht als Seiten-Label 1:1
+   *  (spec selected_period); null bei Gesamtreihen/Regionalansicht. */
+  zeitraum?: string;
   zeilen?: Array<{ dimensionen: Record<string, string>; werte: Record<string, number | null>; gesperrt: string[] }>;
   extrakt?: string;
   roh?: string;

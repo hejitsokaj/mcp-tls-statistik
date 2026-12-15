@@ -49,6 +49,14 @@ value ParsedTable {
     rows: List<Row>?         -- present when status = ok
     extract: String?         -- markdown table extract, present when status = nicht_unterstuetzt
     notes: List<String>      -- footnotes and explanation blocks (reference dates, counting-rule changes, census adjustments)
+    selected_period: String? -- the page's marked time selection as "value" 1:1 (e.g. "2025||se"); null without a selection marker
+    selected_period_label: String? -- the marker's display label 1:1 (e.g. "Schuljahr 2024/2025"); null without a marker
+}
+
+value Zeitwahl {
+    modus: Zeitmodus         -- derived from the page's time-selection codes
+    default_value: String?   -- the page's marked default value, e.g. "2025||99"; null without a selection marker
+    codes: Set<String>       -- every time-selection option value the page offers, 1:1 (source of truth)
 }
 
 value HtmlPage {
@@ -163,6 +171,12 @@ contract TablePageParser {
 
     @invariant PeriodsPreserved
         -- Time keys are normalised; school years such as "1994/95" remain strings.
+
+    @invariant PeriodMarker
+        -- The page's time-selection marker (the selected option's value and
+        -- display label) is extracted 1:1 as selected_period and
+        -- selected_period_label; pages without a selection marker (series,
+        -- regional views) yield null for both.
 }
 
 ------------------------------------------------------------
@@ -179,6 +193,17 @@ enum TableType { zeitreihe | querschnitt | blocktabelle | matrix | unbekannt }
 -- fehler: page loads but no table is findable (real structure break).
 enum ParseStatus { ok | nicht_unterstuetzt | fehler }
 
+-- How the sachliche Ansicht accepts a period (derived from the page's own
+-- time-selection codes; see verifikation-zeitwahl-tabellenpraefixe.md):
+-- jahr: only a year (codes 99, 00, d1, se/sj, s1/s2/s5-s9, ws, t2/t3, z1-z3,
+--        gb, sz, mm and vv are year-addressed rasters/variants),
+-- jahr_monat: year plus a month (codes 01-12; k0-kb are cumulative
+--        "January up to month m"),
+-- jahr_vierteljahr: year plus a quarter (codes v1-v9),
+-- keine: pseudo codes only (0000||xx): no period selection, the page
+--        shows the whole series.
+enum Zeitmodus { jahr | jahr_monat | jahr_vierteljahr | keine }
+
 ------------------------------------------------------------
 -- Entities and Variants
 ------------------------------------------------------------
@@ -193,11 +218,14 @@ entity RegisterEntry {
     theme: String            -- e.g. "Bildung und Schule"
     tags: Set<String>
     url_pattern: String      -- absolute URL, "{region}" placeholder for portrait entries
-    regions: Set<RegionBinding>?   -- null for statewide tables
+    regions: Set<RegionBinding>?   -- the regional view's valid regions; null when the table has none
     last_verified: Timestamp?     -- register.json field zuletzt_geprueft; set by RefreshRegister
+    zeitwahl: Zeitwahl?          -- per-table period selection of the sachliche Ansicht; null when not yet scanned
+    has_regional: Boolean        -- the table has a regional view (portrait.asp) that serves data
+    regional_years: Set<String>? -- years offered by the regional view (page marker "ListeJahre"); null when unknown
 
     -- Derived
-    regional: endpoint = portrait
+    regional: has_regional
     -- matches_text: black box, case-insensitive, word fragments suffice
     -- terms: black box, splits the query on whitespace, deduplicated
     -- Multiple search terms are OR-combined: the search space is widened,
@@ -230,6 +258,9 @@ entity TableData {
     region: String?           -- absent for statewide tables
     region_name: String?      -- absent for statewide tables
     rows: List<Row>?          -- konfektionierte rows; only when status = ok
+    selected_period: String?  -- the served period's display label 1:1 from the page's
+                               -- selection marker (e.g. "Schuljahr 2022/2023", "Jun 2021");
+                               -- null when the page has no marker (series/regional views)
     extract: String?          -- markdown extract; only when status = nicht_unterstuetzt
     raw_extract: String?      -- full page extract; only when the caller asked for raw
     notes: List<String>       -- mandatory: subject-matter caveats
@@ -239,7 +270,8 @@ entity TableData {
 
 entity CacheEntry {
     table: RegisterEntry
-    region: String?
+    region: String?           -- null: sachliche Ansicht; a region: regional view
+    zeit: String?             -- the chosen period value (e.g. "2023||se"); null: page default
     user_context: String?     -- MCP client user identifier, when supplied
     payload: TableData
     stored_at: Timestamp
@@ -280,12 +312,15 @@ config {
 
 default RegisterEntry gotha_school_leavers = {
     table_id: "kr001302",
-    endpoint: portrait,
+    endpoint: tab_anzeige,
     title: "Absolvierende/Abgehende allgemeinbildender Schulen nach Abschlussarten",
     theme: "Bildung und Schule",
     tags: { "Schule", "Abschluss", "Bildung", "Absolventen" },
-    url_pattern: "https://statistik.thueringen.de/datenbank/portrait.asp?TabelleID=kr001302&nr={region}&daten=jahr",
-    regions: { { key: "67", name: "Landkreis Gotha" }, { key: "90", name: "Thüringen" } }
+    url_pattern: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=kr001302",
+    zeitwahl: { modus: jahr, default_value: "2025||se", codes: { "1995||se", "2025||se" } },
+    has_regional: true,
+    regional_years: { "1995", "2025" },
+    regions: { { key: "67", name: "Gotha" }, { key: "90", name: "Thüringen" } }
 }
 
 default RegisterEntry thueringen_population = {
@@ -325,10 +360,11 @@ rule SearchRegister {
 
 -- Tool 2: tabelle_abrufen — serve from a fresh cache entry when present.
 rule ServeFromCache {
-    when: FetchTable(agent, table_id, region?, start_year?, end_year?, user_context?, raw?)
+    when: FetchTable(agent, table_id, region?, year?, month?, quarter?, start_year?, end_year?, user_context?, raw?)
     let entry = RegisterEntry{table_id: table_id}
     requires: exists entry
-    let cached = CacheEntry{table: entry, region: region, user_context: user_context}
+    let view = chosen_view(entry, region, year, month, quarter)
+    let cached = CacheEntry{table: entry, region: view.region, zeit: view.zeit, user_context: user_context}
     requires: exists cached and cached.fresh
     ensures: TableServed(cached.payload, start_year, end_year, raw)
     @guidance
@@ -336,20 +372,30 @@ rule ServeFromCache {
         -- served rows, exactly as in the live path; the cache payload
         -- always holds the full table. raw=true re-uses the cached
         -- raw_extract when present.
+        -- chosen_view: black box — resolves the agent's arguments into the
+        -- view actually served: region given means the regional view
+        -- (requires has_regional), otherwise the sachliche Ansicht; the
+        -- period (zeit) is built from year/month/quarter and the entry's
+        -- zeitwahl codes, null meaning the page default. Invalid or
+        -- unsupported combinations are rejected with speaking errors that
+        -- name the available values (same errors in both rules).
 }
 
 -- Tool 2: tabelle_abrufen — fetch live, parse, cache, serve.
 rule FetchLive {
-    when: FetchTable(agent, table_id, region?, start_year?, end_year?, user_context?, raw?)
+    when: FetchTable(agent, table_id, region?, year?, month?, quarter?, start_year?, end_year?, user_context?, raw?)
     let entry = RegisterEntry{table_id: table_id}
     requires: exists entry
-    let cached = CacheEntry{table: entry, region: region, user_context: user_context}
+    let view = chosen_view(entry, region, year, month, quarter)
+    let cached = CacheEntry{table: entry, region: view.region, zeit: view.zeit, user_context: user_context}
     requires: not exists cached or not cached.fresh
-    requires: entry.regional implies (region != null and entry.has_region(region))
-    requires: not entry.regional implies region = null
-    let url = build_url(entry, region)
+    requires: view.region != null implies (entry.regional and entry.has_region(view.region))
+    requires: view.region = null implies region = null
+    requires: view.zeit != null implies zeitwahl_accepts(entry.zeitwahl, view.zeit)
+    let url = build_url(entry, view)
     let page = fetch_page(url)
     requires: page != null
+    requires: not (view.zeit != null and page_is_period_empty(page))
     let parsed = parse_data_table(page)
     requires: parsed != null
     ensures:
@@ -357,8 +403,9 @@ rule FetchLive {
             table: entry,
             typ: parsed.typ,
             status: parsed.status,
-            region: region,
-            region_name: region_name_for(entry, region),
+            region: view.region,
+            region_name: region_name_for(entry, view.region),
+            selected_period: parsed.selected_period_label,
             rows: parsed.rows,
             extract: parsed.extract,
             raw_extract: if raw: full_page_extract(page) else: null,
@@ -366,16 +413,29 @@ rule FetchLive {
             source_url: url,
             retrieved_at: now
         )
-        CacheEntry.created(table: entry, region: region, user_context: user_context, payload: data, stored_at: now)
+        CacheEntry.created(table: entry, region: view.region, zeit: view.zeit, user_context: user_context, payload: data, stored_at: now)
         TableServed(data, start_year, end_year, raw)
     @guidance
-        -- build_url replaces "{region}" in the URL pattern (Portrait) and
-        -- ignores the region for TabAnzeige patterns (none present).
+        -- chosen_view/zeitwahl_accepts: black box — see ServeFromCache.
+        -- zeitwahl_accepts checks year/month/quarter against the entry's
+        -- zeitwahl codes (period selection is per table, never per prefix).
+        -- build_url: regional view via
+        -- portrait.asp?TabelleID={table_id}&nr={region}&daten=jahr;
+        -- sachliche Ansicht via TabAnzeige.asp?tabelle={table_id},
+        -- with "&zeit=" + the chosen period value when one was chosen
+        -- (percent-encoded pipes). Without a chosen period the page default
+        -- (newest available) is fetched.
         -- A null page means the request failed even after the single retry:
         -- report as a speaking MCP error (HTTP status included).
-        -- A null parsed table means a real structure break (page loads,
-        -- no table findable): status fehler, speaking message "Seitenstruktur
-        -- hat sich geändert — Register prüfen".
+        -- page_is_period_empty: black box — a page answering an explicitly
+        -- chosen period with no data table at all, or a table head without
+        -- data rows, means the period is not available: a speaking error
+        -- naming the available periods (from the zeitwahl codes), never a
+        -- silent fallback to the default period.
+        -- A null parsed table (with no chosen period) means a real
+        -- structure break (page loads, no table findable): status fehler,
+        -- speaking message "Seitenstruktur hat sich geändert — Register
+        -- prüfen".
         -- Konfektionierte Typen (zeitreihe, querschnitt, blocktabelle) are
         -- served with status ok; matrix and unbekannt are served honestly
         -- with status nicht_unterstuetzt and the extract — never as errors,
@@ -446,7 +506,7 @@ invariant UniqueTableId {
 invariant CacheKeyUniqueness {
     for a in CacheEntry:
         for b in CacheEntry:
-            a != b implies not (a.table = b.table and a.region = b.region and a.user_context = b.user_context)
+            a != b implies not (a.table = b.table and a.region = b.region and a.zeit = b.zeit and a.user_context = b.user_context)
 }
 
 ------------------------------------------------------------
@@ -466,6 +526,9 @@ surface TableSearch {
             hit.table.table_id
             hit.table.title
             hit.table.regions
+            hit.table.has_regional
+            hit.table.regional_years
+            hit.table.zeitwahl
             hit.table.url_pattern
 
     provides:
@@ -495,6 +558,7 @@ surface ServedTable {
         data.status
         data.region
         data.region_name
+        data.selected_period
         for row in data.rows:
             row.dimensions
             row.cells
@@ -505,7 +569,7 @@ surface ServedTable {
         data.retrieved_at
 
     provides:
-        FetchTable(agent, table_id, region?, start_year?, end_year?, user_context?, raw?)
+        FetchTable(agent, table_id, region?, year?, month?, quarter?, start_year?, end_year?, user_context?, raw?)
 
     contracts:
         fulfils TlsHttpSource
@@ -522,12 +586,26 @@ surface ServedTable {
         -- with an honest extract — never as errors, never guessed,
         -- never silently flattened into rows.
 
+    @guarantee HonestPeriod
+        -- Every sachliche response carries the served period
+        -- (selected_period, the page's own label, e.g. "Schuljahr 2022/2023"),
+        -- so the agent never silently loses the period context. Responses of
+        -- the regional view carry their periods in the rows' zeitraum
+        -- dimension and selected_period is null.
+
+    @guarantee NoSilentPeriodFallback
+        -- When the agent explicitly chooses a period (year/month/quarter)
+        -- that the table does not offer, the call fails with a speaking
+        -- error naming the available periods — never a silent fallback to
+        -- the page default, never an empty-looking success.
+
     @guarantee SpeakingErrors
         -- Rejections carry understandable messages: unknown table_id,
-        -- unknown region, region supplied for a statewide table, missing
-        -- region for a regional table, HTTP failure, or — only on a real
-        -- structure break (page loads, no table findable) — "Seitenstruktur
-        -- hat sich geändert — Register prüfen" with status fehler.
+        -- unknown region, region supplied for a table without a regional
+        -- view, unavailable period (naming the available periods), HTTP
+        -- failure, or — only on a real structure break (page loads, no
+        -- table findable) — "Seitenstruktur hat sich geändert — Register
+        -- prüfen" with status fehler.
 
     @guarantee UserScopedCache
         -- Cache keys include the user context when the MCP client supplies

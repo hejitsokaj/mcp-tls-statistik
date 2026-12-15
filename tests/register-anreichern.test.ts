@@ -1,0 +1,150 @@
+// Tests der Register-Anreicherung (Delta 2, Phase E1) —
+// Zeitmodus-Ableitung aus Seiten-Codes (enum Zeitmodus, value Zeitwahl),
+// Portrait-Scan-Marker, Merge in die Register-Einträge.
+// Quelle der Wahrheit: Optionsliste/selected der Seite bzw. Datenzeilen der
+// Portrait-Ansicht (siehe verifikation-zeitwahl-tabellenpraefixe.md,
+// verifikation-portrait-ansichten.md).
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  KREIS_REGIONEN,
+  anreichern,
+  jahreAusListeJahre,
+  scanPortrait,
+  scanZeitwahl,
+  zeitmodusAusCodes,
+  zeitwahlAusScan,
+  type PortraitScan,
+  type ZeitwahlScan,
+} from "../src/register-anreichern.js";
+import type { RegisterEntry } from "../src/types.js";
+
+function entry(id: string, extra: Partial<RegisterEntry> = {}): RegisterEntry {
+  return {
+    tabelle_id: id,
+    endpunkt: "TabAnzeige.asp",
+    titel: `Titel ${id}`,
+    thema: "",
+    regionen: null,
+    tags: [],
+    url_muster: `https://x/TabAnzeige.asp?tabelle=${id}`,
+    zuletzt_geprueft: "2026-12-14",
+    status: "aktiv",
+    hat_portrait: false,
+    ...extra,
+  };
+}
+
+describe("zeitmodusAusCodes (enum Zeitmodus, je Tabelle aus den Seiten-Codes)", () => {
+  it("Suffix-Familien → modus (99/00/se/sj/s1/mm/vv → jahr; 01–12/k0–kb → jahr_monat; v1–v9 → jahr_vierteljahr)", () => {
+    // obligation: enum-comparable.Zeitmodus
+    expect(zeitmodusAusCodes(["2023||99", "2024||99"], "2024||99")).toBe("jahr");
+    expect(zeitmodusAusCodes(["2015||00"], null)).toBe("jahr");
+    expect(zeitmodusAusCodes(["2023||se", "2024||se"], "2024||se")).toBe("jahr");
+    expect(zeitmodusAusCodes(["2011||sj"], "2011||sj")).toBe("jahr");
+    expect(zeitmodusAusCodes(["2021||s1"], null)).toBe("jahr"); // Stichtag 31.12.
+    expect(zeitmodusAusCodes(["2025||mm", "2024||mm"], "2025||mm")).toBe("jahr"); // Raster jahr-only
+    expect(zeitmodusAusCodes(["2025||vv"], null)).toBe("jahr");
+    expect(zeitmodusAusCodes(["2022||06", "2022||07"], "2022||07")).toBe("jahr_monat");
+    expect(zeitmodusAusCodes(["2022||k0", "2022||k5"], "2022||k5")).toBe("jahr_monat"); // kumulativ Jan–Monat
+    expect(zeitmodusAusCodes(["2023||v1", "2023||v2"], "2023||v2")).toBe("jahr_vierteljahr");
+    // Pseudo-Codes 0000||xx (keine echte Zeitwahl, z. B. Gesamtreihen):
+    expect(zeitmodusAusCodes(["0000||01"], "0000||01")).toBe("keine");
+    expect(zeitmodusAusCodes(["0000||se"], null)).toBe("keine");
+  });
+});
+
+describe("zeitwahlAusScan (value Zeitwahl)", () => {
+  it("modus/default/codes aus dem Scan; codes sortiert und 1:1", () => {
+    // obligation: entity-fields.Zeitwahl
+    const scan: ZeitwahlScan = { codes: ["2025||se", "2023||se", "2024||se"], selected: "2025||se" };
+    const zw = zeitwahlAusScan(scan);
+    expect(zw.modus).toBe("jahr");
+    expect(zw.default).toBe("2025||se");
+    expect(zw.codes).toEqual(["2023||se", "2024||se", "2025||se"]);
+    // obligation: value-equality.Zeitwahl (Wertsemantik: gleiche Scan-Daten → gleiches value)
+    expect(zeitwahlAusScan({ codes: ["2024||se", "2023||se", "2025||se"], selected: "2025||se" })).toEqual(zw);
+    expect(zeitwahlAusScan({ codes: ["2023||se"], selected: null })).not.toEqual(zw);
+  });
+});
+
+describe("jahreAusListeJahre (Portrait-Marker)", () => {
+  it("Jahresliste, Pseudo-Wert 0000 und Müll → null", () => {
+    expect(jahreAusListeJahre("2001, 2002 ,2003")).toEqual(["2001", "2002", "2003"]);
+    expect(jahreAusListeJahre("0000")).toBeNull();
+    expect(jahreAusListeJahre("")).toBeNull();
+    expect(jahreAusListeJahre(null)).toBeNull();
+    expect(jahreAusListeJahre("x, 2020, 9")).toEqual(["2020"]);
+    expect(jahreAusListeJahre("nur-muell")).toBeNull();
+  });
+});
+
+describe("scanZeitwahl / scanPortrait (HTML-Marker-Extraktion)", () => {
+  it("scanZeitwahl: Options-Codes + selected aus einer echten TabAnzeige-Seite", () => {
+    const html = new TextDecoder("windows-1252").decode(
+      readFileSync(new URL("./fixtures/kr001302_sachlich_default.html", import.meta.url)),
+    );
+    const scan = scanZeitwahl(html);
+    expect(scan.codes).toContain("2025||se");
+    expect(scan.codes).toContain("2023||se");
+    expect(scan.selected).toBe("2025||se");
+    expect(zeitmodusAusCodes(scan.codes, scan.selected)).toBe("jahr");
+  });
+
+  it("scanPortrait: Datenzeilen vorhanden → hat_portrait; ListeJahre wird übernommen", () => {
+    const html = new TextDecoder("windows-1252").decode(
+      readFileSync(new URL("./fixtures/kr000401_regional_gotha.html", import.meta.url)),
+    );
+    const scan: PortraitScan = scanPortrait(html);
+    expect(scan.hat_portrait).toBe(true);
+    expect(scan.liste_jahre).not.toBeNull();
+    expect(jahreAusListeJahre(scan.liste_jahre)!.length).toBeGreaterThan(0);
+  });
+
+  it("scanPortrait: Leerhülle ohne Datenzeilen → hat_portrait false", () => {
+    const leer = "<html><body><table class='table_db'><tr><td>Kopf</td></tr></table>" +
+      "<input name='ListeJahre' value='1999'></body></html>";
+    expect(scanPortrait(leer).hat_portrait).toBe(false);
+  });
+});
+
+describe("anreichern (Merge in die Register-Einträge, rein)", () => {
+  it("zeitwahl/hat_portrait/portrait_jahre aus Scans; Regionen-Map nur bei Portrait ohne eigene Regionen", () => {
+    const basis = [
+      entry("kr001302", { regionen: { "67": "Landkreis Gotha" } }),
+      entry("km000322"), // Portrait ohne eigene regionen → Kreis-Map
+      entry("zr000101"), // nur Zeitwahl-Scan (keine Regionalansicht)
+      entry("nt000420"), // gar nicht gescannt → unangetastet
+    ];
+    const zeitScans: Record<string, ZeitwahlScan | undefined> = {
+      "kr001302": { codes: ["2023||se", "2025||se"], selected: "2025||se" },
+      "zr000101": { codes: ["0000||01"], selected: null },
+    };
+    const portraitScans: Record<string, PortraitScan | undefined> = {
+      "kr001302": { hat_portrait: true, liste_jahre: "2001, 2002" },
+      "km000322": { hat_portrait: true, liste_jahre: "0000" },
+    };
+    const { entries: out, angereichert } = anreichern(basis, zeitScans, portraitScans);
+
+    expect(angereichert).toBe(3); // nt000420 ohne Scan zählt nicht
+    // kr001302: bestehende Regionen bleiben, Zeitwahl + Portrait gesetzt.
+    // obligation: entity-optional.RegisterEntry.zeitwahl
+    expect(out[0].zeitwahl).toEqual({ modus: "jahr", default: "2025||se", codes: ["2023||se", "2025||se"] });
+    expect(out[0].hat_portrait).toBe(true);
+    // obligation: entity-optional.RegisterEntry.regional_years (ListeJahre; 0000 → null/unbekannt)
+    expect(out[0].portrait_jahre).toEqual(["2001", "2002"]);
+    expect(out[0].regionen).toEqual({ "67": "Landkreis Gotha" }); // nicht überschrieben
+    // km000322: Kreis-Map wird ergänzt (TLS-Nummerierung, empirisch).
+    expect(out[1].hat_portrait).toBe(true);
+    expect(out[1].regionen).toEqual(KREIS_REGIONEN);
+    expect(out[1].portrait_jahre).toBeNull(); // ListeJahre 0000 → unbekannt
+    expect(KREIS_REGIONEN["67"]).toBe("Gotha"); // TLS-Nummerierung, nicht AGS
+    expect(KREIS_REGIONEN["63"]).toBe("Wartburgkreis");
+    // zr000101: nur Zeitwahl (modus keine), keine Regionalansicht, keine Regionen.
+    expect(out[2].zeitwahl!.modus).toBe("keine");
+    expect(out[2].hat_portrait).toBe(false);
+    expect(out[2].regionen).toBeNull();
+    // nt000420: ohne Scan unverändert (identisches Objekt).
+    expect(out[3]).toBe(basis[3]);
+  });
+});
