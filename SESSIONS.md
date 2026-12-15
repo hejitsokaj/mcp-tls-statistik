@@ -63,6 +63,11 @@
   register:update kann hat_portrait + ListeJahre mit 1 Request je Tabelle
   erfassen. Bericht: `verifikation-portrait-ansichten.md`.
 - Läuft: Portrait-Vollscan aller 987 Tabellen (nr=90) — Verteilung folgt.
+- **Portrait-Vollscan abgeschlossen** (987/987, 0 Fehler): **337 Tabellen
+  mit Portrait** (kr 259/266 — 7 Ausnahmen!, kt 26/26, kz 28/60, km 20/21,
+  kv 3/3, ge 1/30 als Gegen-Ausnahme; alle übrigen Präfixe 0). Auch hier
+  gilt: keine ausnahmslose Präfix-Regel, pro Tabelle prüfen. Rohdaten im
+  Repo: `verifikation-portrait-fullscan.json`; Bericht ergänzt.
 
 ### 2026-12-15 — Verifikation &zeit=-Konventionen TabAnzeige.asp (delta-spec-2-Nachlese)
 - Nutzerliste zu Präfix-Zeitcodes + delta-spec-2 geprüft: 48 passive

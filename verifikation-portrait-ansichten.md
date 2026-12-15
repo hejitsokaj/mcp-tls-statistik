@@ -27,19 +27,32 @@ binärer, maschinell prüfbarer Marker — kein Rätselraten über "leere Seite"
 | `nr` | Regionsnummer, s. Regionen-Matrix unten |
 | `daten` | `jahr` genügt. Ohne `daten` identisches Ergebnis (kr000401: byte-identisch 40 032); `daten=monat/quartal/zeit` ändern die **Tabelle nicht** (gleicher Inhalt, Byte-Unterschiede nur durch Grafik-/Chart-Teile). Korrektur zu delta-spec-2: `daten=jahr` ist praktisch konstant, keine weiteren Ansichten |
 
-### 2. Welche Präfixe haben Portrait-Ansichten? (Stichproben, Vollscan folgt)
+### 2. Welche Präfixe haben Portrait-Ansichten? (Vollscan: alle 987 Tabellen)
 
-| Präfix | Portrait (nr=90) | Bemerkung |
-|---|---|---|
-| kr | ✅ kr000401 (9 Zeilen), kr001302 (6) | Kreis-Zeitreihe, wie erwartet |
-| kt | ✅ kt000118 (4 Zeilen) | **thematisches Kreisportrait** (Kreis + Thema) |
-| km | ✅ KM000322 (15 Zeilen, `ListeJahre` 2021–2026) | Kreis + Monatsdaten |
-| kz | ✅ kz000121 (8 Zeilen, `ListeJahre`=`'0000'`!) | s. u. |
-| kv | ✅ kv000101 (10 Zeilen) | Kreis + Vierteljahr |
-| ld, ge, gg, zr, zt, mr, mt, vr, vt, nt, gt, lm, nm, gm, gs, lg, lz | ❌ Leerhülle (je 1–2 Stichproben) | Sach-/Land-Tabellen ohne Regionalsicht |
+Der Portrait-Vollscan (je 1 Request `TabelleID={id}&nr=90&daten=jahr`,
+0 Fehler) bestätigt und verfeinert die Stichproben — **337 von 987 Tabellen
+haben eine Portrait-Ansicht**:
 
-Der laufende Vollscan (987 Tabellen × 1 Request) liefert die vollständige
-`hat_portrait`-Verteilung als Nachtrag.
+| Präfix | Portrait | ohne | Bemerkung |
+|---|---|---|---|
+| kr | 259 | 7 | ⚠️ 7 Ausnahmen ohne Portrait (kr001623, kr000803, kr001531, kr001532, kr001501, kr001613 u. a.) |
+| kt | 26 | 0 | alle (thematisches Kreisportrait) |
+| kz | 28 | 32 | ⚠️ gemischt: alle `kzd*`-Tabellen ohne Portrait; `kz`/`kz2…`/`kz3…`/`kz4…` mit |
+| km | 20 | 1 | ⚠️ Ausnahme KM000401 |
+| kv | 3 | 0 | alle |
+| ge | 1 | 29 | ⚠️ **Gegen-Ausnahme**: ge001609 hat Portrait, alle anderen ge nicht |
+| ld, gg, gm, gs, gt, gz, lg, lm, lz, mr, mt, nm, nt, vr, vt, zr, zt | 0 | 687 | keine Portrait-Ansicht |
+
+Wie bei den `zeit=`-Codes gilt: **keine Präfix-Regel ist ausnahmslos** —
+`hat_portrait` ist pro Tabelle zu prüfen (1 Request je Tabelle reicht,
+Kriterium Datenzeilen > 0).
+
+**31 der 337 Portrait-Tabellen** haben keine brauchbare `ListeJahre`
+(`'0000'` bei der kz-Familie; Zeitachse dann in den Zeilen statt im
+Parameter). Zeitachsen-Beispiele sonst: kr001302 ab 1995, KT001607
+2009–2024, KM000322 2021–2026, ge001609 2010–2021.
+
+Rohdaten des Vollscans: `verifikation-portrait-fullscan.json` (im Repo).
 
 ### 3. Seiten-Marker der Arbeitsseiten (fürs Register!)
 
