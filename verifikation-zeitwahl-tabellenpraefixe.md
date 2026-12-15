@@ -71,11 +71,27 @@ Jahreswahl.
 | `z2` | tabellenspezifische Achse (nt000420 Insolvenz nach Eröffnungsjahr, Label `„*2009 **2018"`, einzige Option `2018\|\|z2`) | `2010\|\|z2` → LEER (Jahr außerhalb der Optionsliste) |
 | `sz` | Zensus-Stichtag (gs110110/gs110210, Gebietsstand 15.5.2022) | fix, keine Auswahl |
 | `0000\|\|XX` | **Pseudo-Code**: keine Zeitwahl, Seite zeigt die Gesamtreihe (zr, zt, lg, gz, kz, lz) | `0000\|\|01` = KEINE ÄNDERUNG; echtes Jahr (`2015\|\|01`) → LEER |
-| `9999\|\|99` | Sonderansicht „Alle Vierteljahre" (vr001601) | nicht aktiv geprüft |
+| `9999\|\|99` | Sonderansicht „Alle Vierteljahre" (alle 8 vr-Tabellen) | nicht aktiv geprüft |
 
-Nicht wiedergefunden (aus delta-spec-2 Punkt 2 / Nutzerliste): `d1` („Durchschnitt"),
-`gb`, `bgph99` — in den 48 Stichproben nicht aufgetreten; möglicherweise in
-nicht gesampelten Tabellen. Der Vollscan (s. u.) wird das klären.
+Im Vollbestand (987 Tabellen) zusätzlich decodiert:
+
+| Code | Bedeutung (Label-Beleg) | Tabellen |
+|---|---|---|
+| `d1` | **„Jahresdurchschnitt {JJJJ}"** — Nutzer-Beobachtung „d1 wenn Durchschnitt" bestätigt | 4 × kr (kr000310/311/320/321) |
+| `sj` | Schuljahr, Jahr = **Anfangsjahr** (`'1995\|\|sj'` → „Schuljahr 1995/1996") — andere Konvention als `se`! | 2 × kr (kr001301/1303) |
+| `gb` | tabellenspezifisch (gg002131: einziges `2024\|\|gb` → „2. GemBv") | 11 × gg |
+| `ws` | Wintersemester (`'1992\|\|ws'` → „1992/1993", Jahr = Anfang) | 4 × nt |
+| `s0`/`s2`/`s5`–`s9` | Stichtags-Datum-Varianten (z. B. kt001505: `s7` → „15.3.2006", `s8` → „1.3.2009") | 28+ Tabellen (kr/kt/gg/ge/ld/nt) |
+| `t2`/`t3` | Stichtage „3. Mai"/„3. Nov" (ge000550: `'2014\|\|t2'` → „3. Mai 2014") | 3 ge + 2 kt |
+| `z1`/`z2`/`z3` | Insolvenz-Eröffnungsjahr-Achse (ld000422: `'*2010 **2017'`; nt000420: `z2`) | 5 Tabellen (ld/nt) |
+| `vl` | tabellenspezifisch (ld000512, kombiniert mit `00`) | 2 × ld |
+| `k0`–`kb` | kumulierte Monate (auch 2 km-Tabellen neben LM) | 4 Tabellen (km/lm) |
+| `0000\|\|02` | Pseudo-Code mit Bedeutung: kr300130 „Zeitreihe mit Prognosewerten" | 1 × kr |
+
+Nicht wiedergefunden: **`bgph99`** — in keiner der 987 Optionslisten
+enthalten (vermutlich nur in Archiv-URLs außerhalb der Zeitwahlleiste).
+Die Codes **`d1`** und **`gb`** aus delta-spec-2 / Nutzerliste existieren
+dagegen tatsächlich (s. u.).
 
 ## Fehlerbilder (für „kein stiller Rückfall", delta-spec-2 Ä3)
 
@@ -131,15 +147,35 @@ maschinell aus `selected` extrahierbar — keine Datumsheuristik nötig.
   Fehlermeldung), Default aus `selected` übernehmen und den gewählten
   Zeitraum immer ausweisen (Label als `zeitraum`).
 
-## Laufender Vollscan
+## Vollscan-Ergebnis (alle 987 Register-Tabellen, 15.12.2026)
 
-Ein passiver Scan über **alle 987 Register-Tabellen** (je 1 Request, 1 req/s)
-extrahiert derzeit je Tabelle: Codes + Labels, `selected`, Gebietsstand,
-Tabellen-/Datenzeilen-Präsenz. Ergebnis:
-`C:\Users\nbe\AppData\Local\Temp\tls\delta2\fullscan.json` — liefert die
-komplette per-Tabelle-Codeverteilung als gesicherte Basis fürs Register
-und klärt, ob `d1`/`gb`/`bgph99` irgendwo vorkommen. Statistik folgt als
-Nachtrag, sobald der Scan durchgelaufen ist.
+Ein passiver Scan über **alle 987 Register-Tabellen** (je 1 Request, 1 req/s,
+0 Fehler, alle Seiten mit `table_db` und Datenzeilen) extrahierte je Tabelle
+die Optionsliste, Labels, `selected` und den Gebietsstand. Rohdaten:
+`verifikation-zeitwahl-fullscan.json` (im Repo; Zeitstempel 16:39).
+
+**Gesamtverteilung der Code-Suffixe** (Anzahl Tabellen, die den Code anbieten):
+
+| Suffix | Tabellen | Suffix | Tabellen | Suffix | Tabellen |
+|---|---|---|---|---|---|
+| `99` (Jahr) | 317 | `01`–`12` (konkreter Monat/Uncode) | 167/103/… | `00` (Jahr, Gebietsstand 1.1.) | 142 |
+| `mm` (Monatsraster) | 70 | `s1` (Stichtag 31.12.) | 64 | `sz` (Zensus) | 29 |
+| `s2`/`s5`–`s9` (Stichtage) | 34 | `v1`–`v4`/`v6`/`v7` (Vierteljahr) | ~40 | `vv` (Vierteljahresraster) | 13 |
+| `gb` | 11 | `k0`–`kb` (kumulativ) | 4 | `d1` (Jahresdurchschnitt) | 4 |
+| `ws` (Wintersemester) | 4 | `t2`/`t3` (Stichtage) | 5 | `se`/`sj` (Schuljahr, s. o.) | je 2 |
+| `z1`–`z3` | 5 | `vl` | 2 | | |
+
+**Struktur der Zeitwahl im Register-Bestand:**
+
+- **901 Tabellen** haben genau **eine** Code-Familie, **86** mehrere
+  (z. B. vr: `99`+`vv`+`9999||99`; ld000512: `00`+`vl`; ge000550: `t2`+`t3`).
+- **222 Tabellen** (zr, zt, kz, gz, lz, lg u. a.) haben nur Pseudo-Optionen
+  (`0000||XX`) — keine Jahreswahl, die Seite zeigt die Gesamtreihe.
+- **765 Tabellen** haben eine echte Jahreswahl, **739** davon mit
+  `selected`-Marker (Default = neuester verfügbarer Zeitraum, s. o.).
+- Präfix-Häufigkeiten bestätigen die Stichproben: kr = 132×`99`, 63×`00`,
+  36×`s1`-Familie, 4×`d1`, 2×`se`, 2×`sj` …; ld = 87×`99`, 51×`00`, …;
+  ge/gg/kt ebenfalls gemischt. ⇒ **Kein Präfix hat einen einheitlichen Code.**
 
 ## Belege (Stichproben mit URLs zum Nachprüfen)
 

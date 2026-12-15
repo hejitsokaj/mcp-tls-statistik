@@ -70,6 +70,14 @@
   1 req/s), extrahiert je Tabelle Codes/Labels/selected/Gebietsstand →
   vollständige per-Tabelle-Codeverteilung als Register-Basis; Statistik
   folgt als Nachtrag.
+- **Vollscan abgeschlossen** (987/987, 0 Fehler): `d1` (4 kr,
+  „Jahresdurchschnitt") und `gb` (11 gg) existieren wirklich, `bgph99`
+  nirgends; zweite Schuljahr-Konvention entdeckt: `sj` = Anfangsjahr
+  (kr001301), `se` = Endjahr (kr001302); weitere Stichtag-Codes s0/s2/
+  s5–s9, t2/t3, Wintersemester `ws`, Insolvenz-Codes z1–z3. 901 Tabellen
+  mit einer Code-Familie, 86 mit mehreren, 222 ohne Jahreswahl
+  (Pseudo 0000||XX), 739 mit selected-Default. Rohdaten im Repo:
+  `verifikation-zeitwahl-fullscan.json`; Bericht entsprechend ergänzt.
 
 ### 2026-12-15 — /witness: Konvergenz unabhängig attestiert (PASS)
 - Witness-Lauf gegen Ground Truth (kein Vertrauen in die Selbstauskunft):
