@@ -44,6 +44,33 @@
 
 ## Protokoll
 
+### 2026-12-15 — Verifikation &zeit=-Konventionen TabAnzeige.asp (delta-spec-2-Nachlese)
+- Nutzerliste zu Präfix-Zeitcodes + delta-spec-2 geprüft: 48 passive
+  Stichproben (2–3 je Präfix, Option-Werte/Labels/selected extrahiert) und
+  32 aktive Probes (`zeit=`-Varianten gegen Default verglichen); alle
+  Seiten lokal gesichert (Temp/tls/delta2/), Belege im Report.
+- Zentraler Befund: **Zeit-Code ist pro Tabelle, nicht pro Präfix** (ld,
+  ge, gg, kt gemischt); die Optionsliste der Seite ist die Quelle der
+  Wahrheit. Korrekturen: kt/ge nutzen `s1` (Stichtag 31.12.), nicht `99`;
+  `00` ist auf etlichen Tabellen regulär (gg/ge/ld) und nur auf
+  99-Tabellen fehlerhaft; zr/zt haben Pseudo-Code `0000||01` (keine
+  Jahreswahl, ganze Reihe).
+- **Schuljahr-Rätsel gelöst**: Code `se`, Jahr = Schuljahresende (Label
+  „Schuljahr 2022/2023" für 2023||se); Kreuzcheck kr001302 2023||se →
+  Gotha 1 261 = 2022/23 der validierten Portrait-Reihe.
+- Code-Katalog aus Labels decodiert: 99/00 (Jahr), se (Schuljahr), s1
+  (Stichtag 31.12.), mm/MM (Monat), vv/v1–v4 (Vierteljahr), k0–k8
+  (kumulativ), z2, sz (Zensus), 9999||99 („Alle Vierteljahre").
+- Fehlerbilder präzisiert: falscher Code → Seite ohne table_db **oder**
+  Kopf ohne Datenzeilen; Jahr ohne Code und Jahr außerhalb der
+  Optionsliste → LEER. Default-Zeitraum stets via `selected` ablesbar.
+- Bericht: `verifikation-zeitwahl-tabellenpraefixe.md` (Allium-Spec
+  bewusst noch nicht geändert — Nutzerentscheidung offen).
+- Läuft: passiver Vollscan aller 987 Register-Tabellen (Hintergrund,
+  1 req/s), extrahiert je Tabelle Codes/Labels/selected/Gebietsstand →
+  vollständige per-Tabelle-Codeverteilung als Register-Basis; Statistik
+  folgt als Nachtrag.
+
 ### 2026-12-15 — /witness: Konvergenz unabhängig attestiert (PASS)
 - Witness-Lauf gegen Ground Truth (kein Vertrauen in die Selbstauskunft):
   - tests-pass: frischer `vitest run` exit 0 (74/74), `npm run test:live`
