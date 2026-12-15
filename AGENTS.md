@@ -28,6 +28,7 @@ und die englische Allium-Spec (`specs/tls-statistik.allium`) bleiben wie sie sin
 Spec (`specs/tls-statistik.allium`), Tests und Code werden per
 gather → act → verify in Übereinstimmung gehalten: Verhaltensänderungen
 beginnen in der Spec, danach Implementierung + Tests; keine Tests schwächen,
-sondern die Spec korrigieren. Allium-CLI ist (noch) nicht installiert — Spec
-manuell gegen die Sprachreferenz prüfen, nach Installation den
-Strukturcheck nachziehen.
+sondern die Spec korrigieren. Allium-CLI (v3.10.0) ist installiert — nach
+jeder Spec-Änderung `allium check specs/tls-statistik.allium` ausführen und
+Warnungen beheben; an Checkpoints zusätzlich `allium analyse` und
+`allium plan` (Test-Obligations gegen die Tests prüfen).

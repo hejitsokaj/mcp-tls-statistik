@@ -30,13 +30,40 @@
     scrapebar); Encoding iso-8859-1 deklariert, dekodiert als Windows-1252.
 - Getroffene Entscheidungen: TypeScript statt Python; Spec-Inhalte Englisch;
   Register-Update als CLI-Befehl mit Auto-Commit bei Änderungen.
-- Allium-CLI ist nicht installiert; Spec wurde manuell gegen die Sprach-
-  referenz validiert. Nach Installation: `allium`-Strukturcheck nachziehen.
+- Allium-CLI (v3.10.0) ist installiert; erster Strukturcheck (weed) erledigt:
+  Spec validiert, ALP-30-Deklarationen nachgezogen (Set<…>-Kardinalitäten,
+  RegisterEntry/CacheEntry statt Plural-Kollektionen). Verbleibende 3
+  Warnungen sind naturgegeben (externe Akteure ohne governing Spec;
+  Value `Catalogue` nur dokumentarisch).
 - Hinweis: In diesem Repo besteht die Pflicht, SESSIONS.md zu Session-Beginn
   zu lesen und bei substanziellen Änderungen fortzuschreiben (Protokoll unten,
   Append-only).
 
 ## Protokoll
+
+### 2026-12-15 — Allium-CLI installiert: erster weed-Lauf (check/analyse/plan)
+- CLI v3.10.0 genutzt: `allium check` → 11 Warnungen, 0 Fehler (Spec
+  strukturell valide); `allium analyse` → 0 Findings (keine fehlenden
+  Produzenten, toten Übergänge oder Deadlocks); `allium plan` → 100
+  Test-Obligations ermittelt.
+- ALP-30-Dekonstruktion nachgezogen: `hits: Set<SearchHit>`,
+  `changes: Set<RegisterChange>`, `RegisterEntries`→`RegisterEntry`,
+  `CacheEntries`→`CacheEntry` (6 Stellen). `allium diff` gegen HEAD:
+  nur 2 × M (Invarianten, reine Ausdrucksumbenennung) — verhaltensneutral,
+  55/55 Tests grün.
+- Verbleibende 3 Warnungen bewusst akzeptiert: LlmAgent/Operator sind
+  externe Akteure ohne governing Spec (Hint), Value `Catalogue` ist ohne
+  typisiertes `let` nicht referenzierbar (Dokumentationswert).
+- Spec↔Code-Abgleich (manuell): Kern-Obligationsgruppen sind durch die
+  Fixture-/Unit-/Tools-Tests gedeckt (HonestClassification, NoSilent-
+  Flattening, DimensionSchema, LabelHygiene, ExtractVerbatim, Number-
+  Normalisation, LockedValuesNull, PeriodsPreserved, SpeakingErrors,
+  HonestTypes, CharsetDecoded via Windows-1252-Fixtures). Die TlsHttpSource-
+  Invarianten (RateLimited, TimeoutAndSingleRetry, PoliteUserAgent) sind
+  nur live verifiziert (URL-Verifikation/Smoke), nicht offline getestet.
+- Offen (Vorschlag für /propagate): Tests per `// obligation: <id>`-
+  Kommentar an die 100 Obligations anbinden → maschinelle Coverage via
+  allium plan/diff. AGENTS.md auf CLI-Nutzung umgestellt.
 
 ### 2026-12-14 — Delta D6: Live-Akzeptanzlauf, zwei Parser-Bugs gefunden und behoben
 - Erster Akzeptanzlauf der 20er-Stichprobe gegen den umgebauten Server:
@@ -65,7 +92,9 @@
   (sample-abrufe.json aktualisiert). TOOLS.md (Zeitschlüssel-Formate,
   unbekannt-Fallback) und README (Beispiel auf dimensionen-Schema)
   nachgezogen.
-- Offen: Allium-CLI weiter nicht installiert (Spec manuell geprüft).
+- Offen: Tests benennen noch keine Test-Obligations per `obligation: <id>`
+  -Kommentar (Allium-Konvention); maschinelle Coverage via allium plan
+  damit noch nicht möglich (siehe Eintrag unten).
 
 ### 2026-12-14 — Sample-Test: 20 Tabellen per MCP live abgerufen
 - Nutzer-Test: sample.csv (20 Tabellen-IDs) vollständig über den echten

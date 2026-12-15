@@ -214,7 +214,7 @@ entity RegisterEntry {
 entity SearchOutcome {
     query: String
     region: String?
-    hits: SearchHit with outcome = this
+    hits: Set<SearchHit> with outcome = this
     is_empty: hits.count = 0
 }
 
@@ -249,7 +249,7 @@ entity CacheEntry {
 entity RegisterUpdateReport {
     run_at: Timestamp
     sources: List<String>     -- catalogue URLs consulted
-    changes: RegisterChange with report = this
+    changes: Set<RegisterChange> with report = this
     has_changes: changes.count > 0
 }
 
@@ -312,7 +312,7 @@ rule SearchRegister {
     when: SearchTables(agent, thema, region?)
     ensures:
         let outcome = SearchOutcome.created(query: thema, region: region)
-        for table in RegisterEntries where matches_query(thema) and (region = null or has_region(region)):
+        for table in RegisterEntry where matches_query(thema) and (region = null or has_region(region)):
             SearchHit.created(outcome: outcome, table: table)
     @guidance
         -- Hits are ordered by the number of matching terms (best first);
@@ -412,7 +412,7 @@ rule RefreshRegister {
                     last_verified: now
                 )
                 RegisterChange.created(report: report, table: entry, kind: added)
-        for e in RegisterEntries where e.table_id not in catalogue.table_ids:
+        for e in RegisterEntry where e.table_id not in catalogue.table_ids:
             RegisterChange.created(report: report, table: e, kind: missing)
     @guidance
         -- scan_catalogues: black box — walks the catalogue pages
@@ -438,14 +438,14 @@ rule RefreshRegister {
 ------------------------------------------------------------
 
 invariant UniqueTableId {
-    for a in RegisterEntries:
-        for b in RegisterEntries:
+    for a in RegisterEntry:
+        for b in RegisterEntry:
             a != b implies a.table_id != b.table_id
 }
 
 invariant CacheKeyUniqueness {
-    for a in CacheEntries:
-        for b in CacheEntries:
+    for a in CacheEntry:
+        for b in CacheEntry:
             a != b implies not (a.table = b.table and a.region = b.region and a.user_context = b.user_context)
 }
 
