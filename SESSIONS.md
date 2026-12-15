@@ -19,9 +19,12 @@
     zeitreihe/querschnitt/blocktabelle/matrix/unbekannt (src/parser.ts);
     TTL-Cache, user-scoped vorbereitet (src/cache.ts).
   - Delta-Stichprobentest (D0–D6) umgesetzt und live akzeptiert:
-    55/55 Offline-Tests grün, Live-Smoke grün, 20er-Stichprobe mit
+    Live-Smoke grün, 20er-Stichprobe mit
     19 ok / 1 ehrlich nicht_unterstuetzt / 0 Fehler — alle drei
     Abnahmekriterien der Delta-Spec erfüllt (sample-abrufe.json).
+  - /propagate erledigt: 74/74 Offline-Tests, alle 100 Test-Obligations
+    aus `allium plan` per `// obligation: <id>`-Marker an Tests gebunden
+    (Abdeckung maschinell prüfbar via grep + comm, s. Protokoll 2026-12-15).
   - URL-Verifikation abgeschlossen (README-Abschnitt „URL-Verifikation"):
     beide Endpunktklassen bestätigt, portrait.asp ohne Zusatzparameter,
     TabAnzeige ohne `||`; Abweichung: dritte Klasse Portrait-Zeitreihe.asp
@@ -40,6 +43,33 @@
   Append-only).
 
 ## Protokoll
+
+### 2026-12-15 — /propagate: Test-Obligations an Tests gebunden (100/100), 19 neue Tests
+- `allium plan` liefert 100 Test-Obligations; alle Bestands-Tests (parser,
+  tools, register-update) per `// obligation: <id>`-Marker (Allium-Konvention)
+  an ihre Obligations angebunden — Abdeckung jetzt maschinell prüfbar:
+  `grep -rhoE 'obligation: [^ ]+' tests/ | cut -d' ' -f2 | sort -u` gegen
+  `allium plan --format tsv | cut -f1`.
+- Neue Testdateien für bisher ungedeckte Obligations:
+  - tests/http.test.ts (7): contract TlsHttpSource offline gegen gestubbtes
+    fetch — PoliteUserAgent, CharsetDecoded (Windows-1252-Bytes ohne
+    Mojibake), TimeoutAndSingleRetry (500→Retry, 404→kein Retry, Timeout
+    via Fake-Timer), RateLimited (≥ 1 s Abstand), fetch_page-Signatur.
+  - tests/cache.test.ts (2): TTL (fresh verfällt nach 24 h),
+    CacheKeyUniqueness (Region + Nutzerkontext im Schlüssel).
+  - tests/obligations.test.ts (9): Typ-Level-Zeugen — value types (Felder +
+    strukturelle Gleichheit), Enums, RegisterEntry/TableData/
+    SearchOutcome/RegisterUpdateReport-Felder und -Optionals, Derived,
+    Config-Defaults gegen den Spec-config-Block, UniqueTableId gegen das
+    echte register.json, Determinismus der Suche.
+- Kleiner Refactor für Testbarkeit (verhaltensneutral):
+  `commitMessageFor()` aus der CLI-main extrahiert; neuer Test bezeugt
+  ChangesAreCommitted (sprechende Message, unverändertes Register → kein
+  Commit).
+- Ergebnis: 74/74 Offline-Tests grün (6 Dateien), `tsc --noEmit` und Build
+  OK, **100/100 Obligations durch Marker abgedeckt**, keine Marker ohne
+  Spec-Bezug. Http-Tests laufen offline ohne Netzwerk (Rate-Limit mit
+  echten Timern, ~8 s Gesamtlaufzeit).
 
 ### 2026-12-15 — Allium-CLI installiert: erster weed-Lauf (check/analyse/plan)
 - CLI v3.10.0 genutzt: `allium check` → 11 Warnungen, 0 Fehler (Spec

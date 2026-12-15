@@ -83,6 +83,8 @@ function fixtureTransport(map: Record<string, string>, calls?: { count: number }
 
 describe("tabellen_suchen (AK 4)", () => {
   it('findet kr001302 für „Schule“', () => {
+    // obligation: rule-success.SearchRegister
+    // obligation: surface-exposure.TableSearch
     const r = tabellenSuchen(entries, "Schule");
     expect(r.treffer.map((t) => t.tabelle_id)).toContain("kr001302");
     expect(r.treffer.find((t) => t.tabelle_id === "kr001302")!.verfuegbare_regionen).toEqual({
@@ -92,12 +94,16 @@ describe("tabellen_suchen (AK 4)", () => {
   });
 
   it('findet zr000101 für „Bevölkerung“ (case-insensitiv, Wortbestandteile reichen)', () => {
+    // obligation: surface-actor.TableSearch
+    // obligation: rule-success.SearchRegister
     expect(tabellenSuchen(entries, "Bevölkerung").treffer.map((t) => t.tabelle_id)).toContain("zr000101");
     expect(tabellenSuchen(entries, "bevölk").treffer.map((t) => t.tabelle_id)).toContain("zr000101");
     expect(tabellenSuchen(entries, "ABSOLVENTEN").treffer.map((t) => t.tabelle_id)).toContain("kr001302");
   });
 
   it("unterstützt mehrere leerzeichengetrennte Suchbegriffe (ODER-verknüpft, gerankt)", () => {
+    // obligation: rule-success.SearchRegister
+    // obligation: surface-provides.TableSearch
     // ODER: ein Begriff genügt für einen Treffer — der Suchraum wird erweitert.
     const r = tabellenSuchen(entries, "Schule Absolventen");
     expect(r.treffer.map((t) => t.tabelle_id)).toContain("kr001302"); // beide Begriffe
@@ -121,6 +127,8 @@ describe("tabellen_suchen (AK 4)", () => {
   });
 
   it('filtert optional nach Region (Schlüssel oder Name)', () => {
+    // obligation: entity-optional.SearchOutcome.region
+    // obligation: rule-success.SearchRegister
     expect(tabellenSuchen(entries, "Schule", "67").treffer.map((t) => t.tabelle_id)).toEqual(["kr001302"]);
     expect(tabellenSuchen(entries, "Schule", "Landkreis Gotha").treffer.map((t) => t.tabelle_id)).toEqual(["kr001302"]);
     // Region filtert: landesweite Tabelle (zr000101) wird ausgeschlossen, kr000102 (90) bleibt.
@@ -128,6 +136,8 @@ describe("tabellen_suchen (AK 4)", () => {
   });
 
   it("leere Treffer sind ein klarer Hinweis, kein Fehler", () => {
+    // obligation: surface-guarantee.TableSearch.EmptySearchIsHintNotError
+    // obligation: derived.SearchOutcome.is_empty
     const r = tabellenSuchen(entries, "Weltraumforschung");
     expect(r.treffer).toEqual([]);
     expect(r.hinweis).toContain("Keine Tabellen gefunden");
@@ -135,6 +145,7 @@ describe("tabellen_suchen (AK 4)", () => {
   });
 
   it("weist auf tabelle_abrufen hin", () => {
+    // obligation: surface-provides.TableSearch
     expect(tabellenSuchen(entries, "Schule").hinweis).toContain("tabelle_abrufen");
   });
 });
@@ -146,6 +157,12 @@ describe("tabelle_abrufen", () => {
   });
 
   it("live-Pfad gegen Fixture: typ/status, dimensionen, Pflichtfelder quelle/abrufdatum/hinweise", async () => {
+    // obligation: rule-success.FetchLive
+    // obligation: surface-exposure.ServedTable
+    // obligation: surface-actor.ServedTable
+    // obligation: surface-provides.ServedTable
+    // obligation: surface-guarantee.ServedTable.EveryResponseCitesSource
+    // obligation: contract-invariant.TablePageParser.NotesExtracted
     const r = await tabelleAbrufen({
       entries,
       cache,
@@ -169,6 +186,9 @@ describe("tabelle_abrufen", () => {
   });
 
   it("landesweite Tabelle: kein region-Feld; tabelle_id case-insensitiv", async () => {
+    // obligation: rule-failure.FetchLive.4
+    // obligation: entity-optional.TableData.region
+    // obligation: entity-optional.TableData.region_name
     const r = await tabelleAbrufen({
       entries,
       cache,
@@ -183,6 +203,8 @@ describe("tabelle_abrufen", () => {
   });
 
   it("matrix (nt000420): status nicht_unterstuetzt, ehrlicher Extrakt, Hinweis statt Fehler", async () => {
+    // obligation: surface-guarantee.ServedTable.HonestTypes
+    // obligation: contract-invariant.TablePageParser.ExtractVerbatim
     const NT_URL = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=nt000420";
     const r = await tabelleAbrufen({
       entries,
@@ -200,6 +222,7 @@ describe("tabelle_abrufen", () => {
   });
 
   it("querschnitt (kr000618): konfektioniert, kein Fehler mehr", async () => {
+    // obligation: surface-guarantee.ServedTable.HonestTypes
     const KR_URL = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=kr000618";
     const r = await tabelleAbrufen({
       entries,
@@ -215,6 +238,7 @@ describe("tabelle_abrufen", () => {
   });
 
   it("raw=true liefert zusätzlich den vollständigen Seitenextrakt", async () => {
+    // obligation: entity-optional.TableData.raw_extract
     const r = await tabelleAbrufen({
       entries,
       cache,
@@ -228,6 +252,7 @@ describe("tabelle_abrufen", () => {
   });
 
   it("startjahr/endjahr filtern nur die zeitraum-Dimension (Schuljahr zählt nach Startjahr)", async () => {
+    // obligation: surface-provides.ServedTable
     const r = await tabelleAbrufen({
       entries,
       cache,
@@ -242,6 +267,11 @@ describe("tabelle_abrufen", () => {
   });
 
   it("Cache-Treffer ohne erneuten Abruf (Schlüssel inkl. Nutzerkontext)", async () => {
+    // obligation: rule-success.ServeFromCache
+    // obligation: rule-entity-creation.FetchLive.1
+    // obligation: surface-guarantee.ServedTable.UserScopedCache
+    // obligation: invariant.CacheKeyUniqueness
+    // obligation: surface-guarantee.ServedTable.DeterministicWithoutLlm
     const calls = { count: 0 };
     const fetch = fixtureTransport({ [GOtha_URL]: "kr001302_gotha.html" }, calls);
     const opts = { entries, cache, tabelle_id: "kr001302", region: "67", fetch };
@@ -256,12 +286,17 @@ describe("tabelle_abrufen", () => {
   });
 
   it("Fehler: unbekannte tabelle_id", async () => {
+    // obligation: rule-failure.ServeFromCache.1
+    // obligation: rule-failure.FetchLive.1
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
     const r = await tabelleAbrufen({ entries, cache, tabelle_id: "xx999999", fetch: fixtureTransport({}) });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.fehler).toContain("Unbekannte tabelle_id");
   });
 
   it("Fehler: Region fehlt für Gebietstabelle", async () => {
+    // obligation: rule-failure.FetchLive.3
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
     const r = await tabelleAbrufen({ entries, cache, tabelle_id: "kr001302", fetch: fixtureTransport({}) });
     expect(r.ok).toBe(false);
     if (!r.ok) {
@@ -271,6 +306,8 @@ describe("tabelle_abrufen", () => {
   });
 
   it("Fehler: unbekannte Region", async () => {
+    // obligation: rule-failure.FetchLive.3
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
     const r = await tabelleAbrufen({
       entries,
       cache,
@@ -283,6 +320,8 @@ describe("tabelle_abrufen", () => {
   });
 
   it("Fehler: Region angegeben für landesweite Tabelle", async () => {
+    // obligation: rule-failure.FetchLive.4
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
     const r = await tabelleAbrufen({
       entries,
       cache,
@@ -295,6 +334,8 @@ describe("tabelle_abrufen", () => {
   });
 
   it("Fehler: HTTP-Fehler (nach Wiederholung)", async () => {
+    // obligation: rule-failure.FetchLive.5
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
     const fetch = vi.fn(async (): Promise<FetchResult> => ({ ok: false, reason: "HTTP 500", httpStatus: 500 }));
     const r = await tabelleAbrufen({ entries, cache, tabelle_id: "zr000101", fetch });
     expect(r.ok).toBe(false);
@@ -302,6 +343,8 @@ describe("tabelle_abrufen", () => {
   });
 
   it("Fehler: echter Strukturbruch liefert status fehler (keine Tabelle auffindbar)", async () => {
+    // obligation: rule-failure.FetchLive.6
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
     const fetch = async (): Promise<FetchResult> => ({
       ok: true,
       page: { url: ZR_URL, content: "<html><body><p>Wartungsarbeiten</p></body></html>" },

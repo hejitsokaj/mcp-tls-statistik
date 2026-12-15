@@ -31,6 +31,9 @@ const gothaRow = (zeitraum: string) =>
 
 describe("Ä3/Ä7.5: kr001302 — zeitreihe, transponiert (portrait.asp)", () => {
   it("typ zeitreihe, status ok, dimensionen.zeitraum statt festem Feld", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
+    // obligation: contract-signature.TablePageParser.parse_data_table
+    // obligation: entity-fields.ParsedTable
     expect(gotha.typ).toBe("zeitreihe");
     expect(gotha.status).toBe("ok");
     expect(gotha.zeilen).toHaveLength(31);
@@ -39,6 +42,9 @@ describe("Ä3/Ä7.5: kr001302 — zeitreihe, transponiert (portrait.asp)", () =>
   });
 
   it("AK 2: erwartete Werte 2023/24 und 2024/25 (Spaltenbeschriftungen aus dem Kopf)", () => {
+    // obligation: contract-invariant.TablePageParser.ColumnsVerbatim
+    // obligation: contract-invariant.TablePageParser.DimensionSchema
+    // obligation: contract-invariant.TablePageParser.NumberNormalisation
     const r2324 = gothaRow("2023/24")!;
     expect(wert(r2324, "insgesamt")).toBe(1231);
     expect(wert(r2324, "ohne Hauptschulabschluss")).toBe(126);
@@ -56,6 +62,7 @@ describe("Ä3/Ä7.5: kr001302 — zeitreihe, transponiert (portrait.asp)", () =>
   });
 
   it("AK 3: Summenprobe je Schuljahr", () => {
+    // obligation: contract-invariant.TablePageParser.NumberNormalisation
     for (const zeitraum of ["2023/24", "2024/25"]) {
       const w = gothaRow(zeitraum)!;
       const summe = wert(w, "ohne Hauptschulabschluss")! + wert(w, "mit Hauptschulabschluss")! +
@@ -65,6 +72,7 @@ describe("Ä3/Ä7.5: kr001302 — zeitreihe, transponiert (portrait.asp)", () =>
   });
 
   it("Fußnoten und Erläuterungen als hinweise", () => {
+    // obligation: contract-invariant.TablePageParser.NotesExtracted
     expect(gotha.hinweise.some((h) => h.includes("2024: Stichtag: 21. August 2024"))).toBe(true);
     expect(gotha.hinweise.some((h) => h.includes("Änderung der Zählweise"))).toBe(true);
   });
@@ -74,6 +82,8 @@ const thue = parse("zr000101_thueringen.html");
 
 describe("Ä3/Ä7.5: zr000101 — zeitreihe, Zeilen = Zeiträume", () => {
   it("dimensionen.zeitraum 1950…2025, Kopfbeschriftungen 1:1", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
+    // obligation: contract-invariant.TablePageParser.PeriodsPreserved
     expect(thue.typ).toBe("zeitreihe");
     expect(thue.zeilen.map((z) => z.dimensionen["zeitraum"])).toContain("1950");
     expect(thue.zeilen.map((z) => z.dimensionen["zeitraum"])).toContain("2023");
@@ -89,6 +99,7 @@ describe("Ä3/Ä7.5: zr000101 — zeitreihe, Zeilen = Zeiträume", () => {
   });
 
   it("„.“ ist ein gesperrter Wert (1950, Einwohner je km²)", () => {
+    // obligation: contract-invariant.TablePageParser.LockedValuesNull
     const r1950 = thue.zeilen.find((z) => z.dimensionen["zeitraum"] === "1950")!;
     const key = Object.keys(r1950.werte).find((k) => k.includes("Einwohner je km²"))!;
     expect(r1950.werte[key]).toEqual({ wert: null, gesperrt: true });
@@ -99,6 +110,8 @@ const planungsregionen = parse("zt000642_planungsregionen.html");
 
 describe("Ä7.1: zt000642 — blocktabelle (Planungsregionen)", () => {
   it("typ blocktabelle, 4 Blöcke × 18 Jahre = 72 Zeilen, Blocklabels 1:1", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
+    // obligation: contract-invariant.TablePageParser.DimensionSchema
     expect(planungsregionen.typ).toBe("blocktabelle");
     expect(planungsregionen.status).toBe("ok");
     expect(planungsregionen.zeilen).toHaveLength(72);
@@ -107,6 +120,8 @@ describe("Ä7.1: zt000642 — blocktabelle (Planungsregionen)", () => {
   });
 
   it("Nordthüringen 2008: Betriebe 283, Beschäftigte 23 451, Entgelte 558 013, Umsatz 3 812 038", () => {
+    // obligation: contract-invariant.TablePageParser.NumberNormalisation
+    // obligation: contract-invariant.TablePageParser.ColumnsVerbatim
     const row = planungsregionen.zeilen.find(
       (z) => z.dimensionen["block"] === "Nordthüringen" && z.dimensionen["zeitraum"] === "2008",
     )!;
@@ -118,6 +133,7 @@ describe("Ä7.1: zt000642 — blocktabelle (Planungsregionen)", () => {
   });
 
   it("Label-Hygiene: keine Silbentrenn-Artefakte in den Spalten („Beschäftigte“ nicht „Beschäf- tigte“)", () => {
+    // obligation: contract-invariant.TablePageParser.LabelHygiene
     const keys = Object.keys(planungsregionen.zeilen[0].werte);
     expect(keys.some((k) => k.includes("Beschäftigte"))).toBe(true);
     expect(keys.some((k) => /\p{L}- \p{L}/u.test(k))).toBe(false);
@@ -128,6 +144,7 @@ const messorte = parse("zt002204_messorte.html");
 
 describe("Ä7.2: zt002204 — blocktabelle (Messorte)", () => {
   it("typ blocktabelle, 3 Blöcke × 23 Jahre = 69 Zeilen, Blocklabels 1:1", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
     expect(messorte.typ).toBe("blocktabelle");
     expect(messorte.zeilen).toHaveLength(69);
     const bloecke = [...new Set(messorte.zeilen.map((z) => z.dimensionen["block"]))];
@@ -135,6 +152,8 @@ describe("Ä7.2: zt002204 — blocktabelle (Messorte)", () => {
   });
 
   it("Erfurt 2002: Benzol 3,2; Ruß 4,5; Stickstoffdioxid 47; PM10-Mittelwert 42; Überschreitungen 111", () => {
+    // obligation: contract-invariant.TablePageParser.NumberNormalisation
+    // obligation: contract-invariant.TablePageParser.ColumnsVerbatim
     const row = messorte.zeilen.find(
       (z) => z.dimensionen["block"] === "Erfurt: Bergstraße" && z.dimensionen["zeitraum"] === "2002",
     )!;
@@ -147,6 +166,7 @@ describe("Ä7.2: zt002204 — blocktabelle (Messorte)", () => {
   });
 
   it("Label-Hygiene: „Stickstoffdioxid“ und „Feinstaub“ ohne Trenn-Artefakte", () => {
+    // obligation: contract-invariant.TablePageParser.LabelHygiene
     const keys = Object.keys(messorte.zeilen[0].werte);
     expect(keys.some((k) => k.includes("Stickstoffdioxid"))).toBe(true);
     expect(keys.some((k) => k.includes("Feinstaub"))).toBe(true);
@@ -158,6 +178,8 @@ const matrix = parse("nt000420_matrix.html");
 
 describe("Ä7.3: nt000420 — matrix, ehrlicher Extrakt statt stiller Verflachung", () => {
   it("typ matrix, status nicht_unterstuetzt, keine Zeilen mit Zahlwerten als Keys", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
+    // obligation: contract-invariant.TablePageParser.NoSilentFlattening
     expect(matrix.typ).toBe("matrix");
     expect(matrix.status).toBe("nicht_unterstuetzt");
     expect(matrix.zeilen).toEqual([]);
@@ -167,10 +189,13 @@ describe("Ä7.3: nt000420 — matrix, ehrlicher Extrakt statt stiller Verflachun
   });
 
   it("Deckungsquoten-Fußnote als hinweis", () => {
+    // obligation: contract-invariant.TablePageParser.NotesExtracted
     expect(matrix.hinweise.some((h) => h.includes("Deckungsquote"))).toBe(true);
   });
 
   it("Extrakt enthält Blocklabel als Zwischenüberschrift", () => {
+    // obligation: contract-invariant.TablePageParser.ExtractVerbatim
+    // obligation: contract-invariant.TablePageParser.OnlyTheDataTable
     expect(matrix.extrakt).toContain("**Anzahl**");
   });
 });
@@ -179,6 +204,8 @@ const querschnitt = parse("kr000618_querschnitt.html");
 
 describe("Ä7.4: kr000618 — querschnitt (Zeilen = Regionen)", () => {
   it("typ querschnitt, dimensionen.region aus der Zeilenbeschriftung", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
+    // obligation: contract-invariant.TablePageParser.DimensionSchema
     expect(querschnitt.typ).toBe("querschnitt");
     expect(querschnitt.status).toBe("ok");
     const regionen = querschnitt.zeilen.map((z) => z.dimensionen["region"]);
@@ -187,6 +214,8 @@ describe("Ä7.4: kr000618 — querschnitt (Zeilen = Regionen)", () => {
   });
 
   it("Gotha: Betriebe 9, Beschäftigte 441; Thüringen (Summenzeile): Betriebe 140, Beschäftigte 8 331", () => {
+    // obligation: contract-invariant.TablePageParser.NumberNormalisation
+    // obligation: contract-invariant.TablePageParser.ColumnsVerbatim
     const gothaR = querschnitt.zeilen.find((z) => z.dimensionen["region"].includes("Gotha"))!;
     expect(wert(gothaR, "Betriebe")).toBe(9);
     expect(wert(gothaR, "Beschäftigte")).toBe(441);
@@ -203,6 +232,8 @@ const monatsreihe = parse("mr001931_monatszeitreihe.html");
 
 describe("Ä7.6: ztw00232 — Regression breite Blocktabelle", () => {
   it("102 Zeilen, Block-Dimensionen erhalten (kein stiller Kontextverlust)", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
+    // obligation: contract-invariant.TablePageParser.DimensionSchema
     expect(regression.typ).toBe("blocktabelle");
     expect(regression.zeilen).toHaveLength(102);
     expect(regression.zeilen[0].dimensionen["zeitraum"]).toBe("1991");
@@ -211,23 +242,27 @@ describe("Ä7.6: ztw00232 — Regression breite Blocktabelle", () => {
   });
 
   it("erste Zeile 1991 „unter 5“ = 89; letzte Zeile 2024 „unter 5“ = 294", () => {
+    // obligation: contract-invariant.TablePageParser.NumberNormalisation
     expect(wert(regression.zeilen[0], "unter 5")).toBe(89);
     expect(wert(regression.zeilen.at(-1)!, "unter 5")).toBe(294);
   });
 
   it("Labels ohne Trenn-Artefakte", () => {
+    // obligation: contract-invariant.TablePageParser.LabelHygiene
     expect(Object.keys(regression.zeilen[0].werte).some((k) => /\p{L}- \p{L}/u.test(k))).toBe(false);
   });
 });
 
 describe("Ä7.7: vt000619 — Quartals-Blocktabelle (Zeitschlüssel „1. Vierteljahr 2026“)", () => {
   it("typ blocktabelle, status ok — keine Strukturbruch-Meldung auf intakter Seite", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
     expect(quartalsbloecke.typ).toBe("blocktabelle");
     expect(quartalsbloecke.status).toBe("ok");
     expect(quartalsbloecke.zeilen).toHaveLength(6);
   });
 
   it("Dimensionen zeitraum + block, Werte aus der Seite", () => {
+    // obligation: contract-invariant.TablePageParser.DimensionSchema
     expect(quartalsbloecke.zeilen[0].dimensionen).toEqual({
       zeitraum: "1. Vierteljahr 2026",
       block: "Bauinstallation",
@@ -245,6 +280,7 @@ describe("Ä7.7: vt000619 — Quartals-Blocktabelle (Zeitschlüssel „1. Vierte
 
 describe("Ä7.8: mr001931 — Monatszeitreihe (Zeitschlüssel „Jan 2026“)", () => {
   it("typ zeitreihe, status ok — 11 Monate Jan–Nov 2026, eindeutige Zeitschlüssel", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
     expect(monatsreihe.typ).toBe("zeitreihe");
     expect(monatsreihe.status).toBe("ok");
     expect(monatsreihe.zeilen).toHaveLength(11);
@@ -255,6 +291,8 @@ describe("Ä7.8: mr001931 — Monatszeitreihe (Zeitschlüssel „Jan 2026“)", 
   });
 
   it("AK 2: Jahresteuerung Januar (Gesamtindex 2,1; Nahrungsmittel 1,5; Alkohol 2,7)", () => {
+    // obligation: contract-invariant.TablePageParser.NumberNormalisation
+    // obligation: contract-invariant.TablePageParser.ColumnsVerbatim
     expect(wert(monatsreihe.zeilen[0], "Gesamt")).toBe(2.1);
     expect(wert(monatsreihe.zeilen[0], "Nahrungs")).toBe(1.5);
     expect(wert(monatsreihe.zeilen[0], "Alkoholische")).toBe(2.7);
@@ -264,11 +302,14 @@ describe("Ä7.8: mr001931 — Monatszeitreihe (Zeitschlüssel „Jan 2026“)", 
 
 describe("Ä6: Prüfungen gegen stillen Verlust (Unit)", () => {
   it("Kopfzeile mit Zahlformaten ergibt nie zeitreihe (matrix)", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
+    // obligation: contract-invariant.TablePageParser.NoSilentFlattening
     // nt000420: Jahre in Kopf UND erster Spalte (zwei Zeit-Dimensionen) → matrix.
     expect(matrix.typ).toBe("matrix");
   });
 
   it("Duplikat-Zeitschlüssel ohne Blocklabels würden unbekannt liefern", () => {
+    // obligation: contract-invariant.TablePageParser.NoSilentFlattening
     // Nachbau einer Blocktabelle ohne Blocklabel-Zeilen: hart unbekannt.
     const html = `<table class='table_db'><thead><tr><th>Jahr</th><th>A</th><th>B</th></tr></thead>
       <tbody>
@@ -283,6 +324,7 @@ describe("Ä6: Prüfungen gegen stillen Verlust (Unit)", () => {
   });
 
   it("Gescheiterte Konfektionierung ist kein Strukturbruch: unbekannt + Extrakt statt null", () => {
+    // obligation: contract-signature.TablePageParser.parse_data_table
     // Transponierter Kopf (2 Zeitschlüssel) → Regel 2a zeitreihe, aber die
     // Merkmalszeile ist zu schmal für das Layout → Konfektionierung scheitert.
     // Spec parse_data_table: gefundene Tabelle + gescheiterte Konfektionierung
@@ -299,6 +341,7 @@ describe("Ä6: Prüfungen gegen stillen Verlust (Unit)", () => {
   });
 
   it("Zeitschlüssel-Formate: Jahre, Schuljahre, Quartale, Monate (Vierteljahr/Monat)", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
     expect(isTimeKey("2024")).toBe(true);
     expect(isTimeKey("Schuljahr 1994/1995")).toBe(true);
     expect(isTimeKey("1. Vierteljahr 2026")).toBe(true);
@@ -320,6 +363,10 @@ describe("Ä6: Prüfungen gegen stillen Verlust (Unit)", () => {
 
 describe("Normalisierungsregeln", () => {
   it("Zahlen: Tausender, NBSP, Dezimalkomma, gesperrte Werte", () => {
+    // obligation: contract-invariant.TablePageParser.NumberNormalisation
+    // obligation: contract-invariant.TablePageParser.LockedValuesNull
+    // obligation: value-equality.Cell
+    // obligation: entity-fields.Cell
     expect(normalizeNumber("1\u00a0231").wert).toBe(1231);
     expect(normalizeNumber("2.114.870").wert).toBe(2_114_870);
     expect(normalizeNumber("2.114.870,5").wert).toBe(2_114_870.5);
@@ -331,6 +378,7 @@ describe("Normalisierungsregeln", () => {
   });
 
   it("Zeiträume: Schuljahre bleiben Strings", () => {
+    // obligation: contract-invariant.TablePageParser.PeriodsPreserved
     expect(normalizePeriod("Schuljahr 1994/1995")).toBe("1994/95");
     expect(normalizePeriod("2023/2024")).toBe("2023/24");
     expect(normalizePeriod("2023/24")).toBe("2023/24");
@@ -338,6 +386,7 @@ describe("Normalisierungsregeln", () => {
   });
 
   it("Label-Hygiene (Ä5): Silbentrennung nur bei Buchstaben rückgängig machen", () => {
+    // obligation: contract-invariant.TablePageParser.LabelHygiene
     expect(deHyphenate("Auslands- gäste")).toBe("Auslandsgäste");
     expect(deHyphenate("Beschäf- tigte")).toBe("Beschäftigte");
     expect(deHyphenate("Stick- stoff- dioxid")).toBe("Stickstoffdioxid");
