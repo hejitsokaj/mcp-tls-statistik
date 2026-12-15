@@ -1,9 +1,39 @@
 # PLAN — Implementierung tls-statistik MCP-Server (Prototyp)
 
 > **Phase 0–9 (Erstbau) ist abgeschlossen** — siehe Abschnitt unten.
-> Aktuell: **Delta „Stichprobentest 2026-12-14"** (Phasen D0–D5) auf Basis
-> von `delta-spec-änderungen-am-tls-mcp-server-nach-stichprobentest-14-12-2026.md`
-> und der getendeten Spec `specs/tls-statistik.allium`.
+> **Delta „Stichprobentest 2026-12-14“ (D0–D5) ist abgeschlossen.**
+> Aktuell: **Delta 2 „Zeitwahl & Ansichten“ (E0–E6)** auf Basis der Vollscans
+> (`verifikation-zeitwahl-tabellenpraefixe.md`, `verifikation-portrait-ansichten.md`)
+> und der getendeten Spec.
+
+## Delta 2: Zeitwahl & Ansichten (E0–E6)
+
+Ziel: Das Register trägt pro Tabelle alle Parameter, die die Seite selbst
+anbietet (Zeitwahl-Codes, Default, Regionalansicht, Regionen, Jahre) —
+empirisch gescannt, nicht aus Präfixen geraten. `tabelle_abrufen` unterstützt
+jahres-/monats-/quartalsweise Auswahl, weist den gelieferten Zeitraum immer
+aus und fällt bei ungültiger Wahl nie stumm auf den Default zurück.
+`region` wählt die Regionalansicht (portrait.asp); Sachliches und
+Regionales sind zwei Ansichten derselben Tabelle.
+
+| Phase | Inhalt | Abnahme |
+|---|---|---|
+| E0 | Spec (/tend): Zeitmodus/Zeitwahl, RegisterEntry-Felder (zeitwahl, has_regional, regional_years), TableData.selected_period, CacheEntry.zeit, chosen_view/zeitwahl_accepts/page_is_period_empty, Garantien HonestPeriod + NoSilentPeriodFallback, Parser-Invariante PeriodMarker | `allium check` 0 Fehler, `analyse` 0 Findings |
+| E1 | Register-Anreicherung: `anreichern()` (rein, Scan-Daten → Registerfelder), Bootstrap aus den beiden Vollscan-JSONs (offline), CLI `npm run register:anreichern` (live, 1 req/s, Auto-Commit) | register.json: 987 Einträge mit zeitwahl/hat_portrait/portrait_jahre; Regionen-Map empirisch (51–56, 61–77, 90; Namen per Wertabgleich) |
+| E2 | Parser: selected-Marker (Wert + Label) extrahieren; Tools: jahr/monat/vierteljahr-Parameter, zeit-URL-Bau, Leer-Erkennung (kein stiller Rückfall), region ⇒ Regionalansicht (portrait-URL), Cache-Key um zeit erweitert; Server: Tool-Schema | Unit-/Fixture-Tests grün |
+| E3 | Fixtures (bytengenau aus den Verifikations-Läufen): kr001302 sachlich Default + 2023 mit `se`, kr000401 sachlich 2015 mit `99`, ge001623 2000 mit `00`, KM000322 2022-06, kr000401 portrait 67/90, zr000101 (keine Zeitwahl) | Dateien in `tests/fixtures/`, Werte wie in den Verifikationsberichten |
+| E4 | Tests: neu (Zeitwahl-Validierung, selected_period, Regionalansicht über region, Zeitwahl-Fehler mit verfügbaren Werten, Cache-Key mit zeit, anreichern-Unit) + bestehende angepasst (Testregister um neue Felder, kr001302-Migration) + obligation-Marker | `npx vitest run` grün; `allium plan` vs. Marker ohne Lücke |
+| E5 | Doku: TOOLS.md (Parameter, zeitraum/selected_period, Zeitmodi, Regionalansicht, Fehlerbilder) + README | Review |
+| E6 | Live-Akzeptanz: Stichprobe über die Werkzeuge (sachlich Default, sachlich mit Jahr, regional) + Live-Smoke | Werte decken sich mit den Verifikationsberichten |
+
+Verbindliche Beobachtungen aus den Vollscans (nicht verhandeln):
+- Zeit-Code ist pro Tabelle (Optionsliste der Seite = Quelle der Wahrheit).
+- Region 67 = Gotha (TLS-Nummerierung, per Wertabgleich gesichert; weicht
+  von der AGS-Reihenfolge ab, die delta-spec-2 vorschlug).
+- 96/97 (Aggregate) sind tabellenabhängig verfügbar — im Bootstrap nicht
+  setzen, nur wo geprüft.
+- `daten=jahr` ist faktisch konstant; `ListeJahre` kann pseudo ('0000') sein.
+
 
 ## Delta: Änderungen nach Stichprobentest (D0–D5)
 

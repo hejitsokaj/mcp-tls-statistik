@@ -76,15 +76,22 @@ Alternativ ohne Build: `command: npx`, `args: ["tsx", "C:/Code/mcp-tls/src/serve
 
 ```
 tabellen_suchen { thema: "Schule Absolventen" }   // mehrere Begriffe: leerzeichengetrennt, ODER-verknüpft, gerankt
-→ treffer: [{ tabelle_id: "kr001302", titel: "…", verfuegbare_regionen: { "67": "Landkreis Gotha", "90": "Thüringen" }, url_muster: "…" }],
+→ treffer: [{ tabelle_id: "kr001302", titel: "…", verfuegbare_regionen: { "67": "Gotha", "90": "Thüringen" },
+                hat_regional: true, zeitmodus: "jahr", url_muster: "…" }],
   hinweis: "Die Daten können mit tabelle_abrufen abgerufen werden …"
 
-tabelle_abrufen { tabelle_id: "kr001302", region: "67", startjahr: 2023 }
-→ { tabelle_id, titel, typ: "zeitreihe", status: "ok", region: "67", region_name: "Landkreis Gotha",
+tabelle_abrufen { tabelle_id: "kr001302", region: "67", startjahr: 2023 }          // Regionalansicht (portrait.asp)
+→ { tabelle_id, titel, typ: "zeitreihe", status: "ok", region: "67", region_name: "Gotha",
     zeilen: [{ dimensionen: { zeitraum: "2023/24" }, werte: { "insgesamt": 1231, … }, gesperrt: [] }, …],
     hinweise: ["2024: Stichtag: 21. August 2024", "1) ab Schuljahr 2024/25: Änderung der Zählweise …", …],
     quelle: "https://…/portrait.asp?TabelleID=kr001302&nr=67&daten=jahr",
     abrufdatum: "2026-12-14T…" }
+
+tabelle_abrufen { tabelle_id: "kr001302", jahr: 2023 }                            // sachliche Ansicht mit Zeitwahl
+→ { tabelle_id, titel, typ: "querschnitt", status: "ok",
+    zeitraum: "Schuljahr 2022/2023",            // Anzeige-Label der gewählten Zeit, 1:1 aus der Seite
+    zeilen: [{ dimensionen: { region: "Gotha" }, werte: { "…insgesamt": 1261, … }, gesperrt: [] }, …],
+    quelle: "https://…/TabAnzeige.asp?tabelle=kr001302&zeit=2023%7C%7Cse", … }
 ```
 
 Antwortaufbau: `typ`/`status` sind Pflichtfelder (`zeitreihe`, `querschnitt`,
@@ -93,18 +100,35 @@ Antwortaufbau: `typ`/`status` sind Pflichtfelder (`zeitreihe`, `querschnitt`,
 Spaltenbeschriftung → Zahl (gesperrte Werte
 „-"/"." als `null`); `gesperrt` listet die betroffenen Spalten je Zeile; `dimensionen` trägt je Typ `zeitraum`
 (Jahr, Schuljahr, Vierteljahr, Monat), `region` und/oder `block`.
-`region`/`region_name` entfallen bei landesweiten Tabellen. Bei
-Gebietstabellen ist `region` Pflicht (Schlüssel oder Name aus dem Register),
-bei landesweiten unzulässig. Fehler sind sprechende MCP-Fehler: unbekannte
-`tabelle_id`, unbekannte Region, HTTP-Fehler, „Seitenstruktur geändert —
-Register prüfen".
+`region` wählt die **Regionalansicht** (`portrait.asp`, nur bei Tabellen mit
+`hat_regional: true`); ohne `region` wird die **sachliche Ansicht**
+(`TabAnzeige.asp`) abgerufen — dort wählt optional `jahr` (plus `monat` bzw.
+`vierteljahr` je `zeitmodus`) die Zeit; die Antwort nennt das gewählte Label
+in `zeitraum`. Eine explizit gewählte Zeit, die die Seite nicht bedient, ist
+ein sprechender Fehler — nie ein stiller Rückfall auf den Default. Fehler sind
+sprechende MCP-Fehler: unbekannte `tabelle_id`, Region ohne Regionalansicht,
+unbekannte Region, ungültige Zeitwahl (mit verfügbaren Werten), HTTP-Fehler,
+„Seitenstruktur geändert — Register prüfen".
 
-## Register und Aktualisierungsbefehl
+## Register und Aktualisierungsbefehle
 
 `register.json` enthält einen Eintrag je Tabelle (`tabelle_id`, `endpunkt`,
 `titel`, `thema`, `regionen`, `tags`, `url_muster`, `zuletzt_geprueft`,
-`status`). Starteinträge: `kr001302` (Gebietstabelle, portrait.asp) und
-`zr000101` (landesweit, TabAnzeige.asp).
+`status`, `zeitwahl`, `hat_portrait`, `portrait_jahre`). `zeitwahl`
+(`{ modus, default, codes }`) ist je Tabelle aus der Optionsliste der Seite
+gescannt — Tabellen-Präfixe (zr/kr/mr/…) sind **keine** verlässliche Regel.
+`hat_portrait` sagt, ob `region` (Regionalansicht) möglich ist.
+
+**Regionen-Nummerierung der TLS (per Wertabgleich gesichert, nicht AGS):**
+51–56 = kreisfreie Städte (Erfurt, Gera, Jena, Suhl, Weimar, Eisenach),
+61–77 = Landkreise (61 Eichsfeld … 77 Altenburger Land; 63 = Wartburgkreis,
+67 = Gotha), 90 = Thüringen; 96/97 (Aggregate) tabellenabhängig,
+57–60 nicht vergeben.
+
+`npm run register:anreichern` (Delta 2): Live-Scan aller Tabellen nach
+Zeitwahl (Optionsliste + selected) und Portrait-Verfügbarkeit (Datenzeilen,
+`ListeJahre`); ergänzt fehlende Regionen-Maps mit der empirischen Kreis-Map.
+Auto-Commit bei Änderung. Details: TOOLS.md.
 
 `npm run register:update` (Regel `RefreshRegister` in der Spec):
 

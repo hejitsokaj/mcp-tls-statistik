@@ -33,6 +33,22 @@
     scrapebar); Encoding iso-8859-1 deklariert, dekodiert als Windows-1252.
 - Getroffene Entscheidungen: TypeScript statt Python; Spec-Inhalte Englisch;
   Register-Update als CLI-Befehl mit Auto-Commit bei Änderungen.
+- **Delta 2 „Zeitwahl & Ansichten" umgesetzt und live akzeptiert** (Spec
+  /tend → Code → Tests → Live):
+  - Register angereichert: je Tabelle `zeitwahl` (modus/default/codes aus
+    der Optionsliste der Seite), `hat_portrait`, `portrait_jahre`
+    (ListeJahre); Regionen-Maps nach TLS-Nummerierung (per Wertabgleich,
+    nicht AGS). Neuer Befehl `npm run register:anreichern` (Live-Scan).
+  - `tabelle_abrufen`: ohne `region` sachliche Ansicht (TabAnzeige) mit
+    optionaler Zeitwahl `jahr`/`monat`/`vierteljahr` (validiert gegen die
+    Register-Zeitwahl, sprechende Fehler, kein stiller Zeit-Rückfall);
+    Antwort nennt `zeitraum` (Label 1:1); mit `region` Regionalansicht
+    (portrait.asp, ganze Reihe). Cache-Schlüssel inkl. gewählter Zeit.
+  - `tabellen_suchen`: Treffer um `hat_regional`/`zeitmodus` ergänzt.
+  - Tests: 97 Offline-Tests grün, 111/111 Plan-Obligations per Marker
+    abgedeckt, Live-Smoke grün; MCP-Live-Akzeptanz (16 Checks) grün
+    (Default-Zeitraum, jahr-Wahl se-Code Gotha 1261, Regionalansicht
+    1231/1287, Fehlerfälle, Schema, Such-Hit-Felder).
 - Allium-CLI (v3.10.0) ist installiert; erster Strukturcheck (weed) erledigt:
   Spec validiert, ALP-30-Deklarationen nachgezogen (Set<…>-Kardinalitäten,
   RegisterEntry/CacheEntry statt Plural-Kollektionen). Verbleibende 3
@@ -43,6 +59,42 @@
   Append-only).
 
 ## Protokoll
+
+### 2026-12-16 — Delta 2 „Zeitwahl & Ansichten": Spec, Register, Code, Tests, Live-Akzeptanz
+- Spec (/tend, E0): `Zeitwahl`/`Zeitmodus` (jahr|jahr_monat|jahr_vierteljahr|
+  keine, Code-Katalog aus der Verifikation), RegisterEntry +zeitwahl/
+  has_regional/regional_years, ParsedTable +selected_period(_label),
+  TableData +selected_period, CacheEntry +zeit, FetchLive/Trigger mit
+  year/month/quarter, chosen_view/zeitwahl_accepts/page_is_period_empty als
+  Blackboxes, neue Garantien HonestPeriod + NoSilentPeriodFallback,
+  Parser-Contract +PeriodMarker. `allium check`/`analyse`: 0 Findings.
+- Register (E1): bootstrap aus den beiden Vollscan-JSONs
+  (scripts/anreichern-bootstrap.mts) — 987 Einträge mit zeitwahl,
+  hat_portrait (337 true), portrait_jahre; kr001302 auf TabAnzeige migriert,
+  Regionen-Map mit TLS-Nummern (67 = Gotha etc.). Neuer CLI-Befehl
+  `npm run register:anreichern` (src/register-anreichern.ts, Live-Scan
+  sachlich + portrait, max. 1 Req/s, Auto-Commit).
+- Code (E2): tools.ts neu (Ansichtwahl, resolveZeitwahl mit Code-Familien,
+  sprechende Fehler, Regional-URL); parser.ts +extractSelectedPeriod;
+  cache.ts Schlüssel +zeit; server.ts Schema +jahr/monat/vierteljahr;
+  types.ts (hat_portrait Pflichtfeld, updateRegister setzt Neueinträge auf
+  false); leere region → Fehler (kein stiller Rückfall, FetchLive.4).
+- Tests (E4): cache (zeit im Schlüssel), tools (21 Fälle: Ansichten,
+  Zeitmodi, Fehlerkatalog, Cache-Trennung), parser (Period-Marker),
+  register-anreichern (neu: Zeitmodus-Ableitung, Scan-Marker, Merge),
+  obligations (neue Felder/Optionals), smoke (region_name „Gotha").
+  97/97 offline grün; Obligation-Abdeckung 111/111 (allium plan vs. grep;
+  FetchLive-Nummerierung hat sich durch neue requires verschoben — Marker
+  angepasst).
+- Live (E6): Live-Smoke grün; MCP-Client-Akzeptanz gegen dist/server.js:
+  16/16 Checks grün (sachlich Default mit zeitraum, jahr=2023 → Gotha 1261,
+  jahr=2030 → sprechender Fehler, regional 67 → 1231/1287, hat_regional/
+  zeitmodus im Suchtreffer, Schema-Check).
+- Doku (E5): TOOLS.md (beide Tools + register:anreichern), README
+  (Beispiele, Ansichten, TLS-Regionen-Nummerierung), PLAN.md Delta-2-Abschnitt.
+- Offen: Gemeindeebene (ge/gg) für Regionalansicht nicht abgedeckt;
+  96/97-Aggregate je Tabelle im register:anreichern-Lauf verifizieren;
+  Live-Test des vollen register:anreichern-Scrubs (nur Bootstrap gelaufen).
 
 ### 2026-12-15 — Verifikation Portrait-Ansichten (regionales/thematisches Portrait)
 - Portrait deep-probed: URL `portrait.asp?TabelleID={id}&nr={region}&daten=jahr`;
