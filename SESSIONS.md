@@ -44,6 +44,29 @@
 
 ## Protokoll
 
+### 2026-12-15 — /witness: Konvergenz unabhängig attestiert (PASS)
+- Witness-Lauf gegen Ground Truth (kein Vertrauen in die Selbstauskunft):
+  - tests-pass: frischer `vitest run` exit 0 (74/74), `npm run test:live`
+    exit 0 (kr001302/67 mit Live-Fixture-Werten).
+  - no-test-weakened: `git diff ea8cff0..HEAD -- tests/` — jede entfernte
+    Assertion hat ein gleichwertiges/stärkeres Pendant in HEAD; die
+    Schema-Änderung zeitraum→dimensionen ist spec-gestützt (Spec zuerst).
+  - coverage: 100/100 Obligations benannt, 0 ungedeckt, 0 verwaist.
+  - weed-verdict: `allium check` 0 Fehler/3 akzeptierte Warnungen,
+    `allium analyse` 0 Findings.
+  - open-questions: 0 offene Fragen in der Spec; nur die bekannte
+    geparkte, nicht-blockende Vorgabe (Cache vor Produktion user-scoped).
+  - live-acceptance: 20er-Stichprobe unabhängig wiederholt — 19 ok,
+    1 nicht_unterstuetzt, 0 Fehler, Zeilenzahlen identisch zur
+    protokollierten sample-abrufe.json.
+  - red-before-green: inconclusive (kein Ledger geführt; im attestierten
+    Lauf wurde kein neues Verhalten implementiert — nicht verletzt,
+    künftig Ledger unter .allium-loop/ führen).
+- Verdikt PASS, 0 Verletzungen; Record unter
+  `.allium-loop/tls-statistik-delta.witness.json` (bewusst nicht in Git).
+- Damit ist der Allium-Loop (Delta-Spec → Implementierung → Tests → weed →
+  propagate → witness) konvergent und abgeschlossen.
+
 ### 2026-12-15 — /propagate: Test-Obligations an Tests gebunden (100/100), 19 neue Tests
 - `allium plan` liefert 100 Test-Obligations; alle Bestands-Tests (parser,
   tools, register-update) per `// obligation: <id>`-Marker (Allium-Konvention)
