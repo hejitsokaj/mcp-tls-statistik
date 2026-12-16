@@ -1574,7 +1574,7 @@
   {
     "tabelle_id": "GM000801",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen\nnach ausgewählten Gemeinden",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach ausgewählten Gemeinden",
     "thema": "Kürzlich bereitgestellte Daten",
     "regionen": null,
     "tags": [],
@@ -4342,7 +4342,7 @@
   {
     "tabelle_id": "mt000683",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (WZ 2008)",
+    "titel": "Bauhauptgewerbe - Monatsdaten nach Wirtschaftszweigen (WZ 2008) ab 2018 in Thüringen",
     "thema": "nach Wirtschaftszweigen und Bauarten",
     "regionen": null,
     "tags": [],
@@ -4371,7 +4371,7 @@
   {
     "tabelle_id": "zt000617",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (WZ 2008)",
+    "titel": "Bauhauptgewerbe - Jahresdaten nach Wirtschaftszweigen (WZ 2008) ab 2009 in Thüringen",
     "thema": "nach Wirtschaftszweigen und Bauarten",
     "regionen": null,
     "tags": [],
@@ -4440,7 +4440,7 @@
   {
     "tabelle_id": "km000612",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen",
+    "titel": "Bauhauptgewerbe - Monatsdaten nach Kreisen ab 2018 in Thüringen",
     "thema": "nach Kreisen, kreisfreien Städten",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -4600,7 +4600,7 @@
   {
     "tabelle_id": "kr000615",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen",
+    "titel": "Bauhauptgewerbe - Jahresdaten nach Kreisen ab 1995 in Thüringen",
     "thema": "nach Kreisen, kreisfreien Städten",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -4708,7 +4708,7 @@
   {
     "tabelle_id": "mt000681",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Industrie- und Handelskammerbezirken",
+    "titel": "Bauhauptgewerbe - Monatsdaten nach Industrie- und Handelskammerbezirken ab 2018 in Thüringen",
     "thema": "nach IHK- und Planungsregionen",
     "regionen": null,
     "tags": [],
@@ -4737,7 +4737,7 @@
   {
     "tabelle_id": "zt000625",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Industrie- und Handelskammerbezirken",
+    "titel": "Bauhauptgewerbe - Jahresdaten nach Industrie- und Handelskammerbezirken ab 1995 in Thüringen",
     "thema": "nach IHK- und Planungsregionen",
     "regionen": null,
     "tags": [],
@@ -4758,7 +4758,7 @@
   {
     "tabelle_id": "mt000682",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Planungsregionen",
+    "titel": "Bauhauptgewerbe - Monatsdaten nach Planungsregionen ab 2018 in Thüringen",
     "thema": "nach IHK- und Planungsregionen",
     "regionen": null,
     "tags": [],
@@ -4787,7 +4787,7 @@
   {
     "tabelle_id": "zt000615",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Planungsregionen",
+    "titel": "Bauhauptgewerbe - Jahresdaten nach Planungsregionen ab 1995 in Thüringen",
     "thema": "nach IHK- und Planungsregionen",
     "regionen": null,
     "tags": [],
@@ -4808,7 +4808,7 @@
   {
     "tabelle_id": "ld000630",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (WZ 2008)",
+    "titel": "Bauhauptgewerbe - Ergänzungserhebung am 30.Juni nach Wirtschaftszweigen (WZ 2008) ab 2009 in Thüringen",
     "thema": "Strukturdaten (alle Betriebe, Jahresdaten)",
     "regionen": null,
     "tags": [],
@@ -4845,7 +4845,7 @@
   {
     "tabelle_id": "kr000607",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen",
+    "titel": "Bauhauptgewerbe - Ergänzungserhebung am 30. Juni nach Kreisen ab 1995 in Thüringen",
     "thema": "Strukturdaten (alle Betriebe, Jahresdaten)",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -4953,7 +4953,7 @@
   {
     "tabelle_id": "ld000620",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (WZ 2003) 2003 - 2008",
+    "titel": "Bauhauptgewerbe - Ergänzungserhebung am 30. Juni nach Wirtschaftszweigen (WZ 2003) 2003 - 2008 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -4979,7 +4979,7 @@
   {
     "tabelle_id": "ld000610",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (WZ 93)",
+    "titel": "Bauhauptgewerbe - Ergänzungserhebung am 30. Juni nach Wirtschaftszweigen (WZ 93) 1995 bis 2002 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -5008,7 +5008,7 @@
   {
     "tabelle_id": "km000602",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen",
+    "titel": "Bauhauptgewerbe - Monatsdaten nach Kreisen 1995 - 2017 in Thüringen",
     "thema": "Archiv",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -5353,7 +5353,7 @@
   {
     "tabelle_id": "gg000607",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Gemeinden",
+    "titel": "Bauhauptgewerbe - Ergänzungserhebung am 30. Juni nach Gemeinden, erfüllenden Gemeinden und Verwaltungsgemeinschaften in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -5394,7 +5394,7 @@
   {
     "tabelle_id": "mt000618",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Industrie- und Handelskammerbezirken",
+    "titel": "Bauhauptgewerbe - Monatsdaten nach Industrie- und Handelskammerbezirken 1995 - 2017 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -5437,7 +5437,7 @@
   {
     "tabelle_id": "mt000608",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Planungsregionen",
+    "titel": "Bauhauptgewerbe - Monatsdaten nach Planungsregionen 1995 - 2017 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -5480,7 +5480,7 @@
   {
     "tabelle_id": "zt000610",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (WZ 2003) 1995 - 2008",
+    "titel": "Bauhauptgewerbe - Jahresdaten nach Wirtschaftszweigen (WZ 2003) 1995 - 2008 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -5501,7 +5501,7 @@
   {
     "tabelle_id": "mt000710",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (WZ 2008)",
+    "titel": "Bauhauptgewerbe - Monatsdaten nach Wirtschaftszweigen (WZ 2008) 2009 - 2017 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -5530,7 +5530,7 @@
   {
     "tabelle_id": "mt000610",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (WZ 2003) 1995 - 2008",
+    "titel": "Bauhauptgewerbe - Monatsdaten nach Wirtschaftszweigen (WZ 2003) 1995 - 2008 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -5680,7 +5680,7 @@
   {
     "tabelle_id": "ld000607",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Beschäftigtengrößenklassen",
+    "titel": "Bauhauptgewerbe - Ergänzungserhebung am 30. Juni nach Beschäftigtengrößenklassen ab 1995 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -5761,7 +5761,7 @@
   {
     "tabelle_id": "zt000618",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (WZ 2008)",
+    "titel": "Ausbaugewerbe - Jahresdaten nach Wirtschaftszweigen (WZ 2008) in Thüringen",
     "thema": "Ausbaugewerbe",
     "regionen": null,
     "tags": [],
@@ -5782,7 +5782,7 @@
   {
     "tabelle_id": "kv000606",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen",
+    "titel": "Ausbaugewerbe - Vierteljahresdaten nach Kreisen* in Thüringen",
     "thema": "Ausbaugewerbe",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -5982,7 +5982,7 @@
   {
     "tabelle_id": "kr000616",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen",
+    "titel": "Ausbaugewerbe - Jahresdaten nach Kreisen ab 1996 in Thüringen",
     "thema": "Ausbaugewerbe",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -6088,7 +6088,7 @@
   {
     "tabelle_id": "zt000626",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Industrie- und Handelskammerbezirken",
+    "titel": "Ausbaugewerbe - Jahresdaten nach Industrie- und Handelskammerbezirken ab 1996 in Thüringen",
     "thema": "Ausbaugewerbe",
     "regionen": null,
     "tags": [],
@@ -6109,7 +6109,7 @@
   {
     "tabelle_id": "zt000616",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Planungsregionen",
+    "titel": "Ausbaugewerbe - Jahresdaten nach Planungsregionen ab 1996 in Thüringen",
     "thema": "Ausbaugewerbe",
     "regionen": null,
     "tags": [],
@@ -6130,7 +6130,7 @@
   {
     "tabelle_id": "ld000629",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (WZ 2008)",
+    "titel": "Ausbaugewerbe - Jährliche Erhebung am 30. Juni nach Wirtschaftszweigen (WZ 2008) ab 2009 in Thüringen",
     "thema": "Ausbaugewerbe",
     "regionen": null,
     "tags": [],
@@ -6167,7 +6167,7 @@
   {
     "tabelle_id": "kr000608",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen",
+    "titel": "Ausbaugewerbe - Jährliche Erhebung am 30. Juni nach Kreisen ab 1998 in Thüringen",
     "thema": "Ausbaugewerbe",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -6269,7 +6269,7 @@
   {
     "tabelle_id": "ld000619",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (WZ 2003) 2003 - 2008",
+    "titel": "Ausbaugewerbe - Jährliche Erhebung am 30. Juni nach Wirtschaftszweigen (WZ 2003) 2003 - 2008 in Thüringen",
     "thema": "Ausbaugewerbe",
     "regionen": null,
     "tags": [],
@@ -6295,7 +6295,7 @@
   {
     "tabelle_id": "ld000609",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (WZ 93) 1998 - 2002",
+    "titel": "Ausbaugewerbe - Jährliche Erhebung am 30. Juni nach Wirtschaftszweigen (WZ 93) 1995 - 2002 in Thüringen",
     "thema": "Ausbaugewerbe",
     "regionen": null,
     "tags": [],
@@ -6321,7 +6321,7 @@
   {
     "tabelle_id": "gg000608",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Gemeinden",
+    "titel": "Ausbaugewerbe - Jährliche Erhebung am 30. Juni nach Gemeinden, erfüllenden Gemeinden und Verwaltungsgemeinschaften in Thüringen",
     "thema": "Ausbaugewerbe",
     "regionen": null,
     "tags": [],
@@ -6359,7 +6359,7 @@
   {
     "tabelle_id": "ld000608",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Beschäftigtengrößenklassen",
+    "titel": "Ausbaugewerbe - Jährliche Erhebung am 30. Juni nach Beschäftigtengrößenklassen ab 1995 in Thüringen",
     "thema": "Ausbaugewerbe",
     "regionen": null,
     "tags": [],
@@ -6400,7 +6400,7 @@
   {
     "tabelle_id": "kr000614",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen",
+    "titel": "Baugewerbe insgesamt - Jahresdaten nach Kreisen ab 1996 in Thüringen",
     "thema": "Baugewerbe insgesamt (Bauhaupt- und Ausbaugewerbe)",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -6506,7 +6506,7 @@
   {
     "tabelle_id": "zt000624",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Industrie- und Handelskammerbezirken",
+    "titel": "Baugewerbe insgesamt - Jahresdaten nach Industrie- und Handelskammerbezirken ab 1996 in Thüringen",
     "thema": "Baugewerbe insgesamt (Bauhaupt- und Ausbaugewerbe)",
     "regionen": null,
     "tags": [],
@@ -6527,7 +6527,7 @@
   {
     "tabelle_id": "zt000614",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Planungsregionen",
+    "titel": "Baugewerbe insgesamt - Jahresdaten nach Planungsregionen ab 1996 in Thüringen",
     "thema": "Baugewerbe insgesamt (Bauhaupt- und Ausbaugewerbe)",
     "regionen": null,
     "tags": [],
@@ -6548,7 +6548,7 @@
   {
     "tabelle_id": "mt000641",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen - 50 und mehr Beschäftigte",
+    "titel": "Monatsdaten nach Wirtschaftszweigen (WZ 2008) im Bergbau und Verarbeitenden Gewerbe (50 und mehr Beschäftigte) ab 2005 in Thüringen",
     "thema": "Betriebe, Beschäftigte, Entgelte, Umsatz  - nach Wirtschaftszweigen",
     "regionen": null,
     "tags": [],
@@ -6698,7 +6698,7 @@
   {
     "tabelle_id": "km000641",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen - 50 und mehr Beschäftigte",
+    "titel": "Monatsdaten nach Kreisen (WZ 2008) im Bergbau und Verarbeitenden Gewerbe (50 und mehr Beschäftigte) ab 2005 in Thüringen",
     "thema": "Betriebe, Beschäftigte, Entgelte, Umsatz  - nach Regionen",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -7171,7 +7171,7 @@
   {
     "tabelle_id": "mt000642",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Planungsregionen - 50 und mehr Beschäftigte",
+    "titel": "Monatsdaten nach Planungsregionen (WZ 2008) im Bergbau und Verarbeitenden Gewerbe (50 und mehr Beschäftigte) ab 2005 in Thüringen",
     "thema": "Betriebe, Beschäftigte, Entgelte, Umsatz  - nach Regionen",
     "regionen": null,
     "tags": [],
@@ -7234,7 +7234,7 @@
   {
     "tabelle_id": "mt000643",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Industrie- und Handelskammerbezirken - 50 und mehr Beschäftigte",
+    "titel": "Monatsdaten nach Industrie- und Handelskammerbezirken (WZ 2008) im Bergbau und Verarbeitenden Gewerbe (50 und mehr Beschäftigte) ab 2005 in Thüringen",
     "thema": "Betriebe, Beschäftigte, Entgelte, Umsatz  - nach Regionen",
     "regionen": null,
     "tags": [],
@@ -7322,7 +7322,7 @@
   {
     "tabelle_id": "zt000641",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Hauptgruppen und Zweistellern - 20 und mehr Beschäftigte",
+    "titel": "Jahresdaten nach Hauptgruppen und Zweistellern (WZ 2008) im Bergbau und Verarbeitenden Gewerbe (20 und mehr Beschäftigte) ab 2008 in Thüringen",
     "thema": "Strukturdaten (Betriebe ab 20 Beschäftigten, Jahresdaten)",
     "regionen": null,
     "tags": [],
@@ -7343,7 +7343,7 @@
   {
     "tabelle_id": "ld000631",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen - 20 und mehr Beschäftigte",
+    "titel": "Betriebe, Beschäftigte und Umsatz vom 1.1. - 31. 12. nach Wirtschaftszweigen (WZ 2008) im Bergbau und Verarbeitenden Gewerbe (20 und mehr Beschäftigte) in Thüringen",
     "thema": "Strukturdaten (Betriebe ab 20 Beschäftigten, Jahresdaten)",
     "regionen": null,
     "tags": [],
@@ -7380,7 +7380,7 @@
   {
     "tabelle_id": "kr000641",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen - 20 und mehr Beschäftigte",
+    "titel": "Jahresdaten nach Kreisen (WZ 2008) im Bergbau und Verarbeitenden Gewerbe (20 und mehr Beschäftigte) ab 2008 in Thüringen",
     "thema": "Strukturdaten (Betriebe ab 20 Beschäftigten, Jahresdaten)",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -7462,7 +7462,7 @@
   {
     "tabelle_id": "gg000602",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Gemeinden - 20 und mehr Beschäftigte",
+    "titel": "Jahresdaten nach Gemeinden, erfüllenden Gemeinden und Verwaltungsgemeinschaften (WZ 2008) im Bergbau und Verarbeitenden Gewerbe (20 und mehr Beschäftigte) ab 2009 in Thüringen",
     "thema": "Strukturdaten (Betriebe ab 20 Beschäftigten, Jahresdaten)",
     "regionen": null,
     "tags": [],
@@ -7498,7 +7498,7 @@
   {
     "tabelle_id": "zt000642",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Planungsregionen - 20 und mehr Beschäftigte",
+    "titel": "Jahresdaten nach Planungsregionen (WZ 2008) im Bergbau und Verarbeitenden Gewerbe (20 und mehr Beschäftigte) ab 2008 in Thüringen",
     "thema": "Strukturdaten (Betriebe ab 20 Beschäftigten, Jahresdaten)",
     "regionen": null,
     "tags": [],
@@ -7519,7 +7519,7 @@
   {
     "tabelle_id": "zt000643",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Industrie- und Handelskammerbezirken - 20 und mehr Beschäftigte",
+    "titel": "Jahresdaten nach Industrie- und Handelskammerbezirken (WZ 2008) im Bergbau und Verarbeitenden Gewerbe (20 und mehr Beschäftigte) ab 2008 in Thüringen",
     "thema": "Strukturdaten (Betriebe ab 20 Beschäftigten, Jahresdaten)",
     "regionen": null,
     "tags": [],
@@ -7633,7 +7633,7 @@
   {
     "tabelle_id": "zt000631",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen - 20 und mehr Beschäftigte",
+    "titel": "Jahresdaten nach Wirtschaftszweigen (WZ 2003) im Bergbau und Verarbeitenden Gewerbe (20 und mehr Beschäftigte) 1991 bis 2008 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -7654,7 +7654,7 @@
   {
     "tabelle_id": "ld000601",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Wirtschaftszweigen (4-Steller) - 20 und mehr Beschäftigte",
+    "titel": "Betriebe, Beschäftigte und Umsatz vom 1.1. - 31. 12. nach Wirtschaftszweigen 4-Steller (WZ 2003) im Bergbau und Verarbeitenden Gewerbe (20 und mehr Beschäftigte) 1995 bis 2008 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -7688,7 +7688,7 @@
   {
     "tabelle_id": "kr000621",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen - 20 und mehr Beschäftigte",
+    "titel": "Jahresdaten nach Kreisen (WZ 2003) im Bergbau und Verarbeitenden Gewerbe (20 und mehr Beschäftigte) 1991 bis 2008 in Thüringen",
     "thema": "Archiv",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -7770,7 +7770,7 @@
   {
     "tabelle_id": "zt000622",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Planungsregionen - 20 und mehr Beschäftigte",
+    "titel": "Jahresdaten nach Planungsregionen (WZ 2003) im Bergbau und Verarbeitenden Gewerbe (20 und mehr Beschäftigte) 1991 bis 2008 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -7791,7 +7791,7 @@
   {
     "tabelle_id": "zt000623",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Industrie- und Handelskammerbezirken - 20 und mehr Beschäftigte",
+    "titel": "Jahresdaten nach Industrie- und Handelskammerbezirken (WZ 2003) im Bergbau und Verarbeitenden Gewerbe (20 und mehr Beschäftigte) 1991 bis 2008 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -7812,7 +7812,7 @@
   {
     "tabelle_id": "gg000601",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Gemeinden - 20 und mehr Beschäftigte",
+    "titel": "Jahresdaten nach Gemeinden, erfüllenden Gemeinden und Verwaltungsgemeinschaften (WZ 2003) im Bergbau und Verarbeitenden Gewerbe (20 und mehr Beschäftigte) 1998 bis 2008 in Thüringen",
     "thema": "Archiv",
     "regionen": null,
     "tags": [],
@@ -26630,7 +26630,7 @@
   {
     "tabelle_id": "lm000805",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Reisegebieten",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach Reisegebieten",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -26836,7 +26836,7 @@
   {
     "tabelle_id": "km000802",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach Kreisen",
     "thema": "Tourismus",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -26952,7 +26952,7 @@
   {
     "tabelle_id": "gm000803",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach ausgewählten Städten",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen für Städte des Vereins Städtetourismus in Thüringen e.V.",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27017,7 +27017,7 @@
   {
     "tabelle_id": "ld000805",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Reisegebieten",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach Reisegebieten",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27050,7 +27050,7 @@
   {
     "tabelle_id": "lm000802",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Betriebsarten",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach Betriebsarten",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27367,7 +27367,7 @@
   {
     "tabelle_id": "kr000803",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach Kreisen",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27520,7 +27520,7 @@
   {
     "tabelle_id": "ge000803",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach ausgewählten Städten",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen für Städte des Vereins Städtetourismus in Thüringen e.V.",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27543,7 +27543,7 @@
   {
     "tabelle_id": "ge000801",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach ausgewählten Gemeinden",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach ausgewählten Gemeinden",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27566,7 +27566,7 @@
   {
     "tabelle_id": "ld000804",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Betriebsarten",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach Betriebsarten",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27603,7 +27603,7 @@
   {
     "tabelle_id": "lm000815",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach IHK-Bezirken (ohne Camping)",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen (ohne Camping) nach IHK-Bezirken",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27668,7 +27668,7 @@
   {
     "tabelle_id": "lm000817",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Herkunftsländern",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach Herkunftsländern",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27733,7 +27733,7 @@
   {
     "tabelle_id": "ld000808",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Gemeindegruppen (Prädikate)",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach Gemeindegruppen (Prädikate)",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27756,7 +27756,7 @@
   {
     "tabelle_id": "lm000816",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Herkunftsländern (ohne Camping)",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen (ohne Camping) nach Herkunftsländern",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27821,7 +27821,7 @@
   {
     "tabelle_id": "ld000809",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach IHK-Bezirken",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach IHK-Bezirken",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27844,7 +27844,7 @@
   {
     "tabelle_id": "ld000806",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach IHK-Bezirken (ohne Camping)",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen (ohne Camping) nach IHK-Bezirken",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27867,7 +27867,7 @@
   {
     "tabelle_id": "ld000807",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Herkunftsländern",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach Herkunftsländern",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27890,7 +27890,7 @@
   {
     "tabelle_id": "ld000803",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Herkunftsländern (ohne Camping)",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen (ohne Camping) nach Herkunftsländern",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -27935,7 +27935,7 @@
   {
     "tabelle_id": "kr000802",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen (ohne Camping)",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen (ohne Camping) nach Kreisen",
     "thema": "Tourismus",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -28025,7 +28025,7 @@
   {
     "tabelle_id": "ge000802",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach ausgewählten Gemeinden (ohne Camping)",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen (ohne Camping) nach ausgewählten Gemeinden",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -28067,7 +28067,7 @@
   {
     "tabelle_id": "ld000802",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Betriebsarten",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen nach Betriebsarten",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
@@ -28095,7 +28095,7 @@
   {
     "tabelle_id": "km000801",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach Kreisen (ohne Camping)",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen (ohne Camping) nach Kreisen",
     "thema": "Tourismus",
     "regionen": {
       "51": "Stadt Erfurt",
@@ -28414,7 +28414,7 @@
   {
     "tabelle_id": "gm000802",
     "endpunkt": "TabAnzeige.asp",
-    "titel": "Ergebnisse nach ausgewählten Gemeinden (ohne Camping)",
+    "titel": "Ergebnisse der Beherbergungsstatistik in Thüringen (ohne Camping) nach ausgewählten Gemeinden",
     "thema": "Tourismus",
     "regionen": null,
     "tags": [],
