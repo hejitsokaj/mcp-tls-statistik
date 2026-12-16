@@ -2,3 +2,10 @@ node_modules/
 dist/
 *.tmp
 .allium-loop/
+
+# PromptFoo-Ergebnisdateien (lokale Läufe, nicht einchecken)
+evals/promptfoo/ergebnisse*.json
+
+# Kein API-Key im Repo (liegt im Nutzerprofil: ~/.mistral_api_key)
+key.mistral-api-key
+*.api-key

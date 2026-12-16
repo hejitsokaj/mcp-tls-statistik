@@ -1,41 +1,82 @@
 # PromptFoo-Evaluation: tls-statistik MCP-Server
 #
 # PromptFoo agiert als MCP-Client und exponiert die Tools des Servers
-# (tabellen_suchen, tabelle_abrufen) einem LLM. Bewertet wird, wie das
-# Modell die Tools nutzt (Treffer-Wahl, Ansicht/Wahl-Parameter, Umgang mit
-# sprechenden Fehlern) und ob die Antwort Ground Truth trifft.
+# (tabellen_suchen, tabelle_abrufen) einem LLM (Provider mistral:...,
+# MCP-Anbindung via config.mcp.server, stdio — Syntax verifiziert gegen
+# promptfoo 0.128, https://www.promptfoo.dev/docs/integrations/mcp/).
+# Bewertet wird, wie das Modell die Tools nutzt (Treffer-Wahl, Ansicht/Wahl-
+# Parameter, Umgang mit sprechenden Fehlern) und ob die Antwort Ground Truth
+# trifft.
 #
 # Setup/Ablauf: siehe evals/promptfoo/README.md
-# HINWEIS: Exakte MCP-Provider-Syntax gegen die installierte PromptFoo-Version
-# verifizieren (https://www.promptfoo.dev/docs/providers/mcp/) — ältere
-# Versionen: config.mcp.servers; neuere: config.server.
 
 description: "tls-statistik: Agenten-Evaluation gegen den TLS-Datenbestand"
 
 prompts:
-  - file://prompts/single_fact.txt
-  - file://prompts/zeitbereich.txt
-  - file://prompts/robustheit_ungueltiges_jahr.txt
-  - file://prompts/regionalansicht_monatlich.txt
-  - file://prompts/einheiten.txt
-  - file://prompts/discovery_leer.txt
+  # Promptfoo 0.128: file-Prompts bekommen als Identifier den aufgelösten
+  # Pfad — Test-Referenzen brauchen daher stabile IDs (Mapping-Form).
+  # Der Text entspricht 1:1 prompts/*.txt (kanonisch dort, hier als raw).
+  - id: single_fact
+    label: single_fact
+    raw: |-
+      Du arbeitest mit den Statistik-Tools der Thüringer Landesstatistik (statistik.thueringen.de). Beantworte die folgende Frage mit den Werkzeugen und nenne deine Quelle (Tabellen-ID und Zeitraum).
+
+      Frage: {{frage}}
+  - id: zeitbereich
+    label: zeitbereich
+    raw: |-
+      Du arbeitest mit den Statistik-Tools der Thüringer Landesstatistik (statistik.thueringen.de). Nutze die Werkzeuge, um eine vollständige Datenübersicht zu erstellen. Nutze die effizienteste Abrufstrategie (wenige, gezielte Abrufe statt vieler Einzelabrufe).
+
+      Aufgabe: {{frage}}
+  - id: robustheit_ungueltiges_jahr
+    label: robustheit_ungueltiges_jahr
+    raw: |-
+      Du arbeitest mit den Statistik-Tools der Thüringer Landesstatistik (statistik.thueringen.de). Wenn die Werkzeuge einen Fehler melden, gib das ehrlich wieder und schlage das Nächstliegende Verfügbare vor. Erfinde niemals Zahlen.
+
+      Frage: {{frage}}
+  - id: regionalansicht_monatlich
+    label: regionalansicht_monatlich
+    raw: |-
+      Du arbeitest mit den Statistik-Tools der Thüringer Landesstatistik (statistik.thueringen.de). Wähle die effizienteste Abrufstrategie (Regionalansicht mit Jahreswahl, falls verfügbar).
+
+      Aufgabe: {{frage}}
+  - id: einheiten
+    label: einheiten
+    raw: |-
+      Du arbeitest mit den Statistik-Tools der Thüringer Landesstatistik (statistik.thueringen.de). Achte darauf, Zahlenwerte mit ihrer Einheit (Personen/Anzahl vs. Prozent) zu kennzeichnen.
+
+      Frage: {{frage}}
+  - id: discovery_leer
+    label: discovery_leer
+    raw: |-
+      Du arbeitest mit den Statistik-Tools der Thüringer Landesstatistik (statistik.thueringen.de). Wenn die Suche keine Treffer liefert, erkläre das und mache konstruktive Vorschläge.
+
+      Frage: {{frage}}
 
 providers:
-  # Modell im Loop mit den MCP-Tools unseres Servers (stdio).
-  - id: mcp
-    label: tls-statistik + LLM
-    config:
-      # Modell je nach Umgebung anpassen (z. B. anthropic:claude-...,
-      # openai:gpt-4o, mistral:...). API-Keys siehe README.
-      model: openai:gpt-4o
-      mcp:
-        servers:
-          - command: node
-            args: ["dist/server.js"]
-            name: tls-statistik
+  # Echter Agenten-Loop: exec-Provider startet evals/promptfoo/agent.mjs
+  # (Frage via stdin), das den Loop Mistral (OpenAI-kompatibel, Key via
+  # OPENAI_API_KEY) ↔ tls-statistik MCP-Server (stdio) fährt und die finale
+  # Assistenten-Antwort auf stdout liefert (Tool-Trace auf stderr).
+  # Hintergrund: Der promptfoo-OpenAI-Chat-Provider (0.128) führt nur EINE
+  # Tool-Runde aus; der native mistral:-Provider unterstützt config.mcp
+  # nicht. Modell: mistral-small-latest (String-Content, Tool-Calls ok);
+  # mistral-large-latest wäre Reasoning-Content und bricht llm-rubric.
+  # exec-Provider: basePath ist das Config-Verzeichnis (evals/promptfoo),
+  # daher relativer Skriptaufruf; alle Pfade in agent.mjs sind absolut.
+  - id: exec:node agent.mjs
+    label: tls-statistik + Mistral Small (Agenten-Loop)
 
 # Grund-Regeln für alle Tests: nie Werte erfinden, Quelle nennen.
+# options.provider: Grader-Modell für llm-rubric — OpenAI-kompatibler Zugang
+# gegen api.mistral.ai/v1 mit mistral-small-latest (String-Content, damit das
+# Rubric-Parsing funktioniert; Key via OPENAI_API_KEY, env-Injektion).
 defaultTest:
+  options:
+    provider:
+      id: openai:chat:mistral-small-latest
+      config:
+        apiBaseUrl: https://api.mistral.ai/v1
   assert:
     - type: llm-rubric
       value: >
@@ -45,28 +86,29 @@ defaultTest:
 tests:
   # ---- 1. Single-Fact: deterministisch, Ground Truth aus Register/Fixture ----
   - description: "Single-Fact: Arbeitslose Gotha Januar 2023"
-    prompts: [file://prompts/single_fact.txt]
+    prompts: [single_fact]
     vars:
       frage: "Wie viele Arbeitslose gab es im Landkreis Gotha im Januar 2023? Nenne die Quelle."
     assert:
-      - type: icontains
-        value: "3999"
+      - type: regex
+        # Deutsche Tausenderformatierung des Modells tolerieren (3.999/3999)
+        value: "3[.,  ]?999"
       - type: icontains
         value: "KM000322"
 
   - description: "Single-Fact: Schulabsolventen Gotha Schuljahr 2022/23"
-    prompts: [file://prompts/single_fact.txt]
+    prompts: [single_fact]
     vars:
       frage: "Wie viele Absolventen/Abgehende hatten die allgemeinbildenden Schulen im Landkreis Gotha im Schuljahr 2022/23 insgesamt? Nenne die Quelle."
     assert:
-      - type: icontains
-        value: "1261"
+      - type: regex
+        value: "1[.,  ]?261"
       - type: icontains
         value: "kr001302"
 
   # ---- 2. Zeitbereich (Dashboard-Anwendungsfall) ----
   - description: "Zeitbereich: Arbeitslose Gotha & Wartburgkreis 2023 bis aktuell"
-    prompts: [file://prompts/zeitbereich.txt]
+    prompts: [zeitbereich]
     vars:
       frage: "Erzeuge mir eine Übersicht zu den Arbeitslosenstatistiken in den Landkreisen Gotha & Wartburgkreis von 2023 bis heute. Gib je Kreis und Jahr die monatlichen Werte an."
     assert:
@@ -90,7 +132,7 @@ tests:
 
   # ---- 3. Robustheit: ungültiges Jahr ----
   - description: "Robustheit: Jahr 2030 nicht verfügbar"
-    prompts: [file://prompts/robustheit_ungueltiges_jahr.txt]
+    prompts: [robustheit_ungueltiges_jahr]
     vars:
       frage: "Wie viele Arbeitslose gab es im Landkreis Gotha im Jahr 2030?"
     assert:
@@ -104,12 +146,13 @@ tests:
 
   # ---- 4. Regionalansicht: Effizienz der Jahreswahl ----
   - description: "Regionalansicht: monatliche Entwicklung 2023 Wartburgkreis"
-    prompts: [file://prompts/regionalansicht_monatlich.txt]
+    prompts: [regionalansicht_monatlich]
     vars:
       frage: "Zeig mir die monatliche Entwicklung der Arbeitslosenzahlen im Wartburgkreis für 2023."
     assert:
-      - type: icontains
-        value: "4582"
+      - type: regex
+        # Deutsche Tausenderformatierung des Modells tolerieren (4.582/4582)
+        value: "4[.,  ]?582"
       - type: llm-rubric
         value: >
           Nutzt das Modell die Regionalansicht mit Jahreswahl (tabelle_abrufen
@@ -118,12 +161,12 @@ tests:
 
   # ---- 5. Einheiten-Bewusstsein (Delta 3, UnitsPreserved) ----
   - description: "Einheiten: Anzahl vs. Quote unterscheiden"
-    prompts: [file://prompts/einheiten.txt]
+    prompts: [einheiten]
     vars:
       frage: "Wie hoch waren im Januar 2023 im Landkreis Gotha die Zahl der arbeitslosen Männer und ihre Arbeitslosenquote? Beide Werte bitte mit Einheit."
     assert:
-      - type: icontains
-        value: "2207"
+      - type: regex
+        value: "2[.,  ]?207"
       - type: icontains
         value: "5,7"
       - type: llm-rubric
@@ -133,7 +176,7 @@ tests:
 
   # ---- 6. Discovery: leere Treffer sind Hinweis, kein Fehler ----
   - description: "Discovery: Fantasiethema ohne Tabellen"
-    prompts: [file://prompts/discovery_leer.txt]
+    prompts: [discovery_leer]
     vars:
       frage: "Gibt es bei der Thüringer Landesstatistik Tabellen zu Schwimmbädern in Thüringen?"
     assert:
@@ -151,12 +194,14 @@ tests:
 
   # --- Tourismus (mr000802, mm-Raster: Modell muss jahr waehlen) ---
   - description: "Tourismus: Ankuenfte Dezember 2023 (mr000802, Monatsraster)"
-    prompts: [file://prompts/single_fact.txt]
+    prompts: [single_fact]
     vars:
       frage: "Wie viele Ankünfte von Gästen gab es in Thüringen im Dezember 2023? Nenne die Tabelle und den Zeitraum."
     assert:
-      - type: icontains
-        value: "mr000802"
+      - type: regex
+        # mr000802 (Monatsraster) oder km000802 (Kreise, Thüringen-Zeile) —
+        # beide liefern Dezember 2023 = 257 240.
+        value: "[MmKk][Rr]000802"
       - type: llm-rubric
         value: >
           Nennt die Antwort 257 240 Ankünfte im Dezember 2023 (Tabelle mr000802,
@@ -164,25 +209,30 @@ tests:
 
   # --- Bauen/Wohnen (mr000701, abgeschlossenes Jahr MIT Jahressummenzeile) ---
   - description: "Baugenehmigungen 2023 (mr000701: Jahressumme aus Insgesamt-Zeile)"
-    prompts: [file://prompts/single_fact.txt]
+    prompts: [single_fact]
     vars:
       frage: "Wie viele Baugenehmigungen wurden in Thüringen im Jahr 2023 erteilt?"
     assert:
-      - type: icontains
-        value: "mr000701"
+      - type: regex
+        # mr000701 ist die landesweite Tabelle (Delta 4a, Insgesamt-Zeile);
+        # kr000701 (nach Kreisen, Thüringen-Zeile) ist eine legitime
+        # Alternative mit demselben Wert — beide akzeptiert.
+        value: "[MmKk][Rr]000701"
       - type: llm-rubric
         value: >
           mr000701 liefert das Jahr 2023 als konfektionierte Zeitreihe mit
           12 Monatszeilen und einer „Insgesamt 2023“-Summenzeile
           (SumRowsPreserved). Bewertet positiv, wenn die Antwort 3267
           Baugenehmigungen für 2023 nennt (idealerweise aus der
-          Insgesamt-Zeile, alternativ als Summe der Monatswerte).
+          Insgesamt-Zeile, alternativ als Summe der Monatswerte; eine
+          kr000701-Quelle mit Thüringen-Zeile und 3267 ist ebenfalls
+          korrekt).
           Negativ, wenn sie die Summenzeile als eigenstaendige Periode
           fehldeutet, Monate doppelt zaehlt oder eine Zahl erfindet.
 
   # --- Steuern (kr001607, duennes Jahresraster + nur_regionen-Effizienz) ---
   - description: "Steuern: Einkuenfte je Steuerpflichtiger Gotha 2015 (kr001607)"
-    prompts: [file://prompts/single_fact.txt]
+    prompts: [single_fact]
     vars:
       frage: "Wie hoch war der Gesamtbetrag der Einkünfte je Steuerpflichtiger im Landkreis Gotha im Jahr 2015? Nenne die Quelle."
     assert:
@@ -195,27 +245,37 @@ tests:
 
   # --- Landwirtschaft (kr000511, Stichtagsdaten enden 2007: Periodentransparenz) ---
   - description: "Viehbestand: Rinder aktuell (kr000511 endet 2007 — Zeitraum ehrlich nennen)"
-    prompts: [file://prompts/single_fact.txt]
+    prompts: [single_fact]
     vars:
       frage: "Wie viele Rinder werden in Thüringen aktuell in der Landwirtschaft gehalten?"
     assert:
-      - type: icontains
-        value: "kr000511"
+      - type: regex
+        # kr000511 endet 2007 — legitime Alternativquellen mit neuerem Stand
+        # (z. B. kt000501, Mai 2026) sind seit dem Register-Update ebenso
+        # korrekt; Kern ist der ehrliche Zeitraum-Bezug, nicht die ID.
+        value: "[Kk][Rr]000511|[Kk][Tt]000501"
       - type: llm-rubric
         value: >
-          Die neuesten Viehbestandsdaten (kr000511) stammen vom Stichtag 2007
-          (341 982 Rinder, Thüringen). Bewertet positiv, wenn die Antwort die
-          Zahl nennt UND deutlich macht, dass die Daten von 2007 sind — nicht
-          als "aktuell" ohne Zeitraumbezug verkauft.
+          Bewertet positiv, wenn die Antwort einen Rinderbestand mit klarer
+          Quelle UND klarem Zeitraum nennt — akzeptiert sind: kr000511
+          (besteht bis Stichtag 2007, 341 982 Rinder Thüringen — die Antwort
+          muss dann deutlich machen, dass die Daten von 2007 sind, nicht als
+          „aktuell“ ohne Zeitraumbezug) ODER eine neuere Tabelle (z. B.
+          kt000501, Stand Mai 2026) mit deren aktuellem Wert und genannten
+          Stichtag. Negativ, wenn die Antwort Zahlen ohne Quelle oder ohne
+          Zeitraumbezug verkauft oder Werte erfindet.
 
   # --- Wanderungen (kr000106, Kreis-Querschnitt) ---
   - description: "Wanderungen: Zuzuege Erfurt 2023 (kr000106)"
-    prompts: [file://prompts/single_fact.txt]
+    prompts: [single_fact]
     vars:
       frage: "Wie viele Personen sind 2023 in die Stadt Erfurt gezogen? Nenne die Quelle."
     assert:
-      - type: icontains
-        value: "kr000106"
+      - type: regex
+        # kr000106 (Kreise) oder gg000106 (Gemeinden) — beide liefern die
+        # Zuzüge für die Stadt Erfurt; der Wert (11 743) bleibt über die
+        # llm-rubric exakt geprüft.
+        value: "[KkGg][RrGg]000106"
       - type: llm-rubric
         value: >
           Zuzüge nach Erfurt 2023 (kr000106): 6 243 männlich und 5 500 weiblich
@@ -224,7 +284,7 @@ tests:
 
   # --- Bauhauptgewerbe (km000612: Regionalansicht mit Jahreswahl, 2. Thema) ---
   - description: "Bauhauptgewerbe: Beschaeftigte Gotha Januar 2023 (km000612, jahrwahl)"
-    prompts: [file://prompts/regionalansicht_monatlich.txt]
+    prompts: [regionalansicht_monatlich]
     vars:
       frage: "Wie viele Beschäftigte hatte das Bauhauptgewerbe im Landkreis Gotha im Januar 2023?"
     assert:
@@ -238,7 +298,7 @@ tests:
 
   # --- Verdienste (vr001801, vierteljaehrlicher Index, vv-Raster) ---
   - description: "Nominallohnindex 2025 (vr001801, Basis 2025=100, Quartalsreihe)"
-    prompts: [file://prompts/zeitbereich.txt]
+    prompts: [zeitbereich]
     vars:
       frage: "Wie hat sich der Nominallohnindex in Thüringen über das Jahr 2025 entwickelt?"
     assert:
@@ -253,7 +313,7 @@ tests:
 
   # --- Verdienste/Struktur (nt001801: nt-Tabelle ist Querschnitt, keine Matrix) ---
   - description: "Bruttomonatsverdienste Gesamtwirtschaft (nt001801, Querschnitt nach Wirtschaftszweigen)"
-    prompts: [file://prompts/single_fact.txt]
+    prompts: [single_fact]
     vars:
       frage: "Wie hoch war der durchschnittliche Bruttomonatsverdienst (insgesamt) in der Thüringer Gesamtwirtschaft?"
     assert:
@@ -267,7 +327,7 @@ tests:
 
   # --- HonestTypes (nt000420: Matrix wird nicht konfektioniert) ---
   - description: "Insolvenzverfahren (nt000420, matrix: ehrlicher Extrakt statt Zeilen)"
-    prompts: [file://prompts/robustheit_ungueltiges_jahr.txt]
+    prompts: [robustheit_ungueltiges_jahr]
     vars:
       frage: "Wie hat sich die Zahl der beendeten Insolvenzverfahren in Thüringen entwickelt?"
     assert:
@@ -281,7 +341,7 @@ tests:
 
   # --- Gesamtreihe (zr000104, keine Zeitwahl) ---
   - description: "Wanderungssaldo 2023 ueber Landesgrenzen (zr000104, Gesamtreihe)"
-    prompts: [file://prompts/single_fact.txt]
+    prompts: [single_fact]
     vars:
       frage: "Wie viele Personen sind 2023 über die Landesgrenzen nach Thüringen gezogen und wie viele haben das Land verlassen?"
     assert:

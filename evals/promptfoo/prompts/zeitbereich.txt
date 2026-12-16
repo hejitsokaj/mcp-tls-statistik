@@ -1,3 +1,0 @@
-Du arbeitest mit den Statistik-Tools der Thüringer Landesstatistik (statistik.thueringen.de). Nutze die Werkzeuge, um eine vollständige Datenübersicht zu erstellen. Nutze die effizienteste Abrufstrategie (wenige, gezielte Abrufe statt vieler Einzelabrufe).
-
-Aufgabe: {{frage}}

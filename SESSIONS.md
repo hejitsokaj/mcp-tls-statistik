@@ -72,13 +72,54 @@
   117/117 Obligations, Live-Smoke (zr001301 PTZ ok/30 Jahre, zr000501
   ehrlich) + Live-End-to-End über das echte Register grün. Siehe
   verifikation-portrait-zeitreihe.md (Addendum) und PLAN.md (G0–G4).
-- PromptFoo-Suite liegt in `evals/promptfoo/` (17 Tests, Themenstreuung;
-  noch nicht installiert/ausgeführt — siehe evals/promptfoo/README.md).
+- **PromptFoo-Evaluation läuft** (`evals/promptfoo/`, 17 Tests): promptfoo
+  0.128 mit eigenem Agenten-Loop `agent.mjs` (exec-Provider; Mistral
+  OpenAI-kompatibel ↔ MCP-Server stdio, max. 12 Runden, Grader
+  openai:chat:mistral-small-latest gegen api.mistral.ai). Erste volle Läufe:
+  mistral-large-latest 13–14/17, mistral-small-latest 7–9/17 — Server-
+  Fachlichkeit unauffällig, Fehler liegen in der Modellschicht; Varianz
+  zwischen Läufen dokumentiert. Details + Befunde (u. a. Register-Titel
+  km000612 zu generisch): evals/promptfoo/README.md.
 - Hinweis: In diesem Repo besteht die Pflicht, SESSIONS.md zu Session-Beginn
   zu lesen und bei substanziellen Änderungen fortzuschreiben (Protokoll unten,
   Append-only).
 
 ## Protokoll
+
+### 2026-12-18 — PromptFoo-Evaluation aufgesetzt und erste volle Läufe (Mistral small/large)
+- Nutzerauftrag: installiertes promptfoo für den MCP-Server durchlaufen lassen.
+- **PromptFoo-Realität 0.128 (verifiziert gegen Source/Doku):** nativer
+  mistral:-Provider unterstützt config.mcp nicht; openai:chat-Provider führt
+  je Test nur EINE Tool-Runde aus (Tool-Ergebnis wird zur „Antwort");
+  mistral-large-latest ist Reasoning (content = Thinking-Blöcke) und bricht
+  llm-rubric-Grading; promptfoo-regex kennt keine (?i)-Flags (JS-RegExp ohne
+  Flags); exec-Provider: cwd = Config-Verzeichnis, Prompt als argv[2];
+  file://-Prompts bekommen Pfad-IDs — Test-Referenzen brauchen Mapping-Form
+  mit expliziten IDs.
+- Lösung: **exec-Provider `agent.mjs`** — eigener Agenten-Loop (MCP-SDK-Client
+  ↔ dist/server.js, Mistral-API per fetch, Temperature 0, max. 12 Runden,
+  Thinking-Blöcke gefiltert; Antwort stdout, Tool-Trace stderr). Grader:
+  openai:chat:mistral-small-latest mit apiBaseUrl api.mistral.ai/v1. Key
+  (Nutzer-Datei ~/.mistral_api_key, niemals im Repo) wird nur zur Laufzeit
+  als OPENAI_API_KEY injiziert; ergebnisse*.json per .gitignore ausgenommen.
+- Suite-Bereinigungen (kein Weakening): Zahl-Assertions regex statt icontains
+  (deutsche Tausenderpunkte: 3.999 vs. 3999 — Antworten waren korrekt);
+  Alternativtabellen mit identischem Ground Truth akzeptiert (kr000701/
+  mr000701, km000802/mr000802, gg000106/kr000106, Viehbestand kt000501 ODER
+  kr000511-2007 — Register hat sich seit Suitte-Bau erweitert).
+- **Ergebnisse (je 17 Tests):** mistral-large-latest 13–14 PASS,
+  mistral-small-latest 7–9 PASS; hohe Lauf-zu-Lauf-Varianz (Agentenpfade
+  nicht deterministisch). **Server-Fazit: Fachlichkeit unauffällig** — alle
+  Fehler sind Modellschicht (falsche Treffer-Wahl, Spaltenverwechslung,
+  Strategieabbruch). Ehrlichkeitstests (2030-Fehler, Discovery, matrix-
+  Extrakt, nt-Querschnitt, Viehbestand-Zeitraum) bestätigen Serververhalten.
+- **Register-Befund:** km000612 hat generischen Titel „Ergebnisse nach
+  Kreisen" → über „Bauhauptgewerbe" nicht auffindbar (nur über Thema
+  „Baugewerbe"); beide Modelle fielen ehrlich auf KV000630 zurück.
+  Verbesserungskandidat: Titel aus Katalogkontext anreichern.
+- Doku: evals/promptfoo/README.md (Architektur, Setup, Ergebnisbericht),
+  prompts/*.txt entfernt (Prompts jetzt inline mit IDs — file://-Pfad-IDs
+  sind in promptfoo 0.128 nicht stabil referenzierbar).
 
 ### 2026-12-18 — Delta 4b umgesetzt: Portrait-Zeitreihe.asp-Integration (106 Tabellen, 17 PTZ-gewählt)
 - Nutzerauftrag: Delta 4b (PTZ-Integration) mit /allium Spec-first durchführen.

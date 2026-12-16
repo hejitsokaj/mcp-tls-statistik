@@ -1,35 +1,57 @@
-# tls-statistik — PromptFoo-Evaluation (Gerüst)
+# tls-statistik — PromptFoo-Evaluation
 
-Evaluation des MCP-Servers über **LLM-gesteuerte Werkzeugnutzung**: PromptFoo
-agiert als MCP-Client (Provider `mcp`), exponiert `tabellen_suchen` /
-`tabelle_abrufen` einem konfigurierten Modell und bewertet, **wie** das Modell
-die Tools einsetzt — nicht nur, was es am Ende antwortet.
+Evaluation des MCP-Servers über **LLM-gesteuerte Werkzeugnutzung**: Ein
+Agenten-Loop (`agent.mjs`, exec-Provider) verbindet das Modell (Mistral,
+OpenAI-kompatible API) per MCP-Client (stdio) mit dem Server und bewertet,
+**wie** das Modell `tabellen_suchen`/`tabelle_abrufen` einsetzt — Treffer-Wahl,
+Ansichts-/Wahl-Parameter, Effizienz, Umgang mit sprechenden Fehlern — und ob
+die Antwort die Ground Truth trifft.
 
 Vergleichsmaßstab ist die manuelle Effizienz-Analyse (SESSIONS 2026-12-17) und
 die Delta-3-Live-Akzeptanz: dieselben Ground-Truth-Werte, dieselben
 Szenario-Klassen — jetzt aber mit dem Modell im Loop.
 
+## Architektur (promptfoo 0.128 — wichtig für Nachvollziehbarkeit)
+
+- Der **native `mistral:`-Provider unterstützt `config.mcp` nicht**, und der
+  promptfoo-OpenAI-Chat-Provider führt je Test **nur eine** Tool-Runde aus
+  (gibt das rohe Tool-Ergebnis als Antwort zurück). `mistral-large-latest`
+  ist inzwischen ein Reasoning-Modell (content = Thinking-Blöcke), das
+  PromptFoos llm-rubric-Grading bricht.
+- Daher: **exec-Provider `node agent.mjs`** — eigener Agenten-Loop
+  (MCP-SDK-Client ↔ `dist/server.js`, Mistral-API via fetch, max. 12 Runden,
+  Temperature 0). Finale Assistenten-Antwort auf stdout (das bewertet
+  PromptFoo), Tool-Trace auf stderr. Thinking-Blöcke werden gefiltert.
+- **Grader** für llm-rubric: `openai:chat:mistral-small-latest` gegen
+  `api.mistral.ai/v1` (String-Content, Rubric-Parsing funktioniert).
+
 ## Setup (einmalig)
 
 ```bash
-npm install -g promptfoo@latest   # oder devDependency
-export PROMPTFOO_API_KEY=...      # falls Cloud-Features genutzt werden
-# Modell-Zugang je Provider (z. B. MISTRAL_API_KEY / OPENAI_API_KEY)
+npm install -g promptfoo@latest   # Version 0.128 verifiziert
+# Mistral-API-Key in einer Key-Datei (außerhalb des Repo), z. B.
+#   C:\Users\<user>\.mistral_api_key   (nur der Key, eine Zeile)
 ```
 
-Ausführen (aus dem Repo-Stamm):
+Ausführen (aus dem Repo-Stamm; Key wird nur zur Laufzeit injiziert):
 
 ```bash
-npx promptfoo eval -c evals/promptfoo/promptfooconfig.yaml
-npx promptfoo view                  # UI mit Latenz/Tokens/Scores
+export OPENAI_API_KEY="$(tr -d ' \r\n' < ~/.mistral_api_key)"
+promptfoo eval -c evals/promptfoo/promptfooconfig.yaml --output evals/promptfoo/ergebnisse.json
+TLS_PF_MODEL=mistral-large-latest promptfoo eval -c evals/promptfoo/promptfooconfig.yaml --output evals/promptfoo/ergebnisse-large.json
+promptfoo view                  # UI mit Latenz/Tokens/Scores
 ```
+
+Env des Agenten: `OPENAI_API_KEY` (Mistral-Key), `TLS_PF_MODEL`
+(Default `mistral-small-latest`), `TLS_PF_API_BASE`, `TLS_PF_MAX_TURNS`
+(Default 12). Ergebnisdateien sind per `.gitignore` ausgenommen.
 
 ## Aufbau
 
 | Ebene | Inhalt |
 |---|---|
-| `promptfooconfig.yaml` | Provider (MCP-Server + Modell), Assertions-Defaults, Metriken |
-| `prompts/*.txt` | Aufgabentypen mit `{{variablen}}` (Single-Fact, Zeitbereich, Vergleich, Robustheit, Einheiten, Discovery) |
+| `promptfooconfig.yaml` | Provider (exec `agent.mjs`), Grader-Default, Prompts inline als Mapping-Form mit IDs (`single_fact`, `zeitbereich`, `robustheit_ungueltiges_jahr`, `regionalansicht_monatlich`, `einheiten`, `discovery_leer`), Tests mit Ground Truth + llm-rubric |
+| `agent.mjs` | Agenten-Loop (Mistral-API ↔ MCP-Server stdio, max. 12 Runden, Temperature 0); Antwort stdout, Tool-Trace stderr |
 | `tests` (inline) | Fälle mit Ground Truth aus Register/Fixtures (deterministisch) + llm-rubric (Qualität) |
 
 ## Szenario-Klassen (bewusst so geschnitten)
@@ -125,3 +147,55 @@ Rubric-Text).
 - Modelle-Vergleich: denselben Testblock gegen 2–3 Modelle laufen lassen
   (z. B. mistral-large vs. kleineres Modell) — Score-Unterschied bei
   Klasse 2/6 zeigt Tool-Nutzungseffizienz.
+
+## Erster voller Lauf (2026-12-18, Registerstand 1 093 Einträge)
+
+Modellvergleich, je 17 Tests (jeweils `--output` in ergebnisse*.json, nicht
+eingecheckt):
+
+| Modell | Pass (Lauf 1/2) | Dauer | Bemerkung |
+|---|---|---|---|
+| mistral-small-latest | 9/17 bzw. 7/17 | ~2–3 min | hohe Lauf-zu-Lauf-Varianz |
+| mistral-large-latest | 14/17 bzw. 13/17 | ~3 min | deutlich stabiler |
+
+**Befunde (nach Suitte-Bereinigung, s. u.):**
+
+1. **Fachlichkeit des MCP-Servers: unauffällig.** In keinem der Läufe lieferte
+   ein Werkzeug falsche Daten — alle Fehler entstehen in der Modellschicht
+   (falsche Tabelle gewählt, falsche Spalte gelesen, Strategie abgebrochen).
+   Die Ehrlichkeits-Tests bestätigen das Serververhalten: Robustheit 2030
+   (sprechender Fehler, keine Halluzination), Discovery (leere Treffer),
+   Insolvenzverfahren (matrix → ehrlicher Extrakt), Bruttomonatsverdienste
+   (nt-Querschnitt), Viehbestand (Zeitraum klar benannt).
+2. **Modellklassen-Fehler** (v. a. small): falsche Treffer-Wahl aus der
+   OR-Suche (GM000801 statt mr000802, KV000630 statt km000612), Spalten-
+   verwechslung (62 894 statt 30 570 EUR; 646 949 Übernachtungen statt
+   257 240 Ankünfte), Abbruch nach Suchergebnis-Aufzählung statt Abruf
+   (Regionalansicht), Teilabdeckung beim Zeitbereich. Large löst die meisten
+   davon, ist aber nicht deterministisch (läuft-fix schlug z. B. Steuern aus).
+3. **Register-Befund (Datenqualität, Verbesserungskandidat):** km000612
+   (Bauhauptgewerbe nach Kreisen) trägt im Register den generischen Titel
+   „Ergebnisse nach Kreisen" — die Themensuche kann die Tabelle nicht finden
+   (nur über das Thema „Baugewerbe" erreichbar, nicht über
+   „Bauhauptgewerbe"). Beide Modelle fielen ehrlich auf KV000630
+   (Vierteljahreswerte) zurück. Verbesserung: Titel aus Katalogkontext
+   anreichern.
+4. **Lauf-zu-Lauf-Varianz:** Agentenpfade sind nichtdeterministisch (auch bei
+   Temperature 0); verlässliche Aussagen brauchen Wiederholungen
+   (`--repeat N`) oder Fokussierung auf die deterministischen Assertions.
+
+**Suitte-Bereinigungen (2026-12-18, kein Weakening — nur Formattoleranz und
+legitime Alternativquellen; die Ground-Truth-Werte bleiben exakt geprüft):**
+
+- Zahl-Assertions von `icontains` auf `regex` mit Tausendertrenner-Toleranz
+  (3.999/3999, 1.261/1261, 2.207/2207, 4.582/4582) — das Modell formatiert
+  deutsch, die Werte waren korrekt.
+- ID-Assertions akzeptieren legitime Alternativtabellen mit identischem
+  Wert: kr000701 (neben mr000701), km000802 (neben mr000802), gg000106
+  (neben kr000106); Viehbestand akzeptiert kr000511 (2007, ehrlicher
+  Zeitraum) ODER neueren Stand über kt000501 (seit Register-Update).
+- promptfoo-regex ist case-sensitiv und kennt keine `(?i)`-Flags — Muster
+  als Zeichenklassen (`[MmKk][Rr]000701`).
+- Bekanntes Issue (offen): Tourismus-Fall ist modellseitig instabil
+  (Ankünfte/Übernachtungen-Spaltenverwechslung bei large), Bauhauptgewerbe
+  scheitert an der Registersuche (Befund 3), nicht am Server.

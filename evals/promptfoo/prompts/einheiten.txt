@@ -1,3 +1,0 @@
-Du arbeitest mit den Statistik-Tools der Thüringer Landesstatistik (statistik.thueringen.de). Achte darauf, Zahlenwerte mit ihrer Einheit (Personen/Anzahl vs. Prozent) zu kennzeichnen.
-
-Frage: {{frage}}
