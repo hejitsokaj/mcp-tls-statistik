@@ -212,7 +212,9 @@ async function main(): Promise<void> {
       portraitScans[e.tabelle_id.toLowerCase()] = ps;
     }
     if (n % 50 === 0) console.error(`  … ${n}/${entries.length}`);
-    await new Promise((r) => setTimeout(r, config.minRequestIntervalMs));
+    // Kein zusaetzlicher Sleep: der RateLimiter der HTTP-Schicht haelt
+    // config.minRequestIntervalMs zwischen allen Requests bereits ein
+    // (frueher doppelter Takt aus der 1-Request/s-Aera).
   }
 
   const { entries: enriched, angereichert } = anreichern(entries, zeitScans, portraitScans);
