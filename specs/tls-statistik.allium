@@ -239,7 +239,9 @@ enum Zeitmodus { jahr | jahr_monat | jahr_vierteljahr | keine }
 entity RegisterEntry {
     table_id: String          -- e.g. "kr001302"
     endpoint: Endpoint
-    title: String            -- e.g. "Absolvierende/Abgehende allgemeinbildender Schulen nach Abschlussarten"
+    title: String            -- catalogue link text; generic link texts (e.g. "Ergebnisse nach
+                            -- Kreisen") are replaced by the table page's own heading via
+                            -- EnrichRegister — see RegisterMaintenance guidance
     theme: String            -- e.g. "Bildung und Schule"
     tags: Set<String>
     url_pattern: String      -- absolute URL, "{region}" placeholder for portrait entries
@@ -732,6 +734,13 @@ surface RegisterMaintenance {
         -- register.json is written atomically. Missing entries are flagged,
         -- not removed. The command is operator-triggered (CLI), not exposed
         -- to the LLM agent.
+        -- EnrichRegister also refreshes titles: a catalogue link's text can
+        -- be generic (e.g. "Ergebnisse nach Kreisen" — no topic in it), which
+        -- makes the table unfindable by thematic search. Entries with such
+        -- generic titles get the table page's own heading (the page's h1,
+        -- extracted 1:1 from the fetched page — never guessed, never
+        -- composed from the theme) as their title; entries with meaningful
+        -- catalogue titles keep them.
 }
 
 ------------------------------------------------------------

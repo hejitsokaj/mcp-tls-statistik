@@ -339,6 +339,12 @@ sachliche Ansicht (`url_muster`) und die Regionalansicht
 - Je Eintrag: `zeitwahl` (`{ modus, default, codes }` — Codes 1:1 aus der
   Optionsliste), `hat_portrait` (Boolean), `portrait_jahre` (Jahre aus
   `ListeJahre`; `null` bei Pseudo-Wert `0000`/unbekannt).
+- **Titel-Anreicherung:** Einträge mit generischem Katalog-Linktext
+  („Ergebnisse nach Kreisen", „Monatsdaten ab 1995" — ohne fachlichen Gehalt)
+  bekommen die Überschrift (h1) der Tabellen-Seite als Titel (1:1 aus der
+  Seite, nie geraten); aussagekräftige Titel bleiben. Ohne h1/Abruffehler
+  bleibt der alte Titel. (Bootstrap für den Bestand:
+  `npx tsx scripts/titel-anreicherung.mts`.)
 - **Jahreswahl-Probe (Delta 3):** je Portrait-Tabelle ein zusätzlicher
   Abruf `AnzeigeJahr=<neuestes ListeJahr>` (Region 67); konfektionierbar
   und wirklich das gewählte Jahr → `regional_jahrwahl: true`

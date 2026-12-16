@@ -86,6 +86,31 @@
 
 ## Protokoll
 
+### 2026-12-18 — Register-Titel-Anreicherung + PromptFoo-Analyseklasse „Tiefe" (20 Tests)
+- Nutzerauftrag: nächster Schritt = Tiefe (analytische Mehrschritt-Fragen mit
+  stärkerem Modell) + vorab der Register-Titelfix aus der Evaluation.
+- **Titelfix (Spec-first):** EnrichRegister-Guidance erweitert (generische
+  Katalog-Linktexte → h1 der Tabellen-Seite, nie geraten);
+  register-anreichern um istGenerischerTitel/extrahiereSeitentitel/titelScans
+  ergänzt; Bootstrap scripts/titel-anreicherung.mts ersetzt 73/75 generische
+  Titel (Commit 8f5c3c9) — km000612 heißt jetzt „Bauhauptgewerbe - Monatsdaten
+  nach Kreisen ab 2018 in Thüringen" und ist über die Themensuche
+  auffindbar. 4 neue Tests, 138 Offline-Tests grün, 117/117 Obligations.
+- **Analyseklasse (Tiefe):** 3 Mehrschritt-Tests (kr000102-Querschnitte
+  2014/2024, Top-3-%-Rückgang, kr001302 Eichsfeld vs. Thüringen) mit per
+  Live-Sonde berechneter Ground Truth (Unstrut-Hainich −9,0 % vor
+  Saalfeld-Rudolstadt −8,7 % und Greiz −7,6 %; Schulabgänger ohne
+  Hauptschulabschluss: Eichsfeld 46→77, Thüringen 1 118→2 270). Suite jetzt
+  7 Prompts/20 Tests.
+- **Ergebnisse:** mistral-large-latest 17/20 (Analyse: 2/3 — Bevölkerungs-
+  übersicht und Schulabgängervergleich sauber; Top-3 scheitert am
+  12-Runden-Budget: iteriert Einzelabrufe statt 2 Querschnitte —
+  Effizienzbefund), mistral-small-latest 10/20 (findet kr000102 nicht,
+  weicht ehrlich auf kr000108/109 mit 2011→2023 aus). Der
+  Schulabgängervergleich gelang beiden Modellen.
+- Doku: evals/promptfoo/README.md (Analyseklasse + Ergebnisse), TOOLS.md
+  (Titel-Anreicherung).
+
 ### 2026-12-18 — PromptFoo-Evaluation aufgesetzt und erste volle Läufe (Mistral small/large)
 - Nutzerauftrag: installiertes promptfoo für den MCP-Server durchlaufen lassen.
 - **PromptFoo-Realität 0.128 (verifiziert gegen Source/Doku):** nativer

@@ -14,6 +14,8 @@ import {
   KREIS_REGIONEN,
   anreichern,
   endpunktPunkte,
+  extrahiereSeitentitel,
+  istGenerischerTitel,
   probeJahreswahl,
   jahreAusListeJahre,
   ptzIstBesser,
@@ -276,5 +278,56 @@ describe("Delta 4b: Endpunkt-Wahl (HonestEndpointChoice)", () => {
     const zw = zeitwahlAusScan(scanZeitwahl(html));
     expect(zw.modus).toBe("keine");
     expect(zw.default).toBeNull();
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Titel-Anreicherung (Spec EnrichRegister-Guidance): generische        */
+/* Katalog-Linktexte -> h1 der Tabellen-Seite                          */
+/* ------------------------------------------------------------------ */
+
+describe("Titel-Anreicherung: generische Katalog-Linktexte", () => {
+  it("istGenerischerTitel erkennt Linktexte ohne fachlichen Gehalt", () => {
+    // obligation: entity-fields.RegisterEntry (title: generisch -> anzureichern)
+    expect(istGenerischerTitel("Ergebnisse nach Kreisen")).toBe(true);
+    expect(istGenerischerTitel("Monatsdaten ab 1995")).toBe(true);
+    expect(istGenerischerTitel("Ergebnisse nach Wirtschaftszweigen (WZ 2008)")).toBe(true);
+    expect(istGenerischerTitel("Ergebnisse")).toBe(true);
+    expect(istGenerischerTitel("Baugenehmigungen insgesamt")).toBe(false);
+    expect(istGenerischerTitel("Arbeitslose und Arbeitslosenquote - Monatsdaten nach Kreisen ab 07/2021")).toBe(false);
+    expect(istGenerischerTitel("Verbraucherpreisindex Basis 2020 = 100 Index Wohnungsmieten")).toBe(false);
+  });
+
+  it("extrahiereSeitentitel: h1 der Seite 1:1 (Entitäten dekodiert)", () => {
+    // obligation: entity-fields.RegisterEntry
+    const buf = readFileSync(new URL("./fixtures/mr000701_sachlich_2023_mm.html", import.meta.url));
+    const html = new TextDecoder("windows-1252").decode(buf);
+    expect(extrahiereSeitentitel(html)).toBe("Baugenehmigungen insgesamt - Monatsdaten ab 1995 in Thüringen");
+    expect(extrahiereSeitentitel("<html><body><p>ohne h1</p></body></html>")).toBeNull();
+    // HTML-Entitaeten (TLS nutzt &uuml;):
+    expect(extrahiereSeitentitel("<h1>Th&uuml;ringer <b>Wanderungen</b></h1>")).toBe("Thüringer Wanderungen");
+  });
+
+  it("anreichern ersetzt nur generische Titel; aussagekräftige bleiben", () => {
+    // obligation: entity-fields.RegisterEntry (EnrichRegister-Titel-Regel)
+    const generisch = entry("km000612", { titel: "Ergebnisse nach Kreisen" });
+    const klar = entry("kr001302", { titel: "Absolvierende/Abgehende allgemeinbildender Schulen nach Abschlussarten" });
+    const r = anreichern(
+      [generisch, klar],
+      {},
+      {},
+      {
+        "km000612": "Bauhauptgewerbe - Monatsdaten nach Kreisen ab 1995",
+        "kr001302": "Sollte NICHT ueberschrieben werden",
+      },
+    );
+    expect(r.entries[0].titel).toBe("Bauhauptgewerbe - Monatsdaten nach Kreisen ab 1995");
+    expect(r.entries[1].titel).toBe("Absolvierende/Abgehende allgemeinbildender Schulen nach Abschlussarten");
+  });
+
+  it("anreichern lässt Einträge ohne Titel-Scan unangetastet (null = kein h1)", () => {
+    const e = entry("km000612", { titel: "Ergebnisse nach Kreisen" });
+    const r = anreichern([e], {}, {}, { "km000612": null });
+    expect(r.entries[0].titel).toBe("Ergebnisse nach Kreisen");
   });
 });

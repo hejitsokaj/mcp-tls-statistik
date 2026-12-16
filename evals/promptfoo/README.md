@@ -184,7 +184,7 @@ eingecheckt):
    Temperature 0); verlässliche Aussagen brauchen Wiederholungen
    (`--repeat N`) oder Fokussierung auf die deterministischen Assertions.
 
-**Suitte-Bereinigungen (2026-12-18, kein Weakening — nur Formattoleranz und
+**Suite-Bereinigungen (2026-12-18, kein Weakening — nur Formattoleranz und
 legitime Alternativquellen; die Ground-Truth-Werte bleiben exakt geprüft):**
 
 - Zahl-Assertions von `icontains` auf `regex` mit Tausendertrenner-Toleranz
@@ -196,6 +196,46 @@ legitime Alternativquellen; die Ground-Truth-Werte bleiben exakt geprüft):**
   Zeitraum) ODER neueren Stand über kt000501 (seit Register-Update).
 - promptfoo-regex ist case-sensitiv und kennt keine `(?i)`-Flags — Muster
   als Zeichenklassen (`[MmKk][Rr]000701`).
-- Bekanntes Issue (offen): Tourismus-Fall ist modellseitig instabil
-  (Ankünfte/Übernachtungen-Spaltenverwechslung bei large), Bauhauptgewerbe
-  scheitert an der Registersuche (Befund 3), nicht am Server.
+- Bekanntes Issue: Tourismus-Fall ist modellseitig instabil
+  (Ankünfte/Übernachtungen-Spaltenverwechslung). Das Bauhauptgewerbe-
+  Suchproblem (Befund 3) ist seit der Register-Titel-Anreicherung behoben.
+
+## Analyse-Klasse „Tiefe" (2026-12-18)
+
+Drei Mehrschritt-Tests (`analyse`-Prompt): Multi-Region, Rechnung über
+Werkzeugdaten, Zeitreihenvergleich. Ground Truth per Live-Sonde gegen das
+echte Register berechnet (kr000102 jahr=2014/2024 als Querschnitte; kr001302
+region=61/90):
+
+- **Bevölkerungsentwicklung Landkreise 2014–2024:** Thüringen gesamt
+  2 156 759 → 2 100 277 (−2,6 %); Unstrut-Hainich −9,0 %; Gotha +0,3 %;
+  Wartburgkreis +23,1 %. Effizienter Pfad: 2 Querschnitts-Abrufe.
+- **Größter prozentualer Rückgang (Top 3):** Unstrut-Hainich −9,0 %,
+  Saalfeld-Rudolstadt −8,7 %, Greiz −7,6 %.
+- **Schulabgänger ohne Hauptschulabschluss Eichsfeld vs. Thüringen:**
+  Eichsfeld 46 → 77, Thüringen 1 118 → 2 270 (Schuljahre 2013/14–2024/25),
+  beide steigend, Landesanstieg prozentual stärker. Effizienter Pfad:
+  2 Regionalansichten.
+
+**Ergebnisse (20 Tests):**
+
+| Modell | Pass | Dauer |
+|---|---|---|
+| mistral-large-latest | **17/20** | ~4 min |
+| mistral-small-latest | 10/20 | ~3 min |
+
+Analyseklasse im Detail: Large löst Bevölkerungsübersicht und
+Schulabgängervergleich sauber, scheitert am **12-Runden-Budget** der
+Top-3-Frage (findet die 2-Querschnitts-Strategie nicht, iteriert zu viele
+Einzelabrufe) — ein Effizienzbefund, kein Datenfehler. Small findet kr000102
+über die Themensuche nicht (weicht auf kr000108/109, 30.6.-Stichtage und
+2011→2023 aus — ehrlich, aber falsche Quelle/Fenster) und rechnet Top-3 mit
+abweichenden Prozenten. Der Schulabgängervergleich gelang Small — die
+Regionalansicht mit den zwei festen Regionen ist der einfachste Pfad.
+
+**Voraussetzung geschaffen:** Register-Titel-Anreicherung (73 generische
+Katalog-Linktexte durch Seiten-h1 ersetzt, u. a. km000612 → „Bauhauptgewerbe -
+Monatsdaten nach Kreisen ab 2018 in Thüringen" — Commit 8f5c3c9). Die
+Themensuche findet km000612 jetzt; der frühere Bauhauptgewerbe-Fail sollte
+bei künftigen Läufen entfallen. Die Titel-Regel läuft künftig automatisch in
+`register:anreichern` mit (spec EnrichRegister-Guidance).

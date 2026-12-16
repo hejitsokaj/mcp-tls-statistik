@@ -52,6 +52,12 @@ prompts:
       Du arbeitest mit den Statistik-Tools der Thüringer Landesstatistik (statistik.thueringen.de). Wenn die Suche keine Treffer liefert, erkläre das und mache konstruktive Vorschläge.
 
       Frage: {{frage}}
+  - id: analyse
+    label: analyse
+    raw: |-
+      Du arbeitest mit den Statistik-Tools der Thüringer Landesstatistik (statistik.thueringen.de). Beantworte die Analyse-Aufgabe mit den Werkzeugen: Hole die nötigen Daten mit wenigen, gezielten Abrufen, rechne wenn nötig selbst nach und nenne für jede Zahl die Quelle (Tabellen-ID) und den Zeitraum.
+
+      Aufgabe: {{frage}}
 
 providers:
   # Echter Agenten-Loop: exec-Provider startet evals/promptfoo/agent.mjs
@@ -353,3 +359,66 @@ tests:
           54 768 Fortzüge über die Landesgrenzen. Bewertet positiv, wenn
           beide Werte korrekt sind und der Saldo (+14 008) sinnvoll
           eingeordnet wird.
+
+  # ---- 7. Analyse-Klasse (Tiefe): Mehrschrittig, Multi-Region, Rechnung ----
+  # Ground Truth per Live-Sonde 2026-12-18 (kr000102 jahr=2014/2024, kr001302
+  # region=61/90) gegen das echte Register berechnet.
+  - description: "Analyse: Bevoelkerungsentwicklung der Landkreise 2014-2024"
+    prompts: [analyse]
+    vars:
+      frage: "Wie hat sich die Bevölkerung der Thüringer Landkreise in den vergangenen zehn Jahren (2014 bis 2024) entwickelt? Gib für jeden Landkreis die Veränderung (absolut oder prozentual) an."
+    assert:
+      - type: icontains
+        value: "kr000102"
+      - type: llm-rubric
+        value: >
+          Bewertet positiv, wenn die Antwort die Bevölkerungsveränderung für
+          die Landkreise zwischen 2014 und 2024 angibt (kreisfreie Städte
+          dürfen ergänzt sein). Stichproben (kr000102, „Bevölkerung
+          insgesamt"): Thüringen gesamt 2 156 759 -> 2 100 277 (−2,6 %);
+          Unstrut-Hainich-Kreis 103 922 -> 94 613 (−9,0 %); Gotha 135 381 ->
+          135 838 (+0,3 %); Wartburgkreis 125 835 -> 154 957 (+23,1 %).
+          Zeitraum und Tabellen-ID müssen genannt sein. Negativ: nur ein
+          einzelnes Jahr statt Veränderungen, fehlende Landkreise (mehr als
+          3 fehlen), Zahlen, die nicht zu kr000102 passen, oder ein
+          falscher Zeitraum.
+
+  - description: "Analyse: Groesster prozentualer Bevoelkerungsrueckgang (Top 3)"
+    prompts: [analyse]
+    vars:
+      frage: "Welche Landkreise verzeichnen den größten prozentualen Bevölkerungsrückgang? Vergleiche die Landkreise in Thüringen und nenne die Top 3 mit Prozentwerten."
+    assert:
+      - type: icontains
+        value: "kr000102"
+      - type: icontains
+        value: "Unstrut"
+      - type: llm-rubric
+        value: >
+          Ground Truth (kr000102 2014->2024, „Bevölkerung insgesamt”):
+          1. Unstrut-Hainich-Kreis −9,0 % (103 922 -> 94 613),
+          2. Saalfeld-Rudolstadt −8,7 % (109 646 -> 100 105),
+          3. Greiz −7,6 % (101 382 -> 93 707).
+          Bewertet positiv, wenn diese drei in dieser Reihenfolge (oder mit
+          nachvollziehbarer Prozent-Abweichung von höchstens 0,5 Punkten)
+          genannt werden und der Vergleichszeitraum klar ist. Negativ: andere
+          Reihenfolge, Wartburgkreis (Gewinner, +23 %) im Rückgang-Ranking,
+          oder Prozentwerte weit daneben.
+
+  - description: "Analyse: Schulabgaenger ohne Hauptschulabschluss Eichsfeld vs. Thüringen"
+    prompts: [analyse]
+    vars:
+      frage: "Wie hat sich die Zahl der Schulabgänger ohne Hauptschulabschluss im Eichsfeld im Vergleich zum Landesdurchschnitt entwickelt? Vergleiche die Entwicklung über die letzten etwa zehn Schuljahre."
+    assert:
+      - type: icontains
+        value: "kr001302"
+      - type: llm-rubric
+        value: >
+          Ground Truth (kr001302, Spalte „ohne Hauptschulabschluss”, Schuljahre
+          2013/14 bis 2024/25): Eichsfeld 46 -> 77 (steigend, mit Schwankungen
+          um 42-77); Thüringen 1 118 -> 2 270 (mehr als Verdopplung, steigend
+          fast jedes Jahr). Bewertet positiv, wenn die Antwort beide Regionen
+          über mehrere Schuljahre vergleicht, den Aufwärtstrend für beide
+          nennt und den prozental stärkeren Landesanstieg (oder die
+          Größenordnungen) korrekt einordnet. Negativ: nur eine Region,
+          rückläufiger Trend behauptet, falsche Spalte („mit
+          Hauptschulabschluss” oder „insgesamt”) oder erfundene Werte.

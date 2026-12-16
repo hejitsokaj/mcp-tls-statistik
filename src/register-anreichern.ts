@@ -70,6 +70,43 @@ export function zeitmodusAusCodes(codes: string[], selected: string | null): Zei
   return "jahr"; // 99, 00, se/sj, s1/s2/s5-s9, mm, vv, ws, t2/t3, z1-z3, gb, sz, d1 …
 }
 
+/**
+ * Generischer Katalog-Linktext (Spec EnrichRegister-Guidance): Titel ohne
+ * fachlichen Gehalt („Ergebnisse nach Kreisen", „Monatsdaten ab 1995", …)
+ * machen die Tabelle für die Themensuche unsichtbar. Solche Titel werden
+ * von der Anreicherung durch die Überschrift der Tabellen-Seite ersetzt;
+ * aussagekräftige Katalogtitel bleiben unangetastet.
+ */
+export function istGenerischerTitel(titel: string): boolean {
+  const t = titel.trim().toLowerCase();
+  if (t === "ergebnisse" || t === "daten") return true;
+  return (
+    t.startsWith("ergebnisse nach") ||
+    t.startsWith("ergebnisse der") ||
+    t.startsWith("monatsdaten") ||
+    t.startsWith("quartalsdaten") ||
+    t.startsWith("jahresdaten") ||
+    t.startsWith("daten zu")
+  );
+}
+
+/** Überschrift (h1) der Tabellen-Seite, 1:1 aus der Seite — nie geraten. */
+export function extrahiereSeitentitel(html: string): string | null {
+  const ENTITIES: Record<string, string> = {
+    auml: "ä", ouml: "ö", uuml: "ü", Auml: "Ä", Ouml: "Ö", Uuml: "Ü",
+    szlig: "ß", nbsp: " ", quot: '"', amp: "&", lt: "<", gt: ">", hellip: "…",
+  };
+  const m = /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html);
+  if (!m) return null;
+  const titel = m[1]
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&(\w+);/g, (_, e: string) => ENTITIES[e] ?? " ")
+    .replace(/\u00a0/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return titel === "" ? null : titel;
+}
+
 function suffixOf(code: string): string {
   const i = code.indexOf("||");
   return i >= 0 ? code.slice(i + 2) : "";
@@ -167,6 +204,9 @@ export function rangVon(html: string | null): EndpunktRang {
  * anreichern: Scan-Ergebnisse in die Register-Einträge mergen (rein, ohne IO).
  * - zeitwahl: aus dem Zeitwahl-Scan (modus/default/codes).
  * - hat_portrait/portrait_jahre: aus dem Portrait-Scan.
+ * - titel: Einträge mit generischem Katalog-Linktext (spec EnrichRegister-
+ *   Guidance) bekommen die Überschrift der Tabellen-Seite (titelScans;
+ *   1:1 aus der Seite, nie geraten). Aussagekräftige Titel bleiben.
  * - regionen: bei Portrait-Tabellen die empirische Kreis-Map (51–90), wenn
  *   der Eintrag noch keine hat.
  * Vorhandene Werte werden überschrieben (der Scan ist die neuere Quelle);
@@ -176,12 +216,14 @@ export function anreichern(
   entries: RegisterEntry[],
   zeitScans: Record<string, ZeitwahlScan | undefined>,
   portraitScans: Record<string, PortraitScan | undefined>,
+  titelScans: Record<string, string | null | undefined> = {},
 ): { entries: RegisterEntry[]; angereichert: number } {
   let angereichert = 0;
   const out = entries.map((e) => {
     const zs = zeitScans[e.tabelle_id.toLowerCase()];
     const ps = portraitScans[e.tabelle_id.toLowerCase()];
-    if (!zs && !ps) return e;
+    const ts = titelScans[e.tabelle_id.toLowerCase()];
+    if (!zs && !ps && ts === undefined) return e;
     const neu: RegisterEntry = { ...e };
     if (zs) {
       neu.zeitwahl = zeitwahlAusScan(zs);
@@ -193,6 +235,9 @@ export function anreichern(
       if (ps.hat_portrait && !neu.regionen) {
         neu.regionen = { ...KREIS_REGIONEN };
       }
+    }
+    if (ts !== undefined && istGenerischerTitel(neu.titel) && ts) {
+      neu.titel = ts;
     }
     angereichert++;
     return neu;
@@ -264,6 +309,7 @@ async function main(): Promise<void> {
 
   const zeitScans: Record<string, ZeitwahlScan> = {};
   const portraitScans: Record<string, PortraitScan> = {};
+  const titelScans: Record<string, string | null> = {};
   const gewaehlteEintraege: RegisterEntry[] = [];
   let ptzGewechselt = 0;
   let n = 0;
@@ -291,6 +337,12 @@ async function main(): Promise<void> {
     }
     if (sachlichHtml !== null) {
       zeitScans[e.tabelle_id.toLowerCase()] = scanZeitwahl(sachlichHtml);
+      // Titel-Anreicherung (spec EnrichRegister-Guidance): generische
+      // Katalog-Linktexte („Ergebnisse nach Kreisen") durch die h1 der
+      // Tabellen-Seite ersetzen — die Seite ist die Quelle der Wahrheit.
+      if (istGenerischerTitel(e.titel)) {
+        titelScans[e.tabelle_id.toLowerCase()] = extrahiereSeitentitel(sachlichHtml);
+      }
     }
     gewaehlteEintraege.push(eintrag);
     const regional = await fetchPage(
@@ -311,12 +363,16 @@ async function main(): Promise<void> {
     // (frueher doppelter Takt aus der 1-Request/s-Aera).
   }
 
-  const { entries: enriched, angereichert } = anreichern(gewaehlteEintraege, zeitScans, portraitScans);
+  const { entries: enriched, angereichert } = anreichern(gewaehlteEintraege, zeitScans, portraitScans, titelScans);
+  const titelNeu = Object.values(titelScans).filter((t) => t !== null).length;
   const after = JSON.stringify(enriched, null, 2) + "\n";
   const changed = before !== after;
   console.error(`\nAnreicherung: ${angereichert}/${entries.length} Einträge, Änderungen: ${changed ? "ja" : "nein"}`);
   if (ptzGewechselt > 0) {
     console.error(`  Endpunktwechsel zu Portrait-Zeitreihe.asp: ${ptzGewechselt} Einträge`);
+  }
+  if (titelNeu > 0) {
+    console.error(`  Titel aus Seiten-Überschrift angereichert: ${titelNeu} Einträge`);
   }
 
   if (!changed) {
