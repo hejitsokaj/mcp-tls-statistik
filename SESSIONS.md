@@ -60,6 +60,33 @@
 
 ## Protokoll
 
+### 2026-12-17 — Effizienz-Analyse MCP-Tools (Anwendungsfall Arbeitslosenstatistik Gotha/Wartburgkreis 2023 bis aktuell)
+- Nutzer führte vorher register:anreichern + register:update live aus (987
+  geprüft, 0 Diff; alle Einträge mit zeitwahl). Messung als Agent über
+  dist/server.js (stdio): Suche → Kandidatenwahl → Abrufstrategien.
+- Latenz exzellent: Suche 8 ms (lokal), Live-Abruf 240–510 ms, Cache-Treffer
+  2 ms, Validierungsfehler 1–2 ms ohne HTTP (Validierung vor Abruf, gute
+  Meldungen mit verfügbaren Jahren).
+- **Flaschenhals ist der Payload, nicht die Ausführung:** sachliche Ansicht
+  liefert immer ALLE 23 Regionen x 13–14 Spalten (26–31 KiB je Aufruf);
+  Regionalansicht 13 KiB je Kreis. Monatlich komplett 2023–2026 waeren ~26
+  Aufrufe/~640 KiB (~160k Tokens) — jahrlich (kr000311, 4 Aufrufe) 91 KiB.
+- **Regionalansicht KM-Tabellen = rollierendes 23-Monats-Fenster**
+  (Jan 2025–Nov 2026); startjahr filtert nur, erweitert das Fenster nicht —
+  2023/2024 monatlich nur uber sachliche Monat Abrufe (Codes 01–12 je Jahr
+  2021–2026 verfugbar). Empfehlung fur Agenten: hybrid (kr000311 jahrlich
+  2023–2025 + regional aktuell) oder kumulativ-Codes (k…) als YTD.
+- kr000311 jahr=2026 korrekt abgelehnt (Jahresdurchschnitt unvollstandig),
+  sprechender Fehler — kein stiller Ruckfall.
+- **Label-Fund (regional):** Portrait-Seiten haben zweizeilige Kopfe mit
+  gemischten Einheiten; die Konfektionierung flattening verliert die
+  Einheit — Spalte „Manner" ist faktisch die Quote (%), „insgesamt" die
+  Anzahl. Sachlich ist eindeutig („... Personen"/"... %"). Beobachtung fur
+  Delta 3: Einheiten-Kennzeichnung im regionalen View.
+- Delta-3-Kandidaten aus der Analyse: Region-Filter (oder nur_regionen)
+  fur Querschnitt-Tabellen (~90% Payload-Ersparnis bei 2/23 benotigten
+  Regionen), Fenster-Info der Regionalansicht im Register/Treffer.
+
 ### 2026-12-17 — Request-Frequenz erhöht: 1 → 4 Requests/s (Env-tunbar)
 - Nutzervorgabe: Register-Scans beschleunigen. Spec-first:
   `min_request_interval: 1.second` → `0.25.seconds`
