@@ -60,6 +60,30 @@
 
 ## Protokoll
 
+### 2026-12-18 — Nutzer-Widerspruch mr000701 bestätigt (Server-Bug gefixt) + Portrait-Zeitreihe-Sonden
+- **mr000701-Korrektur:** Nutzerbeobachtung (zeit=1995||mm liefert Daten)
+  hielt der Prüfung stand — meine Deutung "Optionsliste ohne Daten für
+  Altjahre" war FALSCH. Altjahre liefern Daten, aber in hierarchischem
+  Matrixkopf (4 Kopfzeilen) → Parser ehrlich unbekannt. Server-Bug: bei
+  explizit gewählter Zeit verwarf die Impl den ehrlichen Extrakt und
+  meldete fälschlich "Seite blieb ohne Daten" (Impl-Drift: spec
+  page_is_period_empty = ohne Datenzeilen, nicht "nicht konfektionierbar").
+  Fix: parser.ts +hatDatenzeilen(page) (Datenzeilen-Check), tools.ts nutzt
+  es: Fehler nur bei echter Leere; nicht konfektionierbare Seiten MIT
+  Daten liefern jetzt auch bei gewählter Zeit ehrlich nicht_unterstuetzt
+  + Extrakt. Fixture mr000701_sachlich_2023_mm.html (Roh-Bytes), 2 neue
+  Tests (40/40 tools+parser grün); PromptFoo-Suite + evals-README
+  korrigiert (Testfall jetzt: Extrakt-Nutzung statt Fehler-Umgang).
+- **Portrait-Zeitreihe.asp (109 IDs, Delta-4-Kandidat):** Erste Sonden
+  (5 Tabellen, PTZ vs. TabAnzeige im Vergleich): gleiche Datenbestände,
+  anderes Rendering je Endpunkt, PRO TABELLE unterschiedlich welcher
+  besser konfektioniert (zr001301: nur PTZ ok/30 Zeilen, TAB matrix;
+  zr000501: PTZ FALSCHE Konfektion "region: Milchkühe" — HonestTypes-Lücke
+  der Querschnitt-Regel! — TAB ehrlich unbekannt; 3× gleich). Bericht:
+  `verifikation-portrait-zeitreihe.md`. Plan: register:update erzeugt
+  Einträge (Default TabAnzeige-URL), anreichern wählt pro Tabelle die
+  ehrlich konfektionierende Variante; Parser-Straffung VOR Freischaltung.
+
 ### 2026-12-17 — PromptFoo-Suite: Themenstreuung (8 Themen, 10 neue Fälle)
 - Nutzervorgabe: Suite bleibt im Projekt-Repo (Evaluation des MCP-Servers
   auf Fachlichkeit + Abfrageeffizienz); thematisch breiter streuen, weil

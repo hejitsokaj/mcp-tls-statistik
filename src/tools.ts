@@ -1,7 +1,7 @@
 // Werkzeug-Logik für tabellen_suchen und tabelle_abrufen —
 // Regeln SearchRegister, ServeFromCache und FetchLive aus specs/tls-statistik.allium.
 import { fetchPage, type FetchResult } from "./http.js";
-import { fullPageExtract, parseTablePage } from "./parser.js";
+import { fullPageExtract, hatDatenzeilen, parseTablePage } from "./parser.js";
 import { endpointOf, findEntry, hasRegion, matchCount, regionNameOf, regionsOf, splitTerms } from "./register.js";
 import type { ParseStatus, RegisterEntry, TableDataJson, TableRow, TableType, Zeitmodus, Zeitwahl } from "./types.js";
 import type { TableCache } from "./cache.js";
@@ -464,7 +464,10 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
   // Kein stiller Rückfall (page_is_period_empty): Eine explizit gewählte Zeit,
   // die die Seite nicht bedient (Tabelle fehlt oder bleibt ohne Datenzeilen),
   // ist ein sprechender Fehler mit den verfügbaren Werten — nie der Default.
-  if (zeit !== null && (!parsed || parsed.status !== "ok")) {
+  // Eine Seite MIT Datenzeilen, die nur nicht konfektionierbar ist (z. B.
+  // hierarchische Matrixkoepfe), ist KEIN period-empty-Fall: sie wird
+  // ehrlich als nicht_unterstuetzt mit Extrakt geliefert (wie ohne Zeitwahl).
+  if (zeit !== null && (!parsed || !hatDatenzeilen(res.page))) {
     const verfuegbar = regional
       ? `Jahre ${(entry.portrait_jahre ?? []).join(", ") || "unbekannt"}`
       : verfuegbareZeitraeume(entry);

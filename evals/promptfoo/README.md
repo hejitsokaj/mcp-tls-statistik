@@ -61,7 +61,7 @@ ab, gezielt auf Strukturunterschiede von statistik.thueringen.de gelegt
 | Fall | Struktur-Besonderheit |
 |---|---|
 | mr000802 Tourismus 2023 | mm-Monatsraster im jahr-Modus: jahr=2023 liefert 12 Monatszeilen |
-| mr000701 Baugenehmigungen 2023 | **Optionsliste ≠ Daten:** ältere Jahre stehen in der Optionsliste, bleiben aber leer (ehrlicher Fehler) — nur das laufende Jahr liefert Daten |
+| mr000701 Baugenehmigungen 2023 | **Altjahre nur als Extrakt:** das laufende Jahr ist konfektionierbar (transponiert), Altjahre liefern Daten in hierarchischem Matrixkopf → ehrlicher Extrakt statt Zeilen (Server-Korrektur 2026-12-18 nach Nutzer-Widerspruch; Quelle liefert Daten, nicht leer!) |
 | kr001607 Lohnsteuer 2015 | dünnes Jahresraster (1995–2022, teils 3-Jahres-Abstand) + nur_regionen |
 | kr000511 Viehbestand | **Stichtagsdaten enden 2007** — Kernprüfung: nennt das Modell den Zeitraum ehrlich statt „aktuell"? |
 | kr000106 Wanderungen Erfurt 2023 | Kreis-Querschnitt mit Aggregate (kreisfreie Städte/Landkreise) |
@@ -71,10 +71,15 @@ ab, gezielt auf Strukturunterschiede von statistik.thueringen.de gelegt
 | nt000420 Insolvenzen | echte Matrix → nicht_unterstuetzt + Extrakt (HonestTypes) |
 | zr000104 Wanderungssaldo 2023 | Gesamtreihe ab 1985 (keine Zeitwahl); startjahr/endjahr-Filter |
 
-Die zwei Register-Funde (mr000701-Anomalie, kr000511-Ende 2007) sind
-fachliche Eigenheiten der Quelle — der Server verhält sich korrekt
-(ehrliche Fehler, Perioden-Label). Sollte eine künftige Register-Version
-diese Kanten glätten, sind die Rubrics entsprechend anzupassen.
+Die Fach-Funde (mr000701-Matrixkopf für Altjahre, kr000511-Ende 2007,
+nt001801 als Querschnitt) sind Eigenheiten der Quelle — der Server
+verhält sich korrekt (ehrliche Extrakte/Fehler, Perioden-Label). Sollte
+eine künftige Register-Version diese Kanten glätten, sind die Rubrics
+entsprechend anzupassen. Korrektur 2026-12-18: die ursprüngliche
+mr000701-Deutung ("Optionsliste ohne Daten für alte Jahre") war falsch —
+die Nutzerbeobachtung (1995||mm liefert Daten) hielt der Prüfung stand;
+behoben wurde der Server-Bug, der bei gewählter Zeit den ehrlichen
+Extrakt fälschlich als Fehler "Seite blieb ohne Daten" verworfen hat.
 
 **Zahlen in Assertions:** Modelle formatieren Zahlen um (341982 →
 „341 982"). Deshalb: Tabellen-IDs und Jahre deterministisch per

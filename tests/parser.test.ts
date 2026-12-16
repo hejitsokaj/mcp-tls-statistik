@@ -3,7 +3,7 @@
 // Label-Hygiene (Ä5), Prüfungen gegen stillen Verlust (Ä6).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { deHyphenate, extractSelectedPeriod, isTimeKey, normalizeNumber, normalizePeriod, parseTablePage } from "../src/parser.js";
+import { deHyphenate, extractSelectedPeriod, hatDatenzeilen, isTimeKey, normalizeNumber, normalizePeriod, parseTablePage } from "../src/parser.js";
 import type { HtmlPage, ParsedTable, TableRow } from "../src/types.js";
 
 export function loadFixture(name: string): HtmlPage {
@@ -452,5 +452,18 @@ describe("Delta 3: UnitsPreserved — Einheiten im transponierten Layout (Region
     // obligation: contract-invariant.TablePageParser.UnitsPreserved
     const p = parse("kr000401_regional_gotha.html");
     expect(Object.keys(p.zeilen[0].werte)[0]).toBe("insgesamt Anzahl");
+  });
+});
+
+describe("Delta-Korrektur: hatDatenzeilen (page_is_period_empty-Blackbox)", () => {
+  it("Seiten MIT Datenzeilen: mr000701-Altjahr (hierarchischer Matrixkopf) und kr001302", () => {
+    // page_is_period_empty (rule-failure.FetchLive.7-Grundlage): nur echte
+    // Leeren ohne Datenzeilen sind period-empty.
+    expect(hatDatenzeilen(loadFixture("mr000701_sachlich_2023_mm.html"))).toBe(true);
+    expect(hatDatenzeilen(loadFixture("kr001302_sachlich_default.html"))).toBe(true);
+  });
+
+  it("Leerhuelle ohne Datenzeilen: gg000501", () => {
+    expect(hatDatenzeilen(loadFixture("gg000501_sachlich_1999_99_leer.html"))).toBe(false);
   });
 });

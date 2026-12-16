@@ -443,6 +443,27 @@ export function extractHinweise($: CheerioAPI): string[] {
  * am Write-String-Rand gesäubert. Ohne Marker (Gesamtreihen, Regionalansicht):
  * null.
  */
+/**
+ * hatDatenzeilen (spec page_is_period_empty): true, wenn irgendeine
+ * table_db der Seite mindestens eine Zeile mit einer Datenzelle (Ziffer
+ * hinter der ersten Zelle) enthält. Leerhüllen (bekanntes exaktes
+ * Byte-Bild ohne Werte) liefern false. Entscheidend für den Unterschied
+ * zwischen "explizit gewählte Zeit, die die Quelle nicht bedient" (Fehler)
+ * und "Seite mit Daten, aber nicht konfektionierbar" (ehrlicher Extrakt).
+ */
+export function hatDatenzeilen(page: HtmlPage): boolean {
+  const $ = cheerio.load(page.content);
+  for (const table of $("table.table_db").toArray()) {
+    const zeilen = $(table).find("tr").toArray();
+    const mitDaten = zeilen.some((tr) => {
+      const cells = $(tr).children("td").toArray();
+      return cells.length >= 2 && cells.slice(1).some((c) => /\d/.test($(c).text()));
+    });
+    if (mitDaten) return true;
+  }
+  return false;
+}
+
 export function extractSelectedPeriod(html: string): { value: string; label: string } | null {
   const muster = [
     /<option[^>]*value=["']([^"']*)["'][^>]*\bselected\b[^>]*>([\s\S]*?)<\/option>/gi,

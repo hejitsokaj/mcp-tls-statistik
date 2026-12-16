@@ -104,6 +104,19 @@ const entries: RegisterEntry[] = [
     zeitwahl: { modus: "jahr", default: "2025||99", codes: ["2015||99", "2025||99"] },
   },
   {
+    tabelle_id: "mr000701",
+    endpunkt: "TabAnzeige.asp",
+    titel: "Baugenehmigungen insgesamt",
+    thema: "",
+    regionen: null,
+    tags: [],
+    url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=mr000701",
+    zuletzt_geprueft: "2026-12-14",
+    status: "aktiv",
+    regional_jahrwahl: false,
+    zeitwahl: { modus: "jahr", default: "2026||mm", codes: ["2023||mm", "2026||mm"] },
+  },
+  {
     tabelle_id: "zr000102",
     endpunkt: "TabAnzeige.asp",
     titel: "Reihen-Dummy ohne Regions-Dimension",
@@ -572,6 +585,29 @@ describe("tabelle_abrufen", () => {
     const r = await tabelleAbrufen({ entries: ohneDaten, cache, tabelle_id: "kr000618", jahr: 2023, fetch: fixtureTransport({}) });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.fehler).toContain("keine Zeitwahl-Daten im Register");
+  });
+
+  it("explizite Zeit auf nicht konfektionierbarer Seite MIT Daten: ehrlicher Extrakt statt Fehler (mr000701)", async () => {
+    // obligation: rule-success.FetchLive
+    // obligation: surface-guarantee.ServedTable.HonestTypes
+    const MR_URL = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=mr000701&zeit=2023%7C%7Cmm";
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "mr000701",
+      jahr: 2023,
+      fetch: fixtureTransport({ [MR_URL]: "mr000701_sachlich_2023_mm.html" }),
+    });
+    if (!r.ok) throw new Error(r.fehler);
+    // Seite hat Datenzeilen (Januar 2023: 275 Baugenehmigungen), aber einen
+    // hierarchischen Matrixkopf -> nicht konfektionierbar -> ehrlicher Extrakt,
+    // KEIN Fehler und KEIN stiller Rückfall auf den Default (2026).
+    expect(r.daten.typ).toBe("unbekannt");
+    expect(r.daten.status).toBe("nicht_unterstuetzt");
+    expect(r.daten.zeilen).toBeUndefined();
+    expect(r.daten.extrakt).toContain("275");
+    expect(r.daten.extrakt).toContain("2023");
+    expect(r.daten.quelle).toBe(MR_URL);
   });
 
   it("Fehler: explizit gewählte Zeit, Seite bleibt ohne Daten — kein stiller Rückfall auf Default", async () => {
