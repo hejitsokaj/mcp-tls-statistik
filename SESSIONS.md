@@ -60,6 +60,29 @@
 
 ## Protokoll
 
+### 2026-12-18 — mr000701-Ursachenanalyse: NICHT jahresabhängiges Rendering — Summenzeile kippt Klassifikation
+- Nutzerverständnisfrage: Warum ändert sich mr000701 je Jahreszahl? Empirische
+  Antwort (Diff 2026 vs. 2023/2025, Kopf- und Datenzeilen): Die Quelle rendert
+  **immer identisch** — derselbe 4-Zeilen-Hierarchiekopf (Gruppe→Subgruppe→
+  Merkmal→Einheit, col/rowspan), dieselben 10 Spalten, dieselbe Zeitspalte.
+  **Einziger Unterschied: abgeschlossene Jahre haben zusätzlich eine
+  „Insgesamt {Jahr}"-Summenzeile am Ende** (2023: 18 tr = 12 Monate +
+  Insgesamt; 2026 laufend: 14 tr = Jan–Sep ohne Summe).
+- Klassifikationsregel zeitreihe (Regel 2b) verlangt EINDEUTIGE Zeitschlüssel
+  in der ersten Spalte für ALLE Zeilen; die Insgesamt-Zeile verletzt das →
+  ganze Tabelle fällt auf unbekannt (ehrlich, aber Info-Verlust über Extrakt
+  nur). 2026 parst also NUR, weil das Jahr noch läuft!
+- **Operationeller Hinweis: Im Januar 2027 kippt auch 2026 auf unbekannt** —
+  die Konfektionierbarkeit des Defaults von mr-Tabellen ist vergänglich.
+- Fix-Vorschlag (Delta-4-Punkt): genau EINE abschließende „Insgesamt"-Zeile
+  tolerieren und als Zeile mit zeitraum-Label 1:1 konfektionieren („Insgesamt
+  2023"); Spec: DimensionSchema-Regel um Summenzeilen-Blackbox erweitern.
+  Alternativ Summenzeile in hinweise erwähnen. Noch nicht umgesetzt.
+- Übrigens: Der 4-Zeilen-Hierarchiekopf wird vom flattenHead OHNE Einheiten-
+  Probleme abgerollt (2026-Labels sauber) — der Kopf ist NICHT das Problem,
+  nur die Summenzeile. (Korrigiert damit auch meine frühere Formulierung
+  „hierarchischer Matrixkopf" als Ursache — er ist bei BEIDEN Jahren da.)
+
 ### 2026-12-18 — Nutzer-Widerspruch mr000701 bestätigt (Server-Bug gefixt) + Portrait-Zeitreihe-Sonden
 - **mr000701-Korrektur:** Nutzerbeobachtung (zeit=1995||mm liefert Daten)
   hielt der Prüfung stand — meine Deutung "Optionsliste ohne Daten für
