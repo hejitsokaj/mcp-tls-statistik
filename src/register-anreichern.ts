@@ -94,6 +94,75 @@ export function jahreAusListeJahre(listeJahre: string | null): string[] | null {
   return jahre.length > 0 ? jahre : null;
 }
 
+/* ------------------------------------------------------------------ */
+/* Endpunkt-Wahl TabAnzeige vs. Portrait-Zeitreihe (Delta 4b)           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Rang eines Endpunkt-Abrufs für die Wahl (spec HonestEndpointChoice).
+ * status null: Abruf gescheitert oder Seite ohne findbare Tabelle.
+ */
+export interface EndpunktRang {
+  status: "ok" | "nicht_unterstuetzt" | "fehler" | null;
+  zeilen: number; // konfektionierte Zeilen (nur bei status ok aussagekräftig)
+}
+
+/** Rang-Score: ok schlägt nicht_unterstuetzt schlägt fehler/Abruffehler;
+ *  unter zwei ok zählt die vollständigere Konfektion (mehr Zeilen). */
+export function endpunktPunkte(r: EndpunktRang): number {
+  if (r.status === "ok") return 1000 + r.zeilen;
+  if (r.status === "nicht_unterstuetzt") return 1;
+  return 0;
+}
+
+/** PTZ gewinnt nur bei strikt besserem Rang — Gleichstand/Gleichheit
+ *  behält den TabAnzeige-Default (spezifikationsgemäß, nie Raterei). */
+export function ptzIstBesser(tab: EndpunktRang, ptz: EndpunktRang): boolean {
+  return endpunktPunkte(ptz) > endpunktPunkte(tab);
+}
+
+/**
+ * waehleEndpunkt (rein): entscheidet je Tabelle zwischen TabAnzeige und
+ * Portrait-Zeitreihe. Gedient wird vom PTZ-Endpunkt genau dann, wenn er
+ * strikt besser konfektioniert (ok > nicht_unterstuetzt, mehr Zeilen);
+ * Gleichstand oder zwei Fehlschläge dienen dem TabAnzeige-Default — auch
+ * ein früherer PTZ-Sieg wird damit bei verschlechterter PTZ-Seite
+ * zurückgenommen (spezifikationsgemäß, nie Raterei). Die nicht gewählte
+ * URL bleibt jeweils in url_muster_alternativ für spätere Proben.
+ * Einträge mit handgepflegtem portrait-Endpunkt werden nie umgewählt.
+ * zeitwahl wird von der Anreicherung aus der gewählten Seite gescannt
+ * (PTZ-Seiten tragen kein Zeitwahl-Formular: modus keine).
+ */
+export function waehleEndpunkt(entry: RegisterEntry, rangTabAnzeige: EndpunktRang, rangPtz: EndpunktRang): RegisterEntry {
+  if (!entry.url_muster_alternativ) return entry;
+  if (entry.endpunkt === "portrait.asp") return entry; // handgepflegte Regionalansicht
+  const willPtz = ptzIstBesser(rangTabAnzeige, rangPtz);
+  const istPtz = entry.endpunkt === "Portrait-Zeitreihe.asp";
+  if (willPtz === istPtz) return entry; // bereits richtig gewählt
+  if (willPtz) {
+    return {
+      ...entry,
+      endpunkt: "Portrait-Zeitreihe.asp",
+      url_muster: entry.url_muster_alternativ,
+      url_muster_alternativ: entry.url_muster,
+    };
+  }
+  return {
+    ...entry,
+    endpunkt: "TabAnzeige.asp",
+    url_muster: entry.url_muster_alternativ,
+    url_muster_alternativ: entry.url_muster,
+  };
+}
+
+/** Rang einer abgerufenen Seite (null bei Abruffehler ohne parsebares Ergebnis). */
+export function rangVon(html: string | null): EndpunktRang {
+  if (html === null) return { status: null, zeilen: 0 };
+  const parsed = parseTablePage({ url: "probe://", content: html });
+  if (!parsed) return { status: null, zeilen: 0 };
+  return { status: parsed.status, zeilen: parsed.zeilen?.length ?? 0 };
+}
+
 /**
  * anreichern: Scan-Ergebnisse in die Register-Einträge mergen (rein, ohne IO).
  * - zeitwahl: aus dem Zeitwahl-Scan (modus/default/codes).
@@ -186,19 +255,44 @@ export async function probeJahreswahl(
 /* ------------------------------------------------------------------ */
 
 async function main(): Promise<void> {
-  console.error("Register-Anreicherung: Scan aller Tabellen (Zeitwahl + Portrait, max. 1 Request/s) …");
+  console.error("Register-Anreicherung: Scan aller Tabellen (Zeitwahl + Portrait + Endpunkt-Probe, max. 1 Request/s) …");
   const before = readFileSync(config.registerPath, "utf8");
   const entries = JSON.parse(before) as RegisterEntry[];
 
+  const pageOf = (r: Awaited<ReturnType<typeof fetchPage>>): string | null =>
+    r.ok ? r.page.content : null;
+
   const zeitScans: Record<string, ZeitwahlScan> = {};
   const portraitScans: Record<string, PortraitScan> = {};
+  const gewaehlteEintraege: RegisterEntry[] = [];
+  let ptzGewechselt = 0;
   let n = 0;
   for (const e of entries) {
     n++;
-    const sachlich = await fetchPage(e.url_muster);
-    if (sachlich.ok) {
-      zeitScans[e.tabelle_id.toLowerCase()] = scanZeitwahl(sachlich.page.content);
+    // Endpunkt-Probe (Delta 4b, spec HonestEndpointChoice): Einträge mit
+    // Alternative werden auf beiden Endpunkten geprobht; der ehrlicher
+    // konfektionierende gewinnt (ok > nicht_unterstuetzt, mehr Zeilen);
+    // Gleichstand behält den TabAnzeige-Default. Die Zeitwahl wird von der
+    // gewählten Seite gescannt (PTZ-Seiten haben kein Zeitwahl-Formular:
+    // modus keine).
+    let eintrag = e;
+    let sachlichHtml: string | null = null;
+    if (e.url_muster_alternativ) {
+      const istPtz = e.endpunkt === "Portrait-Zeitreihe.asp";
+      const resMuster = await fetchPage(e.url_muster);
+      const resAlt = await fetchPage(e.url_muster_alternativ);
+      const htmlTab = istPtz ? pageOf(resAlt) : pageOf(resMuster);
+      const htmlPtz = istPtz ? pageOf(resMuster) : pageOf(resAlt);
+      eintrag = waehleEndpunkt(e, rangVon(htmlTab), rangVon(htmlPtz));
+      if (eintrag !== e) ptzGewechselt++;
+      sachlichHtml = eintrag.endpunkt === "Portrait-Zeitreihe.asp" ? htmlPtz : htmlTab;
+    } else {
+      sachlichHtml = pageOf(await fetchPage(e.url_muster));
     }
+    if (sachlichHtml !== null) {
+      zeitScans[e.tabelle_id.toLowerCase()] = scanZeitwahl(sachlichHtml);
+    }
+    gewaehlteEintraege.push(eintrag);
     const regional = await fetchPage(
       `${config.baseUrl}portrait.asp?TabelleID=${encodeURIComponent(e.tabelle_id)}&nr=90&daten=jahr`,
     );
@@ -217,10 +311,13 @@ async function main(): Promise<void> {
     // (frueher doppelter Takt aus der 1-Request/s-Aera).
   }
 
-  const { entries: enriched, angereichert } = anreichern(entries, zeitScans, portraitScans);
+  const { entries: enriched, angereichert } = anreichern(gewaehlteEintraege, zeitScans, portraitScans);
   const after = JSON.stringify(enriched, null, 2) + "\n";
   const changed = before !== after;
   console.error(`\nAnreicherung: ${angereichert}/${entries.length} Einträge, Änderungen: ${changed ? "ja" : "nein"}`);
+  if (ptzGewechselt > 0) {
+    console.error(`  Endpunktwechsel zu Portrait-Zeitreihe.asp: ${ptzGewechselt} Einträge`);
+  }
 
   if (!changed) {
     console.error("Keine Änderungen am Register — kein Commit.");

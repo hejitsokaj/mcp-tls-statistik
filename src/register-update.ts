@@ -5,9 +5,12 @@
 // schreibt register.json — bei Änderungen automatisch mit sprechendem Commit.
 //
 // Bekannte Grenzen (README „URL-Verifikation“): Die Regionale Suche füllt ihre
-// Tabellenlisten per JavaScript und ist statisch nicht scrapebar; Tabellen, die
-// nur über Portrait-Zeitreihe.asp erreichbar sind, werden übersprungen und
-// berichtet. Regionen/Tags neu gefundener Einträge sind aus dem Katalog nicht
+// Tabellenlisten per JavaScript und ist statisch nicht scrapebar. Über
+// Portrait-Zeitreihe.asp verlinkte Tabellen werden seit Delta 4b aufgenommen:
+// url_muster ist die konstruierte TabAnzeige-URL (Default-Endpunkt mit
+// Zeitwahl-Formular), die PTZ-URL liegt in url_muster_alternativ für die
+// Endpunkt-Probe der Anreicherung (EnrichRegister, HonestEndpointChoice).
+// Regionen/Tags neu gefundener Einträge sind aus dem Katalog nicht
 // extrahierbar und bleiben leer (handgepflegtes Register).
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
@@ -39,14 +42,13 @@ function tabelleUrl(href: string): string {
 interface PageScan {
   tabauswahl: string[];
   descriptors: TableDescriptor[];
-  skipped: string[];
 }
 
 function scanPage(html: string, theme: string | null): PageScan {
   // scriptingEnabled: false — die Katalog-Navigation liegt in <NOSCRIPT>-
   // Fallbacks; nur so parst der Parser diese Blöcke als HTML.
   const $ = cheerio.load(html, { scriptingEnabled: false });
-  const out: PageScan = { tabauswahl: [], descriptors: [], skipped: [] };
+  const out: PageScan = { tabauswahl: [], descriptors: [] };
   $("a[href]").each((_, a) => {
     const href = $(a).attr("href") ?? "";
     if (/^tabauswahl\.asp\?/i.test(href)) {
@@ -62,12 +64,29 @@ function scanPage(html: string, theme: string | null): PageScan {
           theme,
           tags: [],
           url_pattern: tabelleUrl(href),
+          alternative_url_pattern: null,
           regions: null,
         });
       }
     } else if (/^Portrait-Zeitreihe\.asp\?/i.test(href)) {
+      // PTZ-Links (Spec RefreshRegister): gleiche Tabelle, anderer Endpunkt.
+      // Default-Serving-URL ist die konstruierte TabAnzeige-URL (trägt das
+      // Zeitwahl-Formular); die verlinkte PTZ-URL wird als Alternative für
+      // die Endpunkt-Probe der Anreicherung hinterlegt (EnrichRegister).
       const tableId = tabelleParam(href);
-      if (tableId) out.skipped.push(tableId);
+      const title = $(a).text().replace(/\u00a0/g, " ").trim();
+      if (tableId && title) {
+        out.descriptors.push({
+          table_id: tableId,
+          endpoint: "tab_anzeige",
+          title,
+          theme,
+          tags: [],
+          url_pattern: `${BASE}TabAnzeige.asp?tabelle=${encodeURIComponent(tableId)}`,
+          alternative_url_pattern: tabelleUrl(href),
+          regions: null,
+        });
+      }
     }
   });
   return out;
@@ -82,7 +101,6 @@ export async function scanCatalogues(
 ): Promise<Catalogue | null> {
   const sources: string[] = [];
   const descriptors = new Map<string, TableDescriptor>(); // key: table_id lowercase
-  const skipped = new Set<string>();
   const failedPages: string[] = [];
 
   const queue: string[] = [START_PAGE, RECENT_PAGE];
@@ -108,19 +126,27 @@ export async function scanCatalogues(
     const scan = scanPage(res.page.content, theme);
     for (const t of scan.tabauswahl) if (!visited.has(t)) queue.push(t);
     for (const d of scan.descriptors) {
-      if (!descriptors.has(d.table_id.toLowerCase())) descriptors.set(d.table_id.toLowerCase(), d);
+      const key = d.table_id.toLowerCase();
+      const known = descriptors.get(key);
+      if (!known) {
+        descriptors.set(key, d);
+      } else if (d.alternative_url_pattern && !known.alternative_url_pattern) {
+        // Dieselbe Tabelle taucht teils über beide Endpunkt-Links im Katalog
+        // auf: die Alternative wird nachgetragen, der erste Deskriptor bleibt.
+        known.alternative_url_pattern = d.alternative_url_pattern;
+      }
     }
-    for (const s of scan.skipped) skipped.add(s);
     log(`Katalogseite ${visited.size} gescannt: ${url}`);
   }
 
   // table_ids case-insensitiv (IDs sind auf der Site uneinheitlich groß-/kleingeschrieben).
-  const table_ids = new Set<string>([...descriptors.keys(), ...[...skipped].map((s) => s.toLowerCase())]);
+  const table_ids = new Set<string>([...descriptors.keys()]);
+  const ptzCount = [...descriptors.values()].filter((d) => d.alternative_url_pattern !== null).length;
   log(
-    `Scan abgeschlossen: ${descriptors.size} Tabellen gefunden, ${skipped.size} übersprungen (nicht unterstützter Endpunkt), ${failedPages.length} Seiten nicht erreichbar.`,
+    `Scan abgeschlossen: ${descriptors.size} Tabellen gefunden, davon ${ptzCount} mit Portrait-Zeitreihe-Alternative, ${failedPages.length} Seiten nicht erreichbar.`,
   );
   for (const f of failedPages) log(`  nicht erreichbar: ${f}`);
-  return { sources, table_ids, descriptors: [...descriptors.values()], skipped: [...skipped].sort(), failedPages };
+  return { sources, table_ids, descriptors: [...descriptors.values()], failedPages };
 }
 
 export interface UpdateResult {
@@ -169,6 +195,11 @@ export function updateRegister(entries: RegisterEntry[], catalogue: Catalogue, t
     copy.titel = d.title;
     if (d.theme !== null && d.theme !== "") copy.thema = d.theme;
     if (d.tags !== null) copy.tags = [...d.tags];
+    // Alternative nur nachtragen, wo der Scan eine kennt und der Eintrag
+    // noch keine hat — die Endpunkt-Probe der Anreicherung entscheidet.
+    if (d.alternative_url_pattern && !copy.url_muster_alternativ) {
+      copy.url_muster_alternativ = d.alternative_url_pattern;
+    }
     copy.zuletzt_geprueft = today;
     checked.push(copy);
     return copy;
@@ -185,6 +216,7 @@ export function updateRegister(entries: RegisterEntry[], catalogue: Catalogue, t
       regionen: d.regions,
       tags: d.tags ?? [],
       url_muster: d.url_pattern,
+      url_muster_alternativ: d.alternative_url_pattern,
       zuletzt_geprueft: today,
       status: "aktiv",
       hat_portrait: false, // bis ein Portrait-Scan die Regionalansicht bestätigt
@@ -229,8 +261,10 @@ async function main(): Promise<void> {
   console.error(
     `  Verschwunden: ${missing.length}${missing.length > 0 ? " — " + missing.map((e) => e.tabelle_id).join(", ") + " (bleiben im Register, manuell prüfen)" : ""}`,
   );
-  console.error(`  Übersprungen (nicht unterstützter Endpunkt Portrait-Zeitreihe.asp): ${catalogue.skipped.length}`);
-  for (const s of catalogue.skipped) console.error(`    - ${s}`);
+  const ptzNeu = added.filter((e) => e.url_muster_alternativ).length;
+  console.error(
+    `  Mit PTZ-Alternative (Portrait-Zeitreihe.asp): ${ptzNeu} neue Einträge — Endpunkt-Probe via register:anreichern`,
+  );
 
   if (!changed) {
     console.error("Keine Änderungen am Register — kein Commit.");

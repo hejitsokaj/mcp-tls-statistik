@@ -3,7 +3,7 @@
 // Label-Hygiene (Ä5), Prüfungen gegen stillen Verlust (Ä6).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { deHyphenate, extractSelectedPeriod, hatDatenzeilen, isTimeKey, normalizeNumber, normalizePeriod, parseTablePage } from "../src/parser.js";
+import { deHyphenate, extractSelectedPeriod, hatDatenzeilen, isDateCell, isTimeKey, normalizeNumber, normalizePeriod, parseTablePage } from "../src/parser.js";
 import type { HtmlPage, ParsedTable, TableRow } from "../src/types.js";
 
 export function loadFixture(name: string): HtmlPage {
@@ -503,5 +503,42 @@ describe("Delta 4a: SumRowsPreserved — Summenzeilen/-spalten brechen Konfektio
     expect(wert(parsed!.zeilen![0], "Baugenehmigungen")).toBe(275);
     expect(parsed!.zeilen![1].dimensionen["zeitraum"]).toBe("Insgesamt");
     expect(wert(parsed!.zeilen![1], "Baugenehmigungen")).toBe(3267);
+  });
+});
+
+describe("Delta 4b: Regel-4-Guard — Vollsdatum-Kopf verhindert Querschnitt-Fehlkonfektion", () => {
+  it("isDateCell erkennt Vollsdokumente, aber keine Jahre, Monate oder Regionen", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
+    expect(isDateCell("3. Mai 2008")).toBe(true);
+    expect(isDateCell("3. Nov 2008")).toBe(true);
+    expect(isDateCell("03.05.2008")).toBe(true);
+    expect(isDateCell("2023")).toBe(false);
+    expect(isDateCell("Jan 2026")).toBe(false);
+    expect(isDateCell("Gotha")).toBe(false);
+    expect(isDateCell("Merkmal")).toBe(false);
+  });
+
+  it("zr000501 via Portrait-Zeitreihe: Stichtags-Spalten sind Perioden — ehrlich unbekannt statt region \"Milchkühe\"", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
+    // obligation: contract-invariant.TablePageParser.NoSilentFlattening
+    const p = parse("zr000501_ptz.html");
+    // Vor Delta 4b konfektionierte diese Seite falsch als querschnitt/ok mit
+    // dimensionen.region = "Milchkühe" und Merkmal/Einheit als Wertspalten.
+    expect(p.typ).toBe("unbekannt");
+    expect(p.status).toBe("nicht_unterstuetzt");
+    expect(p.zeilen).toEqual([]);
+    // Der ehrliche Extrakt bleibt 1:1 erhalten (ExtractVerbatim).
+    expect(p.extrakt).toContain("Milchkühe");
+    expect(p.extrakt).toContain("3. Mai 2008");
+  });
+
+  it("zr001301 via Portrait-Zeitreihe: transponierte Zeitreihe konfektioniert (1994–2023, 30 Zeilen)", () => {
+    // obligation: contract-invariant.TablePageParser.HonestClassification
+    const p = parse("zr001301_ptz.html");
+    expect(p.typ).toBe("zeitreihe");
+    expect(p.status).toBe("ok");
+    expect(p.zeilen).toHaveLength(30);
+    expect(p.zeilen![0].dimensionen["zeitraum"]).toBe("1994");
+    expect(p.zeilen!.at(-1)!.dimensionen["zeitraum"]).toBe("2023");
   });
 });

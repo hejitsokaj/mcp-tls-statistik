@@ -61,6 +61,17 @@
   119 Offline-Tests, 115/115 Obligations, Live-Smoke grün). Offen: Delta 4b
   (Portrait-Zeitreihe.asp-Integration) und Parser-Straffung zr000501 —
   vorgeschlagen, noch nicht beauftragt.
+- **Delta 4b „Portrait-Zeitreihe.asp-Integration" umgesetzt und live
+  akzeptiert** (Spec /tend → Code → Tests → Live-Registerläufe): dritte
+  Endpunkt-Klasse `portrait_zeitreihe`; Parser-Guard gegen Vollsdatum-Kopf-
+  zellen (zr000501-PTZ bleibt ehrlich unbekannt statt „region: Milchkühe");
+  register:update nimmt PTZ-Tabellen auf (106 neue Einträge mit
+  `url_muster_alternativ`), register:anreichern probt je Tabelle beide
+  Endpunkte (HonestEndpointChoice) — 17/106 auf PTZ gewählt, 89 bleiben
+  TabAnzeige-Default; Register jetzt 1 093 Einträge. 134 Offline-Tests,
+  117/117 Obligations, Live-Smoke (zr001301 PTZ ok/30 Jahre, zr000501
+  ehrlich) + Live-End-to-End über das echte Register grün. Siehe
+  verifikation-portrait-zeitreihe.md (Addendum) und PLAN.md (G0–G4).
 - PromptFoo-Suite liegt in `evals/promptfoo/` (17 Tests, Themenstreuung;
   noch nicht installiert/ausgeführt — siehe evals/promptfoo/README.md).
 - Hinweis: In diesem Repo besteht die Pflicht, SESSIONS.md zu Session-Beginn
@@ -68,6 +79,50 @@
   Append-only).
 
 ## Protokoll
+
+### 2026-12-18 — Delta 4b umgesetzt: Portrait-Zeitreihe.asp-Integration (106 Tabellen, 17 PTZ-gewählt)
+- Nutzerauftrag: Delta 4b (PTZ-Integration) mit /allium Spec-first durchführen.
+- Spec (/tend): `enum Endpoint` +`portrait_zeitreihe` (Klasse C, Kommentar);
+  TableDescriptor/RegisterEntry +`alternative_url_pattern` (JSON
+  `url_muster_alternativ`); RefreshRegister: PTZ-Links erzeugen Deskriptoren
+  (url_pattern = konstruierte TabAnzeige-URL als Default, PTZ-URL als
+  Alternative) statt Überspringen; HonestClassification Regel 4: Vollsdatum-
+  Kopfzellen blockieren querschnitt; RegisterMaintenance provides
+  +`EnrichRegister`, neue `@guarantee HonestEndpointChoice`. `allium
+  check`/`analyse`: 0 Findings; 117 Plan-Obligations (vorher 115).
+- Parser: `isDateCell()` („3. Mai 2008“/„03.05.2008“) + `headDateCells`;
+  Regel 4 greift nicht bei ≥2 Vollsdatum-Kopfzellen — zr000501 via PTZ bleibt
+  ehrlich unbekannt/nicht_unterstuetzt mit Extrakt (vorher querschnitt/ok
+  mit „region: Milchkühe", siehe Verifikations-Befund 1).
+- register-update: PTZ-Branch erzeugt Deskriptoren (endpoint tab_anzeige,
+  url_pattern TabAnzeige-Default, alternative_url_pattern PTZ-URL); Merge
+  trägt fehlende Alternativen nach (auch bei bestehenden Einträgen);
+  Catalogue ohne `skipped`; Bericht nennt PTZ-Neuaufnahmen.
+- register-anreichern: Endpunkt-Probe je Eintrag mit Alternative — beide
+  URLs abrufen + parsen, `waehleEndpunkt` (rein, idempotent,
+  selbstkorrigierend): PTZ nur bei strikt besserem Rang (ok >
+  nicht_unterstuetzt > fehler/Abruffehler; unter ok mehr Zeilen);
+  Gleichstand → TabAnzeige-Default; portrait-Endpunkt-Einträge nie umgewählt;
+  zeitwahl von der gewählten Seite (PTZ: modus keine).
+- Tests (/propagate-Stil): parser.test.ts (Regel-4-Guard, zr000501/zr001301-
+  PTZ-Fixtures — Roh-Dateien aus der Sonde waren UTF-8, nach CP1252
+  re-codiert), register-anreichern.test.ts (Rang, Wahl, Idempotenz, modus
+  keine), register-update.test.ts (PTZ-Deskriptor/Eintrag, kein skipped),
+  tools.test.ts (PTZ-Abruf ok + jahr → sprechender Fehler), obligations.test
+  (skipped entfernt). 134 Offline-Tests grün, 117/117 Obligations.
+- Live: register:update — 106 PTZ-Tabellen aufgenommen (Commit 2475e15; 24
+  „verschwunden" durch 5 Katalog-Timeouts, bleiben unangetastet);
+  register:anreichern — 1093/1093, **17 Endpunktwechsel zu PTZ** (u. a.
+  zr001301 Theater, zr001302 Museen, zr001401/02 Krankenhäuser, VGR zr0020xx,
+  mr000101, vr00033x/vr001802; Commit 101b823); Live-Smoke neu: zr001301-PTZ
+  live ok/30 Jahre 1994–2023, zr000501-PTZ live ehrlich unbekannt; Live-
+  End-to-End tabelle_abrufen("zr001301") über echtes Register → PTZ-URL.
+- Doku: TOOLS.md (PTZ-Endpunkt, Stichtags-Raster, update/anreichern),
+  README (Scan-Grenzen, URL-Verifikation Abweichung C), PLAN.md (Delta 4b
+  G0–G4), verifikation-portrait-zeitreihe.md (Addendum mit Live-Zahlen).
+- Offen: PromptFoo-Erstlauf; die 24 „verschwunden“ gemeldeten Einträge bei
+  nächster Gelegenheit gegenprüfen (Katalog-Timeouts, vermutlich
+  Serverlast).
 
 ### 2026-12-18 — Delta 4a umgesetzt: SumRowsPreserved (Summenzeilen/-spalten) — mr000701-Altjahr konfektioniert
 - Nutzervorgabe: Summen-/Teilsummenzeilen kommen in TLS-Tabellen regelmäßig

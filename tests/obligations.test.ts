@@ -91,14 +91,14 @@ describe("Value types: Felder und strukturelle Gleichheit", () => {
       url_pattern: "https://x/gs110110",
       regions: null,
     };
-    const cat: Catalogue = { sources: ["https://x/"], table_ids: new Set(["gs110110"]), descriptors: [td], skipped: [], failedPages: [] };
+    const cat: Catalogue = { sources: ["https://x/"], table_ids: new Set(["gs110110"]), descriptors: [td], failedPages: [] };
     // obligation: entity-fields.TableDescriptor
     expect(td).toHaveProperty("table_id", "gs110110");
     // obligation: value-equality.TableDescriptor
     expect({ ...td, theme: null }).toEqual(td);
     // obligation: entity-fields.Catalogue
     // obligation: value-equality.Catalogue
-    expect(cat).toEqual({ sources: ["https://x/"], table_ids: new Set(["gs110110"]), descriptors: [td], skipped: [], failedPages: [] });
+    expect(cat).toEqual({ sources: ["https://x/"], table_ids: new Set(["gs110110"]), descriptors: [td], failedPages: [] });
   });
 });
 
@@ -231,7 +231,6 @@ describe("entity RegisterUpdateReport / RegisterChange (via updateRegister)", ()
       sources: ["https://x/"],
       table_ids: new Set(["gs110110", "kr001302"]),
       descriptors: [td, tdKr],
-      skipped: [],
       failedPages: [],
     };
     const gone: RegisterEntry = { ...regionalEntry, tabelle_id: "xx000001", endpunkt: "TabAnzeige.asp", regionen: null };

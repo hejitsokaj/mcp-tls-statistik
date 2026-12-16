@@ -65,3 +65,27 @@ bei regional_jahrwahl — nicht per Endpunkt-Klasse.
    unterschiedlich notiert); Katalogscan hat Titel/Thema vorliegen.
 
 Rohdaten/HTML: `C:/Users/nbe/AppData/Local/Temp/tls/ptz/`.
+
+## Addendum: Delta-4b-Umsetzung mit Live-Ergebnissen (2026-12-18)
+
+Umsetzung nach obigem Integrationsplan (Spec `portrait_zeitreihe`,
+`alternative_url_pattern`, `HonestEndpointChoice`; Parser-Guard gegen
+Vollsdatum-Kopfzellen):
+
+- **register:update:** 106 eindeutige PTZ-Tabellen aufgenommen (url_muster =
+  TabAnzeige-Default, PTZ-URL in `url_muster_alternativ`); kein Überspringen
+  mehr. Commit 2475e15. (24 weitere Einträge wurden als „verschwunden"
+  berichtet — Ursache: 5 Katalogseiten mit 10-s-Timeout in diesem Lauf,
+  Diagnose-Semantik, Einträge bleiben unverändert im Register.)
+- **register:anreichern (Endpunkt-Probe):** 1093/1093 Einträge gescannt;
+  **17 Tabellen auf Portrait-Zeitreihe.asp gewählt** (ok schlägt
+  nicht_unterstuetzt, mehr Zeilen; Gleichstand → TabAnzeige-Default),
+  u. a. zr001301 (Theater), zr001302 (Museen), zr001401/zr001402
+  (Krankenhäuser), zr002007/zr002008/zr002032/zr002034 (VGR), mr000101,
+  vr000332/vr000333/vr000337/vr001802. 89 Tabellen bleiben auf dem
+  TabAnzeige-Default. Commit 101b823.
+- **Befund 1 behoben:** zr000501 via PTZ bleibt ehrlich
+  unbekannt/nicht_unterstuetzt mit Extrakt (vorher querschnitt/ok mit
+  „region: Milchkühe"); Live-Smoke prüft beide Fälle gegen die echte Seite.
+- **Live-End-to-End:** tabelle_abrufen("zr001301") über das echte Register
+  → zeitreihe/ok, 30 Jahre (1994–2023), Quelle = PTZ-URL.

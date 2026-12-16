@@ -71,6 +71,8 @@ value TableDescriptor {
     theme: String?         -- null when the catalogue gives no theme context
     tags: Set<String>?     -- null when the catalogue gives no tags
     url_pattern: String
+    alternative_url_pattern: String?   -- the other endpoint's URL for tables the catalogue
+                                        -- links via Portrait-Zeitreihe.asp (null otherwise)
     regions: Set<RegionBinding>?   -- null when the catalogue gives no region selection
 }
 
@@ -126,7 +128,11 @@ contract TablePageParser {
         -- (3) time keys with duplicates or sequence jumps plus block
         --     label rows yield blocktabelle (block labels 1:1 from the page);
         -- (4) non-numeric region names in the first column with
-        --     characteristic header labels yield querschnitt;
+        --     characteristic header labels yield querschnitt — never when
+        --     the header carries full-date cells (e.g. "3. Mai 2008"):
+        --     date-headed pages yield unbekannt with the honest extract
+        --     (zr000501 via PTZ: a querschnitt reading would invent region
+        --     dimensions such as "Milchkühe");
         -- (5) anything ambiguous yields unbekannt.
 
     @invariant UnitsPreserved
@@ -202,7 +208,7 @@ contract TablePageParser {
 -- Enumerations
 ------------------------------------------------------------
 
-enum Endpoint { portrait | tab_anzeige }
+enum Endpoint { portrait | tab_anzeige | portrait_zeitreihe }
 
 -- Table type as classified by the parser (classify()); ambiguous pages
 -- are never guessed into a type but delivered as unbekannt.
@@ -237,6 +243,9 @@ entity RegisterEntry {
     theme: String            -- e.g. "Bildung und Schule"
     tags: Set<String>
     url_pattern: String      -- absolute URL, "{region}" placeholder for portrait entries
+    alternative_url_pattern: String?  -- register.json field url_muster_alternativ: the other
+                                       -- endpoint's URL when the enrichment probe chose between
+                                       -- TabAnzeige and Portrait-Zeitreihe for this table; null otherwise
     regions: Set<RegionBinding>?   -- the regional view's valid regions; null when the table has none
     last_verified: Timestamp?     -- register.json field zuletzt_geprueft; set by RefreshRegister
     zeitwahl: Zeitwahl?          -- per-table period selection of the sachliche Ansicht; null when not yet scanned
@@ -259,6 +268,13 @@ entity RegisterEntry {
 -- one region, time series over years (region key or name required).
 -- endpoint class B: tab_anzeige — statewide table via TabAnzeige.asp,
 -- no region parameter (regions is null).
+-- endpoint class C: portrait_zeitreihe — statewide time series via
+-- Portrait-Zeitreihe.asp. The catalogue links some tables only through
+-- this endpoint; empirically the same table can konfektionieren on either
+-- endpoint (TabAnzeige or PTZ), and which one serves better is decided
+-- per table by the enrichment probe (RegisterMaintenance, EnrichRegister)
+-- — never per prefix. PTZ pages carry no period-selection form: their
+-- zeitwahl is modus keine.
 
 entity SearchOutcome {
     query: String
@@ -495,6 +511,7 @@ rule RefreshRegister {
                     theme: d.theme ?? "",
                     tags: d.tags ?? {},
                     url_pattern: d.url_pattern,
+                    alternative_url_pattern: d.alternative_url_pattern,
                     regions: d.regions,
                     last_verified: now
                 )
@@ -511,8 +528,12 @@ rule RefreshRegister {
         -- (region-aware portrait URLs are richer than the catalogue's
         -- TabAnzeige links); only title, theme, tags and last_verified are
         -- refreshed, and only where the scan actually knows a value.
-        -- Tables reachable only via unsupported endpoint classes (e.g.
-        -- Portrait-Zeitreihe.asp) are skipped and reported.
+        -- Catalogue links via Portrait-Zeitreihe.asp yield descriptors too:
+        -- url_pattern is the table's TabAnzeige URL (the default serving
+        -- endpoint — it carries the period-selection form), the linked
+        -- Portrait-Zeitreihe URL is kept as alternative_url_pattern for the
+        -- enrichment probe (EnrichRegister). The PTZ endpoint itself serves
+        -- only after that probe has chosen it for the table.
         -- Entries not found are kept, untouched and flagged missing for manual
         -- review; removal and any change to them stay manual decisions
         -- (hand-maintained register).
@@ -678,13 +699,26 @@ surface RegisterMaintenance {
 
     provides:
         UpdateRegister(operator)
+        EnrichRegister(operator)
 
     contracts:
         fulfils TlsHttpSource
 
     @guarantee PoliteScan
-        -- The catalogue scan obeys the same rate limit, timeout, retry and
-        -- user-agent rules as live table fetches.
+        -- The catalogue scan and the enrichment probes obey the same rate
+        -- limit, timeout, retry and user-agent rules as live table fetches.
+
+    @guarantee HonestEndpointChoice
+        -- For entries that carry an alternative_url_pattern, the enrichment
+        -- fetches and parses both endpoints and serves from the one that
+        -- konfektioniert honestly: status ok beats nicht_unterstuetzt; among
+        -- ok, the more completely konfektionierte page (more rows) wins; a
+        -- tie or two failures keep the TabAnzeige default. The choice is per
+        -- table, empirically probed — never derived from the table's prefix.
+        -- A chosen PTZ endpoint sets endpoint = portrait_zeitreihe and scans
+        -- the zeitwahl from the chosen page (PTZ pages carry no period
+        -- form: modus keine); the not-chosen URL stays in
+        -- alternative_url_pattern for later re-probes.
 
     @guarantee SpeakingFailure
         -- A failed scan (HTTP or structure) leaves register.json untouched

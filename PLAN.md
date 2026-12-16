@@ -2,9 +2,42 @@
 
 > **Phase 0–9 (Erstbau) ist abgeschlossen** — siehe Abschnitt unten.
 > **Delta „Stichprobentest 2026-12-14“ (D0–D5) ist abgeschlossen.**
-> Aktuell: **Delta 3 „Regionalansicht mit Jahreswahl, Region-Filter, Einheiten“
-> (F0–F6)** auf Basis der Effizienz-Analyse (SESSIONS 2026-12-17) und
-> `verifikation-regional-jahreswahl.md`. Delta 2 (E0–E6) ist abgeschlossen.
+> **Delta 3 (F0–F6) und Delta 4a (SumRowsPreserved) sind abgeschlossen.**
+> Aktuell: **Delta 4b „Portrait-Zeitreihe.asp-Integration“ (G0–G4)** auf
+> Basis von `verifikation-portrait-zeitreihe.md` (109 übersprungene Tabellen;
+> 106 eindeutige IDs, 0 davon bereits im Register).
+
+## Delta 4b: Portrait-Zeitreihe.asp-Integration (G0–G4)
+
+Ziel: Die 106 über `Portrait-Zeitreihe.asp` verlinkten Tabellen werden ins
+Register aufgenommen; pro Tabelle dient der Endpunkt, der ehrlicher
+konfektioniert — empirisch gewählt, nie per Präfix. Voraussetzung: Der Parser
+erfindet bei Stichtags-Rastern (zr000501) keine Region-Dimension mehr.
+
+- **G0 Parser-Straffung:** Regel 4 (querschnitt) greift nie bei Kopf-Zellen
+  mit Vollsdokumenten („3. Mai 2008“) — `isDateCell()`-Guard
+  (`HonestClassification`); zr000501 via PTZ bleibt ehrlich
+  unbekannt/nicht_unterstuetzt mit Extrakt statt region „Milchkühe“. ✓
+- **G1 Spec (/tend):** Endpoint +`portrait_zeitreihe`; TableDescriptor/
+  RegisterEntry +`alternative_url_pattern` (JSON `url_muster_alternativ`);
+  RefreshRegister-Guidance: PTZ-Links erzeugen Deskriptoren (url_pattern =
+  TabAnzeige-Default, PTZ-URL als Alternative); RegisterMaintenance provides
+  +`EnrichRegister`, `@guarantee HonestEndpointChoice` (ok >
+  nicht_unterstuetzt, mehr Zeilen, Gleichstand → TabAnzeige-Default;
+  selbstkorrigierend). `allium check`/`analyse`: 0 Findings. ✓
+- **G2 Code:** register-update (PTZ-Deskriptoren, Merge der Alternative,
+  Bericht ohne Überspringen), register-anreichern (Endpunkt-Probe beider
+  URLs je Eintrag, `waehleEndpunkt` rein/idempotent, zeitwahl von der
+  gewählten Seite — PTZ: modus keine), types.ts (Endpoint-Wert
+  „Portrait-Zeitreihe.asp“, url_muster_alternativ). ✓
+- **G3 Tests:** 134 Offline-Tests grün (neu: Regel-4-Guard, Endpunkt-Wahl,
+  PTZ-Abruf + modus-keine-Fehler, PTZ-Deskriptor/Registereintrag);
+  117/117 Plan-Obligations per Marker; Live-Smoke PTZ (zr001301 ok/30 Jahre,
+  zr000501 ehrlich) grün. ✓
+- **G4 Register & Doku:** register:update nimmt die PTZ-Tabellen auf
+  (url_muster = TabAnzeige-Default + Alternative); register:anreichern-Probe
+  wählt je Tabelle den Endpunkt; TOOLS.md/README/SESSIONS.md
+  aktualisiert. ✓ (Live-Läufe siehe SESSIONS.md)
 
 ## Delta 3: Regionalansicht mit Jahreswahl, Region-Filter, Einheiten (F0–F6)
 

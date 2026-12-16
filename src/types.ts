@@ -2,12 +2,13 @@
 // Feldnamen folgen register.json (Brief), nicht der englischen Spec.
 
 /** Enum Endpoint: portrait | tab_anzeige */
-export type Endpoint = "portrait" | "tab_anzeige";
+export type Endpoint = "portrait" | "tab_anzeige" | "portrait_zeitreihe";
 
 /** Endpunkt-Klassen der TLS-Datenbank (verifiziert, siehe README "URL-Verifikation"). */
 export const ENDPOINT_ASP: Record<Endpoint, string> = {
   portrait: "portrait.asp",
   tab_anzeige: "TabAnzeige.asp",
+  portrait_zeitreihe: "Portrait-Zeitreihe.asp",
 };
 
 /** value RegionBinding: Gebietsschlüssel → Regionsname. */
@@ -33,13 +34,17 @@ export interface Zeitwahl {
 /** register.json: ein Eintrag je Tabelle (entity RegisterEntry). */
 export interface RegisterEntry {
   tabelle_id: string;
-  endpunkt: "portrait.asp" | "TabAnzeige.asp";
+  endpunkt: "portrait.asp" | "TabAnzeige.asp" | "Portrait-Zeitreihe.asp";
   titel: string;
   thema: string;
   /** Regionalansicht (portrait.asp): gültige Regionen; null = keine. */
   regionen: Record<string, string> | null;
   tags: string[];
   url_muster: string;
+  /** Der jeweils andere Endpunkt (TabAnzeige vs. Portrait-Zeitreihe), wenn
+   * die Anreicherung zwischen beiden gewählt hat oder der Katalog die
+   * Tabelle via PTZ verlinkt; sonst null (spec alternative_url_pattern). */
+  url_muster_alternativ?: string | null;
   /** Handgepflegt (Status/Prüfdatum liegen außerhalb der Spec). */
   zuletzt_geprueft: string;
   status: "aktiv" | "inaktiv";
@@ -119,6 +124,10 @@ export interface TableDescriptor {
   theme: string | null;
   tags: string[] | null;
   url_pattern: string;
+  /** Portrait-Zeitreihe-URL, wenn der Katalog die Tabelle via PTZ verlinkt
+   * (url_pattern ist die konstruierte TabAnzeige-URL als Default-Endpunkt);
+   * sonst null (spec alternative_url_pattern). */
+  alternative_url_pattern: string | null;
   regions: Record<string, string> | null;
 }
 
@@ -127,6 +136,5 @@ export interface Catalogue {
   sources: string[];
   table_ids: Set<string>;
   descriptors: TableDescriptor[];
-  skipped: string[]; // nur über nicht unterstützte Endpunkt-Klassen erreichbare Tabellen
   failedPages: string[]; // beim Scan nicht erreichbare Katalogseiten (Diagnose „verschwindender“ Einträge)
 }

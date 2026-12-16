@@ -195,6 +195,18 @@ zeigt die ganze Reihe und hat kein `zeitraum`-Feld.
   alle Kreise als Querschnitt zur gewählten Zeit). Eine angegebene, aber
   leere Region ist ein Fehler (kein stiller Rückfall auf die sachliche
   Ansicht).
+- **PTZ-Endpunkt (Delta 4b):** Einträge mit `endpunkt:
+  "Portrait-Zeitreihe.asp"` werden über ihre PTZ-URL bedient (die
+  `register:anreichern`-Endpunkt-Probe hat diesen je Tabelle empirisch
+  gewählt). Die PTZ-Seite zeigt die Gesamtreihe ohne Zeitwahl-Formular —
+  `zeitwahl.modus` ist `keine`, `jahr`/`monat`/`vierteljahr` werden
+  ehrlich abgelehnt (sprechender Fehler, kein Abruf). Die nicht gewählte
+  URL steht in `url_muster_alternativ`.
+- **Klassifikation bei Stichtags-Rastern:** Köpfe mit Vollsdatum-Zellen
+  (z. B. „3. Mai 2008“) sind Perioden, keine Merkmals-Spalten — solche
+  Seiten bleiben ehrlich `unbekannt`/`nicht_unterstuetzt` mit Extrakt
+  statt einer erfundenen Region-Dimension (`@invariant
+  HonestClassification`, Fall zr000501 via PTZ).
 - **Regionalansicht mit Jahreswahl (Delta 3):** `region` + `jahr` ruft die
   Zeitreihe des Jahres ab (Seitenparameter `AnzeigeJahr`) — nur bei
   `regional_jahrwahl: true` (sonst sprechender Fehler), `jahr` muss in
@@ -266,8 +278,8 @@ Keine Argumente. Konfiguration über `src/config.ts` bzw. Env:
   „verschwindende“ Einträge: eine nicht erreichbare Blattseite lässt ihre
   Tabellen im Bericht als verschwunden erscheinen, obwohl sie existieren).
 - Bericht: Quellen (Anzahl Katalogseiten), **geprüft / hinzugefügt /
-  verschwunden** (IDs), übersprungene Tabellen (nicht unterstützter
-  Endpunkt `Portrait-Zeitreihe.asp`).
+  verschwunden** (IDs) sowie Anzahl neuer Einträge mit PTZ-Alternative
+  (Endpunkt-Probe via `register:anreichern` ausstehend).
 - Exit 0; Exit 1 bei gescheitertem Scan (Register bleibt unangetastet).
 
 ### Besonderheiten
@@ -275,11 +287,19 @@ Keine Argumente. Konfiguration über `src/config.ts` bzw. Env:
 - Bestehende Einträge werden **nur** in Titel/Thema/Tags/`zuletzt_geprueft`
   aufgefrischt — und nur, wo der Scan einen Wert kennt; der handgepflegte
   Endpunkt, das URL-Muster (z. B. gebietsabhängige portrait-URLs) und die
-  Regionen bleiben erhalten.
+  Regionen bleiben erhalten. Fehlt einem bestehenden Eintrag die
+  `url_muster_alternativ`, trägt der Scan sie nach (wo der Katalog eine
+  PTZ-Verlinkung kennt).
 - **Neue Einträge** bekommen Endpunkt `TabAnzeige.asp`, leere Tags, `regionen:
   null`, `status: "aktiv"`, `hat_portrait: false` (bis ein
   `register:anreichern`-Lauf die Regionalansicht prüft); Regionen/Tags sind
   aus dem Katalog nicht extrahierbar (hand nachzupflegen).
+- **PTZ-verlinkte Tabellen (Delta 4b):** Über `Portrait-Zeitreihe.asp`
+  gelinkte Tabellen werden nicht mehr übersprungen. `url_muster` ist die
+  konstruierte TabAnzeige-URL (Default-Endpunkt — dort existiert das
+  Zeitwahl-Formular), die verlinkte PTZ-URL steht in
+  `url_muster_alternativ` für die Endpunkt-Probe der Anreicherung
+  (`@guarantee HonestEndpointChoice`).
 - **Verschwundene** Einträge (nicht im Katalog gefunden) bleiben unverändert
   im Register und werden nur berichtet — Entfernen bleibt manuell.
 - **Auto-Commit:** geänderte register.json wird mit sprechender Message
@@ -299,10 +319,13 @@ Keine Argumente. Konfiguration über `src/config.ts` bzw. Env:
 
 Reichert `register.json` mit empirisch gescannten Daten an: je Tabelle die
 **Zeitwahl** der sachlichen Ansicht (Options-Codes + markierter Default aus
-der TabAnzeige-Seite) und die **Portrait-Verfügbarkeit** (Datenzeilen der
-`portrait.asp`-Ansicht, Seiten-Marker `ListeJahre`). Beides wird je Tabelle
-gescannt — nie aus Tabellen-Präfixen abgeleitet (siehe
-`verifikation-zeitwahl-tabellenpraefixe.md`, `verifikation-portrait-ansichten.md`).
+der TabAnzeige-Seite), die **Portrait-Verfügbarkeit** (Datenzeilen der
+`portrait.asp`-Ansicht, Seiten-Marker `ListeJahre`) und — seit Delta 4b —
+die **Endpunkt-Wahl** zwischen TabAnzeige und Portrait-Zeitreihe für Einträge
+mit `url_muster_alternativ`. Alles wird je Tabelle gescannt — nie aus
+Tabellen-Präfixen abgeleitet (siehe
+`verifikation-zeitwahl-tabellenpraefixe.md`, `verifikation-portrait-ansichten.md`,
+`verifikation-portrait-zeitreihe.md`).
 
 ### Input
 
@@ -320,6 +343,16 @@ sachliche Ansicht (`url_muster`) und die Regionalansicht
   Abruf `AnzeigeJahr=<neuestes ListeJahr>` (Region 67); konfektionierbar
   und wirklich das gewählte Jahr → `regional_jahrwahl: true`
   (22/337: ausschließlich km 19/20 — Ausnahme km000662 — und kv 3/3).
+- **Endpunkt-Probe (Delta 4b, `@guarantee HonestEndpointChoice`):** Einträge
+  mit `url_muster_alternativ` werden auf **beiden** Endpunkten abgerufen
+  und geparst; gedient wird vom ehrlicher konfektionierenden: `status ok`
+  schlägt `nicht_unterstuetzt`, unter zwei `ok` gewinnt die vollständigere
+  Konfektion (mehr Zeilen); Gleichstand oder zwei Fehlschläge dienen dem
+  TabAnzeige-Default. Bei PTZ-Sieg: `endpunkt: "Portrait-Zeitreihe.asp"`,
+  URLs getauscht (die nicht gewählte bleibt in `url_muster_alternativ`),
+  `zeitwahl` von der gewählten Seite (PTZ: `modus: "keine"`, kein
+  Zeitwahl-Formular). Die Wahl ist je Tabelle empirisch, nie per Präfix,
+  und selbstkorrigierend (verschlechtert die PTZ-Seite, wird zurückgewählt).
 - Bei Portrait-Tabellen ohne eigene Regionen-Map wird die empirische
   Kreis-Map gesetzt (TLS-Nummerierung 51–56 kreisfreie Städte, 61–77
   Landkreise, 90 Thüringen — per Wertabgleich gesichert, **nicht** die

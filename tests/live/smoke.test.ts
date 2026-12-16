@@ -3,6 +3,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TableCache } from "../../src/cache.js";
+import { fetchPage } from "../../src/http.js";
+import { parseTablePage } from "../../src/parser.js";
 import { loadRegister } from "../../src/register.js";
 import { tabelleAbrufen } from "../../src/tools.js";
 import type { TableDataJson } from "../../src/types.js";
@@ -68,5 +70,27 @@ describe("Live-Smoke gegen statistik.thueringen.de", () => {
     expect(summe).toBeDefined();
     expect(wert(summe!, "insgesamt Anzahl")).toBe(3267);
     expect(daten.quelle).toContain("tabelle=mr000701&zeit=2023%7C%7Cmm");
+  }, 120_000);
+
+  it("Delta 4b: Portrait-Zeitreihe-Endpunkt live — zr001301 konfektioniert (30 Jahre), zr000501 ehrlich unbekannt", async () => {
+    // Live-Nachweis der Endpunkt-Klasse portrait_zeitreihe (Regel-4-Guard und
+    // PTZ-Konfektion gegen die echte Quelle; Rangfolge siehe
+    // verifikation-portrait-zeitreihe.md).
+    const base = "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=";
+    const gut = await fetchPage(base + "zr001301");
+    if (!gut.ok) throw new Error("PTZ zr001301 nicht erreichbar: " + gut.reason);
+    const pGut = parseTablePage(gut.page);
+    expect(pGut!.typ).toBe("zeitreihe");
+    expect(pGut!.status).toBe("ok");
+    expect(pGut!.zeilen).toHaveLength(30);
+    expect(pGut!.zeilen![0].dimensionen["zeitraum"]).toBe("1994");
+
+    const schlecht = await fetchPage(base + "zr000501");
+    if (!schlecht.ok) throw new Error("PTZ zr000501 nicht erreichbar: " + schlecht.reason);
+    const pSchlecht = parseTablePage(schlecht.page);
+    // Stichtags-Raster: ehrlich unbekannt, KEINE querschnitt-Fehlkonfektion.
+    expect(pSchlecht!.typ).toBe("unbekannt");
+    expect(pSchlecht!.status).toBe("nicht_unterstuetzt");
+    expect(JSON.stringify(pSchlecht!.zeilen)).not.toContain("Milchkühe");
   }, 120_000);
 });

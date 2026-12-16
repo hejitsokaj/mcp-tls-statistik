@@ -162,11 +162,13 @@ Auto-Commit bei Änderung. Details: TOOLS.md.
    gescheiterter Scan lässt das Register unangetastet.
 
 Grenzen des Scans (bewusst, siehe „URL-Verifikation“): Die „Regionale Suche“
-füllt ihre Tabellenlisten per JavaScript — statisch nicht scrapebar. Tabellen,
-die nur über `Portrait-Zeitreihe.asp` erreichbar sind, werden übersprungen
-und im Bericht aufgeführt. Regionen und Tags automatisch gefundener Einträge
-sind aus dem Katalog nicht extrahierbar und bleiben leer (handgepflegtes
-Register).
+füllt ihre Tabellenlisten per JavaScript — statisch nicht scrapebar. Über
+`Portrait-Zeitreihe.asp` verlinkte Tabellen werden seit Delta 4b aufgenommen
+(`url_muster` = konstruierte TabAnzeige-URL als Default, PTZ-URL in
+`url_muster_alternativ`; die Endpunkt-Probe von `register:anreichern` wählt
+je Tabelle den ehrlicher konfektionierenden Endpunkt). Regionen und Tags
+automatisch gefundener Einträge sind aus dem Katalog nicht extrahierbar und
+bleiben leer (handgepflegtes Register).
 
 ## URL-Verifikation (Ergebnis der Vorprüfung vom 2026-12-14)
 
@@ -189,9 +191,14 @@ Briefs als Arbeitsgrundlage, nicht als gegeben). Ergebnisse:
   Spaltenbeschriftung. `.` ist ein gesperrter Wert (z. B. zr000101, 1950,
   Einwohner je km²).
 - **Abweichung C:** `Portrait-Zeitreihe.asp?tabelle={id}||` — landesweite
-  Zeitreihen-Seiten, verlinkt aus „Kürzlich bereitgestellte Daten“. Im
-  Prototyp nicht unterstützt (weder Register-Endpunkt noch Parser-Fall);
-  der Update-Befehl überspringt und berichtet solche Tabellen.
+  Zeitreihen-Seiten, verlinkt aus „Kürzlich bereitgestellte Daten“ (und den
+  Themen-Katalogen). Seit Delta 4b integriert (dritte Endpunkt-Klasse
+  `portrait_zeitreihe`): gleiche Tabelle, anderes Rendering — pro Tabelle
+  entscheidet die `register:anreichern`-Endpunkt-Probe empirisch, welcher
+  Endpunkt ehrlicher konfektioniert (`ok` > `nicht_unterstuetzt`, mehr
+  Zeilen; Gleichstand → TabAnzeige-Default). PTZ-Seiten tragen kein
+  Zeitwahl-Formular (`zeitwahl.modus: "keine"`). Siehe
+  `verifikation-portrait-zeitreihe.md`.
 
 **Katalog und Navigation:**
 

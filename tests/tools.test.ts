@@ -63,6 +63,20 @@ const entries: RegisterEntry[] = [
     zeitwahl: { modus: "jahr", default: "2018||z2", codes: ["2018||z2"] },
   },
   {
+    tabelle_id: "zr001301",
+    endpunkt: "Portrait-Zeitreihe.asp",
+    titel: "Theater (Delta 4b: via Portrait-Zeitreihe gewählt)",
+    thema: "Kultur",
+    regionen: null,
+    tags: ["Theater"],
+    url_muster: "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001301",
+    url_muster_alternativ: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001301",
+    zuletzt_geprueft: "2026-12-18",
+    status: "aktiv",
+    regional_jahrwahl: false,
+    zeitwahl: { modus: "keine", default: null, codes: [] },
+  },
+  {
     tabelle_id: "kr000618",
     endpunkt: "TabAnzeige.asp",
     titel: "Energie- und Wasserversorgung, Beschäftigte/Arbeitsstunden nach Kreisen",
@@ -787,5 +801,47 @@ describe("tabelle_abrufen", () => {
       expect(r.fehler).toContain('"status":"fehler"'); // JSON-Body mit typ/status
       expect(r.fehler).toContain('"typ":"unbekannt"');
     }
+  });
+});
+
+describe("Delta 4b: PTZ-Endpunkt (Portrait-Zeitreihe.asp) im Abruf", () => {
+  const PTZ_URL = "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001301";
+  let cache: TableCache;
+  beforeEach(() => {
+    cache = new TableCache();
+  });
+
+  it("tabelle_abrufen bedient einen PTZ-gewählten Eintrag: zeitreihe/ok, 30 Jahre 1994–2023", async () => {
+    // obligation: rule-success.FetchLive
+    // obligation: surface-guarantee.ServedTable.HonestTypes
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "zr001301",
+      fetch: fixtureTransport({ [PTZ_URL]: "zr001301_ptz.html" }),
+    });
+    if (!r.ok) throw new Error(r.fehler);
+    expect(r.daten.typ).toBe("zeitreihe");
+    expect(r.daten.status).toBe("ok");
+    expect(r.daten.quelle).toBe(PTZ_URL);
+    expect(r.daten.zeilen).toHaveLength(30);
+    expect(r.daten.zeilen![0].dimensionen["zeitraum"]).toBe("1994");
+    expect(r.daten.zeilen!.at(-1)!.dimensionen["zeitraum"]).toBe("2023");
+  });
+
+  it("PTZ-Eintrag (modus keine): jahr-Wahl wird ehrlich abgelehnt, kein stiller Abruf", async () => {
+    // obligation: rule-failure.FetchLive.5 (zeitwahl_accepts, modus keine)
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
+    const calls: { count: number } = { count: 0 };
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "zr001301",
+      jahr: 2023,
+      fetch: fixtureTransport({ [PTZ_URL]: "zr001301_ptz.html" }, calls),
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.fehler).toContain("bietet keine Zeitwahl");
+    expect(calls.count).toBe(0); // Validierung schlägt vor dem Abruf fehl
   });
 });

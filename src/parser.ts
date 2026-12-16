@@ -78,6 +78,22 @@ export function isSummenLabel(raw: string): boolean {
   return /^\s*(insgesamt|summe|zusammen|gesamt)\b/i.test(raw);
 }
 
+/**
+ * Vollsdatum-Zelle (HonestClassification Regel 4-Guard): Kopfzellen wie
+ * „3. Mai 2008“ / „3. Nov 2008“ / „03.05.2008“ sind Stichtags-Perioden,
+ * aber keine isTimeKey-Zeitschlüssel. Eine erste Spalte mit Textwerten
+ * (Merkmalen wie „Milchkühe“) darf deshalb nie als querschnitt-Region
+ * gelesen werden (zr000501 via Portrait-Zeitreihe: Fehlkonfektion mit
+ * region „Milchkühe“) — solche Seiten sind ehrlich unbekannt.
+ */
+export function isDateCell(raw: string): boolean {
+  const t = raw.replace(/ /g, " ").trim();
+  return (
+    /^\d{1,2}\.\s*(januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|jan|feb|mär|apr|jun|jul|aug|sep|okt|nov|dez)\.?\s*\d{4}$/i.test(t) ||
+    /^\d{1,2}\.\s*\d{1,2}\.\s*\d{4}$/.test(t)
+  );
+}
+
 /** Zeiträume normalisieren; Schuljahre wie „1994/95" bleiben String. */
 export function normalizePeriod(raw: string): string {
   const t = raw.replace(/\u00a0/g, " ").trim().replace(/^Schuljahr\s+/i, "");
@@ -210,6 +226,7 @@ interface TableStructure {
   headTrs: Set<Element>;
   headTimeCells: string[]; // Zeitschlüssel-Zellen in Kopfzeilen
   headValueCells: { text: string; isSum: boolean }[]; // Zeit- ODER Summen-Zellen, in Dokumentordnung (transponiert: Perioden + Summenspalten)
+  headDateCells: number; // Vollsdatum-Zellen („3. Mai 2008“) — Regel-4-Guard (HonestClassification)
   headHasNumberFormat: boolean;
   blockLabelRows: { tr: Element | null; label: string }[];
   dataRows: BodyRow[]; // Zeilen mit Zahlen in Wertspalten
@@ -225,6 +242,7 @@ function analyze($table: cheerio.Cheerio<Element>, $: CheerioAPI): TableStructur
   const headTimeCells: string[] = [];
   const headValueCells: { text: string; isSum: boolean }[] = [];
   let headHasNumberFormat = false;
+  let headDateCells = 0;
   for (const tr of headTrs) {
     $(tr).children("th,td").each((_, cell) => {
       if (isHidden(cell as Element)) return;
@@ -232,6 +250,7 @@ function analyze($table: cheerio.Cheerio<Element>, $: CheerioAPI): TableStructur
       if (isTimeKey(t)) headTimeCells.push(t);
       if (isTimeKey(t) || isSummenLabel(t)) headValueCells.push({ text: t, isSum: !isTimeKey(t) });
       if (isNumberFormat(t)) headHasNumberFormat = true;
+      if (isDateCell(t)) headDateCells++;
     });
   }
 
@@ -263,6 +282,7 @@ function analyze($table: cheerio.Cheerio<Element>, $: CheerioAPI): TableStructur
     headTimeCells,
     headValueCells,
     headHasNumberFormat,
+    headDateCells,
     blockLabelRows,
     dataRows,
     allLabelableRows: candidates,
@@ -320,12 +340,16 @@ export function classify(s: TableStructure): TableType {
   if (col0TimeKeys.length >= 2 && !col0Unique && s.blockLabelRows.length > 0) return "blocktabelle";
 
   // Regel 4: keine Zeitschlüssel, aber Textwerte (Regionen/Gemeinden) in der ersten Spalte, Kopf mit Merkmalen.
+  // Guard (HonestClassification): Vollsdatum-Zellen im Kopf („3. Mai 2008“,
+  // Stichtagsraster wie zr000501) sind Perioden, keine Merkmals-Spalten —
+  // eine Region-Konfektion würde Dimensionen erfinden („region: Milchkühe“).
   const col0TextValues = col0Texts.filter((t) => /\p{L}/u.test(t));
   if (
     col0TimeKeys.length === 0 &&
     col0TextValues.length >= 2 &&
     col0TextValues.length === col0Texts.length &&
-    s.labels.length >= 2
+    s.labels.length >= 2 &&
+    s.headDateCells < 2
   ) {
     return "querschnitt";
   }

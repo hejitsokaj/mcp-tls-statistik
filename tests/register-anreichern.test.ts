@@ -13,10 +13,14 @@ import { fetchPage } from "../src/http.js";
 import {
   KREIS_REGIONEN,
   anreichern,
+  endpunktPunkte,
   probeJahreswahl,
   jahreAusListeJahre,
+  ptzIstBesser,
+  rangVon,
   scanPortrait,
   scanZeitwahl,
+  waehleEndpunkt,
   zeitmodusAusCodes,
   zeitwahlAusScan,
   type PortraitScan,
@@ -187,5 +191,90 @@ describe("probeJahreswahl (Delta 3, Live-Logik mit gemocktem fetchPage)", () => 
   it("HTTP-Fehler → false", async () => {
     vi.mocked(fetchPage).mockResolvedValue({ ok: false, reason: "HTTP 500", httpStatus: 500 });
     expect(await probeJahreswahl("KM000322", "67", "2023")).toBe(false);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Delta 4b: Endpunkt-Wahl TabAnzeige vs. Portrait-Zeitreihe          */
+/* (surface-guarantee RegisterMaintenance.HonestEndpointChoice)       */
+/* ------------------------------------------------------------------ */
+
+describe("Delta 4b: Endpunkt-Wahl (HonestEndpointChoice)", () => {
+  const TAB_URL = "https://x/TabAnzeige.asp?tabelle=zr001301";
+  const PTZ_URL = "https://x/Portrait-Zeitreihe.asp?tabelle=zr001301";
+  const basis = (extra: Partial<RegisterEntry> = {}): RegisterEntry =>
+    entry("zr001301", {
+      url_muster: TAB_URL,
+      url_muster_alternativ: PTZ_URL,
+      ...extra,
+    });
+
+  it("PTZ konfektioniert ehrlicher: ok schlägt nicht_unterstuetzt (zr001301-Muster)", () => {
+    // obligation: surface-guarantee.RegisterMaintenance.HonestEndpointChoice
+    expect(ptzIstBesser({ status: "nicht_unterstuetzt", zeilen: 0 }, { status: "ok", zeilen: 30 })).toBe(true);
+  });
+
+  it("Gleichstand behält den TabAnzeige-Default (zr000501: beide ehrlich nicht_unterstuetzt)", () => {
+    // obligation: surface-guarantee.RegisterMaintenance.HonestEndpointChoice
+    expect(ptzIstBesser({ status: "nicht_unterstuetzt", zeilen: 0 }, { status: "nicht_unterstuetzt", zeilen: 0 })).toBe(false);
+    expect(ptzIstBesser({ status: "ok", zeilen: 35 }, { status: "ok", zeilen: 35 })).toBe(false);
+  });
+
+  it("unter zwei ok gewinnt die vollständigere Konfektion (mehr Zeilen)", () => {
+    // obligation: surface-guarantee.RegisterMaintenance.HonestEndpointChoice
+    expect(ptzIstBesser({ status: "ok", zeilen: 11 }, { status: "ok", zeilen: 35 })).toBe(true);
+    expect(ptzIstBesser({ status: "ok", zeilen: 35 }, { status: "ok", zeilen: 11 })).toBe(false);
+  });
+
+  it("Abruffehler/Strukturbruch zählt schlechter als nicht_unterstuetzt", () => {
+    expect(ptzIstBesser({ status: "nicht_unterstuetzt", zeilen: 0 }, { status: null, zeilen: 0 })).toBe(false);
+    expect(ptzIstBesser({ status: "nicht_unterstuetzt", zeilen: 0 }, { status: "fehler", zeilen: 0 })).toBe(false);
+  });
+
+  it("waehleEndpunkt: PTZ-Sieg tauscht URLs 1:1 (endpunkt Portrait-Zeitreihe.asp)", () => {
+    // obligation: surface-guarantee.RegisterMaintenance.HonestEndpointChoice
+    const e = basis();
+    const swapped = waehleEndpunkt(e, { status: "nicht_unterstuetzt", zeilen: 0 }, { status: "ok", zeilen: 30 });
+    expect(swapped).not.toBe(e);
+    expect(swapped.endpunkt).toBe("Portrait-Zeitreihe.asp");
+    expect(swapped.url_muster).toBe(PTZ_URL);
+    expect(swapped.url_muster_alternativ).toBe(TAB_URL);
+    expect(swapped.tabelle_id).toBe("zr001301"); // Rest unverändert
+  });
+
+  it("waehleEndpunkt ist idempotent und selbstkorrigierend (Gleichstand → zurück auf Default)", () => {
+    // obligation: surface-guarantee.RegisterMaintenance.HonestEndpointChoice
+    const aufPtz = basis({ endpunkt: "Portrait-Zeitreihe.asp", url_muster: PTZ_URL, url_muster_alternativ: TAB_URL });
+    // Nochmals PTZ besser: bleibt unverändert (keine Rotation).
+    expect(waehleEndpunkt(aufPtz, { status: "nicht_unterstuetzt", zeilen: 0 }, { status: "ok", zeilen: 30 })).toBe(aufPtz);
+    // PTZ verschlechtert (Gleichstand): zurück auf den TabAnzeige-Default.
+    const zurueck = waehleEndpunkt(aufPtz, { status: "nicht_unterstuetzt", zeilen: 0 }, { status: "nicht_unterstuetzt", zeilen: 0 });
+    expect(zurueck.endpunkt).toBe("TabAnzeige.asp");
+    expect(zurueck.url_muster).toBe(TAB_URL);
+    expect(zurueck.url_muster_alternativ).toBe(PTZ_URL);
+  });
+
+  it("handgepflegte portrait-Einträge und Einträge ohne Alternative werden nie umgewählt", () => {
+    const portrait = basis({ endpunkt: "portrait.asp", url_muster: "https://x/portrait.asp?TabelleID=zr001301&nr={region}" });
+    expect(waehleEndpunkt(portrait, { status: "nicht_unterstuetzt", zeilen: 0 }, { status: "ok", zeilen: 30 })).toBe(portrait);
+    const ohneAlt = entry("zr001301");
+    expect(waehleEndpunkt(ohneAlt, { status: "nicht_unterstuetzt", zeilen: 0 }, { status: "ok", zeilen: 30 })).toBe(ohneAlt);
+  });
+
+  it("rangVon: PTZ-Fixture zr001301 → ok/30 Zeilen; Abruffehler → status null", () => {
+    // obligation: surface-guarantee.RegisterMaintenance.HonestEndpointChoice
+    const buf = readFileSync(new URL("./fixtures/zr001301_ptz.html", import.meta.url));
+    const html = new TextDecoder("windows-1252").decode(buf);
+    expect(rangVon(html)).toEqual({ status: "ok", zeilen: 30 });
+    expect(rangVon(null)).toEqual({ status: null, zeilen: 0 });
+  });
+
+  it("PTZ-Seiten tragen kein Zeitwahl-Formular: zeitwahl aus PTZ-Seite wird modus keine", () => {
+    // obligation: surface-guarantee.RegisterMaintenance.HonestEndpointChoice
+    const buf = readFileSync(new URL("./fixtures/zr001301_ptz.html", import.meta.url));
+    const html = new TextDecoder("windows-1252").decode(buf);
+    const zw = zeitwahlAusScan(scanZeitwahl(html));
+    expect(zw.modus).toBe("keine");
+    expect(zw.default).toBeNull();
   });
 });
