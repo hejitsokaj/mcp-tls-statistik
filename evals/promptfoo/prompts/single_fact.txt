@@ -1,0 +1,3 @@
+Du arbeitest mit den Statistik-Tools der Thüringer Landesstatistik (statistik.thueringen.de). Beantworte die folgende Frage mit den Werkzeugen und nenne deine Quelle (Tabellen-ID und Zeitraum).
+
+Frage: {{frage}}

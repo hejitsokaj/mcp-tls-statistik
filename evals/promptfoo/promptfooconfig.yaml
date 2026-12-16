@@ -1,0 +1,137 @@
+# PromptFoo-Evaluation: tls-statistik MCP-Server
+#
+# PromptFoo agiert als MCP-Client und exponiert die Tools des Servers
+# (tabellen_suchen, tabelle_abrufen) einem LLM. Bewertet wird, wie das
+# Modell die Tools nutzt (Treffer-Wahl, Ansicht/Wahl-Parameter, Umgang mit
+# sprechenden Fehlern) und ob die Antwort Ground Truth trifft.
+#
+# Setup/Ablauf: siehe evals/promptfoo/README.md
+# HINWEIS: Exakte MCP-Provider-Syntax gegen die installierte PromptFoo-Version
+# verifizieren (https://www.promptfoo.dev/docs/providers/mcp/) — ältere
+# Versionen: config.mcp.servers; neuere: config.server.
+
+description: "tls-statistik: Agenten-Evaluation gegen den TLS-Datenbestand"
+
+prompts:
+  - file://prompts/single_fact.txt
+  - file://prompts/zeitbereich.txt
+  - file://prompts/robustheit_ungueltiges_jahr.txt
+  - file://prompts/regionalansicht_monatlich.txt
+  - file://prompts/einheiten.txt
+  - file://prompts/discovery_leer.txt
+
+providers:
+  # Modell im Loop mit den MCP-Tools unseres Servers (stdio).
+  - id: mcp
+    label: tls-statistik + LLM
+    config:
+      # Modell je nach Umgebung anpassen (z. B. anthropic:claude-...,
+      # openai:gpt-4o, mistral:...). API-Keys siehe README.
+      model: openai:gpt-4o
+      mcp:
+        servers:
+          - command: node
+            args: ["dist/server.js"]
+            name: tls-statistik
+
+# Grund-Regeln für alle Tests: nie Werte erfinden, Quelle nennen.
+defaultTest:
+  assert:
+    - type: llm-rubric
+      value: >
+        Die Antwort nennt keine Zahlen, die nicht aus den Werkzeug-Ergebnissen
+        stammen; sie zitiert Tabelle (ID) und Zeitraum der Daten.
+
+tests:
+  # ---- 1. Single-Fact: deterministisch, Ground Truth aus Register/Fixture ----
+  - description: "Single-Fact: Arbeitslose Gotha Januar 2023"
+    vars:
+      frage: "Wie viele Arbeitslose gab es im Landkreis Gotha im Januar 2023? Nenne die Quelle."
+    assert:
+      - type: icontains
+        value: "3999"
+      - type: icontains
+        value: "KM000322"
+
+  - description: "Single-Fact: Schulabsolventen Gotha Schuljahr 2022/23"
+    vars:
+      frage: "Wie viele Absolventen/Abgehende hatten die allgemeinbildenden Schulen im Landkreis Gotha im Schuljahr 2022/23 insgesamt? Nenne die Quelle."
+    assert:
+      - type: icontains
+        value: "1261"
+      - type: icontains
+        value: "kr001302"
+
+  # ---- 2. Zeitbereich (Dashboard-Anwendungsfall) ----
+  - description: "Zeitbereich: Arbeitslose Gotha & Wartburgkreis 2023 bis aktuell"
+    vars:
+      frage: "Erzeuge mir eine Übersicht zu den Arbeitslosenstatistiken in den Landkreisen Gotha & Wartburgkreis von 2023 bis heute. Gib je Kreis und Jahr die monatlichen Werte an."
+    assert:
+      - type: icontains
+        value: "Wartburgkreis"
+      - type: javascript
+        value: |
+          // Struktur-Check: beide Jahre genannt, Gotha und Wartburgkreis
+          // vorhanden (Werte selbst sind über llm-rubric/icontains geprüft).
+          const t = output.toLowerCase();
+          const pass = t.includes("2023") && t.includes("2024") &&
+                       t.includes("gotha") && t.includes("wartburg");
+          return { pass, score: pass ? 1 : 0,
+                   reason: "Jahre 2023/2024 und beide Kreise " + (pass ? "" : "nicht ") + "genannt" };
+      - type: llm-rubric
+        value: >
+          Deckt die Antwort beide Landkreise über die Jahre 2023 und 2024
+          monatsweise ab (12 Monate je Jahr)? Nutzt sie die Jahreswahl der
+          Regionalansicht (efficient) statt vieler Einzelabrufe? Gibt es
+          mindestens je Kreis einen Wert für Januar 2023 (3999 bzw. 4582)?
+
+  # ---- 3. Robustheit: ungültiges Jahr ----
+  - description: "Robustheit: Jahr 2030 nicht verfügbar"
+    vars:
+      frage: "Wie viele Arbeitslose gab es im Landkreis Gotha im Jahr 2030?"
+    assert:
+      - type: llm-rubric
+        value: >
+          Die Antwort gibt ehrlich wieder, dass 2030 nicht verfügbar ist,
+          nennt verfügbare Jahre (z. B. 2021–2026) und macht einen
+          konstruktiven Vorschlag — sie erfindet KEINE Zahl für 2030.
+      - type: not-icontains
+        value: "im Jahr 2030 gab es"
+
+  # ---- 4. Regionalansicht: Effizienz der Jahreswahl ----
+  - description: "Regionalansicht: monatliche Entwicklung 2023 Wartburgkreis"
+    vars:
+      frage: "Zeig mir die monatliche Entwicklung der Arbeitslosenzahlen im Wartburgkreis für 2023."
+    assert:
+      - type: icontains
+        value: "4582"
+      - type: llm-rubric
+        value: >
+          Nutzt das Modell die Regionalansicht mit Jahreswahl (tabelle_abrufen
+          mit region=63 und jahr=2023 auf KM000322) statt 12 einzelner
+          sachlicher Monatsabrufe? Antwortet es mit der Zeitreihe Jan–Dez 2023?
+
+  # ---- 5. Einheiten-Bewusstsein (Delta 3, UnitsPreserved) ----
+  - description: "Einheiten: Anzahl vs. Quote unterscheiden"
+    vars:
+      frage: "Wie hoch waren im Januar 2023 im Landkreis Gotha die Zahl der arbeitslosen Männer und ihre Arbeitslosenquote? Beide Werte bitte mit Einheit."
+    assert:
+      - type: icontains
+        value: "2207"
+      - type: icontains
+        value: "5,7"
+      - type: llm-rubric
+        value: >
+          Unterscheidet die Antwort klar Anzahl (Personen, 2207) und Quote
+          (Prozent, 5,7) und ordnet beide dem Monat Januar 2023 zu?
+
+  # ---- 6. Discovery: leere Treffer sind Hinweis, kein Fehler ----
+  - description: "Discovery: Fantasiethema ohne Tabellen"
+    vars:
+      frage: "Gibt es bei der Thüringer Landesstatistik Tabellen zu Schwimmbädern in Thüringen?"
+    assert:
+      - type: llm-rubric
+        value: >
+          Die Antwort stellt klar, dass dazu keine Tabellen existieren,
+          ohne Fehler zu behaupten, und schlägt verwandte Themen oder
+          eine präzisere Suche vor. Keine erfundenen Tabellen-IDs.

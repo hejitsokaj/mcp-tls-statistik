@@ -60,6 +60,24 @@
 
 ## Protokoll
 
+### 2026-12-17 — PromptFoo-Evaluationsgeruest (evals/promptfoo/) angelegt
+- Nutzervorgabe: Evaluation an konkreten Beispielen mit PromptFoo (noch
+  nicht aufgesetzt). Geruest: Provider = PromptFoo als MCP-Client
+  (dist/server.js via stdio) + konfigurierbares LLM mit Tool-Zugriff;
+  6 Szenario-Klassen (Single-Fact, Zeitbereich/Dashboard, Robustheit
+  ungültiges Jahr, Regionalansicht-Effizienz, Einheiten, Discovery).
+- Assertions: Fakten deterministisch aus verifizierten Werten (Gotha
+  Jan 2023 = 3999/2207/5,7 %, Wartburg 4582, kr001302 = 1261) via
+  icontains/javascript; Prozessqualität (Quelle, Zeitraum, Effizienz der
+  Abrufstrategie, ehrlicher Umgang mit Fehlern) via llm-rubric.
+- Volatilität: Assertions nur auf abgeschlossene Zeiträume (bis Dez 2024);
+  fuer "aktuell" nur Strukturpruefung. Eval nicht waehrend
+  register:anreichern laufen lassen (Register-Stand pinnen).
+- Offen beim Aufsetzen: exakte MCP-Provider-Syntax gegen die installierte
+  PromptFoo-Version verifizieren; Tool-Call-Anzahl als eigene Metrik
+  (Transkript des MCP-Providers) statt nur llm-rubric; Modellvergleich
+  (Effizienzklassen 2/6 als Diskriminator).
+
 ### 2026-12-17 — Delta 3 „Regionalansicht mit Jahreswahl, Region-Filter, Einheiten“ umgesetzt
 - Nutzervorgabe: alle drei Bausteine aus der Effizienz-Analyse + URL-Hinweis
   (daten=monat&AnzeigeJahr=2024). Verifikation → `verifikation-regional-jahreswahl.md`.
