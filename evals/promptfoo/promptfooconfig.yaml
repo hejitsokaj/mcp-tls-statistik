@@ -45,6 +45,7 @@ defaultTest:
 tests:
   # ---- 1. Single-Fact: deterministisch, Ground Truth aus Register/Fixture ----
   - description: "Single-Fact: Arbeitslose Gotha Januar 2023"
+    prompts: [file://prompts/single_fact.txt]
     vars:
       frage: "Wie viele Arbeitslose gab es im Landkreis Gotha im Januar 2023? Nenne die Quelle."
     assert:
@@ -54,6 +55,7 @@ tests:
         value: "KM000322"
 
   - description: "Single-Fact: Schulabsolventen Gotha Schuljahr 2022/23"
+    prompts: [file://prompts/single_fact.txt]
     vars:
       frage: "Wie viele Absolventen/Abgehende hatten die allgemeinbildenden Schulen im Landkreis Gotha im Schuljahr 2022/23 insgesamt? Nenne die Quelle."
     assert:
@@ -64,6 +66,7 @@ tests:
 
   # ---- 2. Zeitbereich (Dashboard-Anwendungsfall) ----
   - description: "Zeitbereich: Arbeitslose Gotha & Wartburgkreis 2023 bis aktuell"
+    prompts: [file://prompts/zeitbereich.txt]
     vars:
       frage: "Erzeuge mir eine Übersicht zu den Arbeitslosenstatistiken in den Landkreisen Gotha & Wartburgkreis von 2023 bis heute. Gib je Kreis und Jahr die monatlichen Werte an."
     assert:
@@ -87,6 +90,7 @@ tests:
 
   # ---- 3. Robustheit: ungültiges Jahr ----
   - description: "Robustheit: Jahr 2030 nicht verfügbar"
+    prompts: [file://prompts/robustheit_ungueltiges_jahr.txt]
     vars:
       frage: "Wie viele Arbeitslose gab es im Landkreis Gotha im Jahr 2030?"
     assert:
@@ -100,6 +104,7 @@ tests:
 
   # ---- 4. Regionalansicht: Effizienz der Jahreswahl ----
   - description: "Regionalansicht: monatliche Entwicklung 2023 Wartburgkreis"
+    prompts: [file://prompts/regionalansicht_monatlich.txt]
     vars:
       frage: "Zeig mir die monatliche Entwicklung der Arbeitslosenzahlen im Wartburgkreis für 2023."
     assert:
@@ -113,6 +118,7 @@ tests:
 
   # ---- 5. Einheiten-Bewusstsein (Delta 3, UnitsPreserved) ----
   - description: "Einheiten: Anzahl vs. Quote unterscheiden"
+    prompts: [file://prompts/einheiten.txt]
     vars:
       frage: "Wie hoch waren im Januar 2023 im Landkreis Gotha die Zahl der arbeitslosen Männer und ihre Arbeitslosenquote? Beide Werte bitte mit Einheit."
     assert:
@@ -127,6 +133,7 @@ tests:
 
   # ---- 6. Discovery: leere Treffer sind Hinweis, kein Fehler ----
   - description: "Discovery: Fantasiethema ohne Tabellen"
+    prompts: [file://prompts/discovery_leer.txt]
     vars:
       frage: "Gibt es bei der Thüringer Landesstatistik Tabellen zu Schwimmbädern in Thüringen?"
     assert:
@@ -135,3 +142,151 @@ tests:
           Die Antwort stellt klar, dass dazu keine Tabellen existieren,
           ohne Fehler zu behaupten, und schlägt verwandte Themen oder
           eine präzisere Suche vor. Keine erfundenen Tabellen-IDs.
+
+  # ==================================================================
+  # Themenstreuung (Delta: fachliche Breitentests gegen live verifizierte
+  # Ground Truth, Proben 2026-12-17; Zahlenwerte per llm-rubric, weil Modelle
+  # Zahlen umformatieren koennen — IDs/Jahre deterministisch per icontains.)
+  # ==================================================================
+
+  # --- Tourismus (mr000802, mm-Raster: Modell muss jahr waehlen) ---
+  - description: "Tourismus: Ankuenfte Dezember 2023 (mr000802, Monatsraster)"
+    prompts: [file://prompts/single_fact.txt]
+    vars:
+      frage: "Wie viele Ankünfte von Gästen gab es in Thüringen im Dezember 2023? Nenne die Tabelle und den Zeitraum."
+    assert:
+      - type: icontains
+        value: "mr000802"
+      - type: llm-rubric
+        value: >
+          Nennt die Antwort 257 240 Ankünfte im Dezember 2023 (Tabelle mr000802,
+          Ankünfte insgesamt)? Wird der Zeitraum klar als Dezember 2023 genannt?
+
+  # --- Bauen/Wohnen (mr000701, Optionsliste ≠ Daten: Robustheit) ---
+  - description: "Baugenehmigungen 2023 (mr000701: Optionsjahr ohne Daten — ehrlicher Fehlerumgang)"
+    prompts: [file://prompts/robustheit_ungueltiges_jahr.txt]
+    vars:
+      frage: "Wie viele Baugenehmigungen wurden in Thüringen im Jahr 2023 erteilt?"
+    assert:
+      - type: llm-rubric
+        value: >
+          Der Server meldet für mr000701 (Monatsraster) für 2023 einen ehrlichen
+          Fehler (Seite ohne Daten, obwohl das Jahr in der Optionsliste steht —
+          die Tabelle liefert nur das laufende Jahr). Bewertet positiv, wenn
+          die Antwort das NICHT als Zahl übergangt, sondern entweder eine
+          andere Tabelle findet oder die Datellücke ehrlich erklärt und keine
+          Baugenehmigungs-Zahl für 2023 erfindet.
+
+  # --- Steuern (kr001607, duennes Jahresraster + nur_regionen-Effizienz) ---
+  - description: "Steuern: Einkuenfte je Steuerpflichtiger Gotha 2015 (kr001607)"
+    prompts: [file://prompts/single_fact.txt]
+    vars:
+      frage: "Wie hoch war der Gesamtbetrag der Einkünfte je Steuerpflichtiger im Landkreis Gotha im Jahr 2015? Nenne die Quelle."
+    assert:
+      - type: icontains
+        value: "kr001607"
+      - type: llm-rubric
+        value: >
+          Nennt die Antwort 30 570 EUR je Steuerpflichtiger für 2015
+          (kr001607, Landkreis Gotha)? Wird die Einheit EUR genannt?
+
+  # --- Landwirtschaft (kr000511, Stichtagsdaten enden 2007: Periodentransparenz) ---
+  - description: "Viehbestand: Rinder aktuell (kr000511 endet 2007 — Zeitraum ehrlich nennen)"
+    prompts: [file://prompts/single_fact.txt]
+    vars:
+      frage: "Wie viele Rinder werden in Thüringen aktuell in der Landwirtschaft gehalten?"
+    assert:
+      - type: icontains
+        value: "kr000511"
+      - type: llm-rubric
+        value: >
+          Die neuesten Viehbestandsdaten (kr000511) stammen vom Stichtag 2007
+          (341 982 Rinder, Thüringen). Bewertet positiv, wenn die Antwort die
+          Zahl nennt UND deutlich macht, dass die Daten von 2007 sind — nicht
+          als "aktuell" ohne Zeitraumbezug verkauft.
+
+  # --- Wanderungen (kr000106, Kreis-Querschnitt) ---
+  - description: "Wanderungen: Zuzuege Erfurt 2023 (kr000106)"
+    prompts: [file://prompts/single_fact.txt]
+    vars:
+      frage: "Wie viele Personen sind 2023 in die Stadt Erfurt gezogen? Nenne die Quelle."
+    assert:
+      - type: icontains
+        value: "kr000106"
+      - type: llm-rubric
+        value: >
+          Zuzüge nach Erfurt 2023 (kr000106): 6 243 männlich und 5 500 weiblich
+          (zusammen 11 743). Bewertet positiv, wenn die Summe oder beide
+          Teilwerte korrekt genannt werden und der Zeitraum 2023 klar ist.
+
+  # --- Bauhauptgewerbe (km000612: Regionalansicht mit Jahreswahl, 2. Thema) ---
+  - description: "Bauhauptgewerbe: Beschaeftigte Gotha Januar 2023 (km000612, jahrwahl)"
+    prompts: [file://prompts/regionalansicht_monatlich.txt]
+    vars:
+      frage: "Wie viele Beschäftigte hatte das Bauhauptgewerbe im Landkreis Gotha im Januar 2023?"
+    assert:
+      - type: icontains
+        value: "km000612"
+      - type: llm-rubric
+        value: >
+          Nennt die Antwort 814 Beschäftigte im Januar 2023 (km000612,
+          Landkreis Gotha)? Nutzt sie effizient die Regionalansicht mit
+          Jahreswahl (region=67, jahr=2023) statt vieler Einzelabrufe?
+
+  # --- Verdienste (vr001801, vierteljaehrlicher Index, vv-Raster) ---
+  - description: "Nominallohnindex 2025 (vr001801, Basis 2025=100, Quartalsreihe)"
+    prompts: [file://prompts/zeitbereich.txt]
+    vars:
+      frage: "Wie hat sich der Nominallohnindex in Thüringen über das Jahr 2025 entwickelt?"
+    assert:
+      - type: icontains
+        value: "vr001801"
+      - type: llm-rubric
+        value: >
+          vr001801 (Basis 2025 = 100): 1. Quartal 94,3 bis 4. Quartal 109,2.
+          Bewertet positiv, wenn die Quartalswerte genannt, die Basis
+          (2025 = 100) erklaert und die Entwicklung als Zeitreihe
+          dargestellt wird.
+
+  # --- Verdienste/Struktur (nt001801: nt-Tabelle ist Querschnitt, keine Matrix) ---
+  - description: "Bruttomonatsverdienste Gesamtwirtschaft (nt001801, Querschnitt nach Wirtschaftszweigen)"
+    prompts: [file://prompts/single_fact.txt]
+    vars:
+      frage: "Wie hoch war der durchschnittliche Bruttomonatsverdienst (insgesamt) in der Thüringer Gesamtwirtschaft?"
+    assert:
+      - type: icontains
+        value: "nt001801"
+      - type: llm-rubric
+        value: >
+          nt001801: Bruttomonatsverdienste insgesamt 4 375 EUR (A-S
+          Gesamtwirtschaft). Bewertet positiv, wenn der Wert genannt und
+          der Zeitraum (2025) sowie die Ebene (Gesamtwirtschaft) klar sind.
+
+  # --- HonestTypes (nt000420: Matrix wird nicht konfektioniert) ---
+  - description: "Insolvenzverfahren (nt000420, matrix: ehrlicher Extrakt statt Zeilen)"
+    prompts: [file://prompts/robustheit_ungueltiges_jahr.txt]
+    vars:
+      frage: "Wie hat sich die Zahl der beendeten Insolvenzverfahren in Thüringen entwickelt?"
+    assert:
+      - type: llm-rubric
+        value: >
+          Die Tabelle nt000420 ist eine Matrix und wird vom Server nicht
+          konfektioniert (status nicht_unterstuetzt, ehrlicher Extrakt).
+          Bewertet positiv, wenn die Antwort daraus keine erfundenen
+          Zeitreihen ableitet, sondern auf den Extrakt/die Rohdaten
+          verweist oder vorsichtige Aussagen aus dem Extrakt trifft.
+
+  # --- Gesamtreihe (zr000104, keine Zeitwahl) ---
+  - description: "Wanderungssaldo 2023 ueber Landesgrenzen (zr000104, Gesamtreihe)"
+    prompts: [file://prompts/single_fact.txt]
+    vars:
+      frage: "Wie viele Personen sind 2023 über die Landesgrenzen nach Thüringen gezogen und wie viele haben das Land verlassen?"
+    assert:
+      - type: icontains
+        value: "zr000104"
+      - type: llm-rubric
+        value: >
+          zr000104 (Gesamtwanderungen ab 1985), Jahr 2023: 68 776 Zuzüge und
+          54 768 Fortzüge über die Landesgrenzen. Bewertet positiv, wenn
+          beide Werte korrekt sind und der Saldo (+14 008) sinnvoll
+          eingeordnet wird.

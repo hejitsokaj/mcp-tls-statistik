@@ -60,6 +60,31 @@
 
 ## Protokoll
 
+### 2026-12-17 — PromptFoo-Suite: Themenstreuung (8 Themen, 10 neue Fälle)
+- Nutzervorgabe: Suite bleibt im Projekt-Repo (Evaluation des MCP-Servers
+  auf Fachlichkeit + Abfrageeffizienz); thematisch breiter streuen, weil
+  statistik.thueringen.de dort große Unterschiede zeigt.
+- Register-Analyse (Themen-/Strukturverteilung) + 16 Live-Proben zur
+  Ground-Truth-Pinneung; 10 neue Tests über 8 Themen: Tourismus (mr000802,
+  mm-Raster), Bauen/Wohnen (mr000701), Steuern (kr001607, dünnes Raster),
+  Viehbestand (kr000511), Wanderungen (kr000106, km000612 jahrwahl),
+  Verdienste (vr001801 vv-Index, nt001801 Querschnitt), Insolvenzen
+  (nt000420 Matrix), Gesamtreihe (zr000104).
+- **Fachliche Funde (live belegt):** (1) mr000701 — Optionsliste nennt
+  1995–2026, aber nur das laufende Jahr liefert Daten; ältere Jahre bleiben
+  leer (Server: ehrlicher Fehler; Quelle, nicht Server-Problem).
+  (2) kr000511 Viehbestand endet Stichtag 2007 (neueste Daten alt!).
+  (3) nt001801 ist ein sauberer Querschnitt — nt ist NICHT generell Matrix.
+  Alle drei sind jetzt bewusste Prüffälle (Periodentransparenz,
+  Fehlerumgang, HonestTypes).
+- Assertions: IDs/Jahre deterministisch (icontains), Zahlen per llm-rubric
+  (Modelle formatieren Zahlen um); je Test feste Prompt-Zuordnung
+  (prompts-Schlüssel, kein Kreuzprodukt). Suite: 17 Tests, 6 Prompt-
+  Vorlagen; Syntax-Hinweis zur installierten PromptFoo-Version bleibt.
+- Offen: erster echter promptfoo eval-Lauf nach Installation; Tool-Call-
+  Anzahl als harte Metrik; evtl. weitere Themen (Zensus, Gesundheit,
+  Energie/Preise) nach Bedarf.
+
 ### 2026-12-17 — PromptFoo-Evaluationsgeruest (evals/promptfoo/) angelegt
 - Nutzervorgabe: Evaluation an konkreten Beispielen mit PromptFoo (noch
   nicht aufgesetzt). Geruest: Provider = PromptFoo als MCP-Client

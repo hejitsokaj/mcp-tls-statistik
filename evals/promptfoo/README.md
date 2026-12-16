@@ -52,6 +52,35 @@ npx promptfoo view                  # UI mit Latenz/Tokens/Scores
    → Erwartung: `region` + `jahr` auf einer jahrwahl-Fähigen Tabelle, nicht
    12 sachliche Einzelabrufe.
 
+## Themenstreuung (Breitentests, live verifiziert 2026-12-17)
+
+Zusätzlich zu den 6 Szenario-Klassen deckt die Suite 10 Fälle aus 8 Themen
+ab, gezielt auf Strukturunterschiede von statistik.thueringen.de gelegt
+(Ground Truth per Live-Probe verifiziert, Register-Stand vor Delta-3-Scrub):
+
+| Fall | Struktur-Besonderheit |
+|---|---|
+| mr000802 Tourismus 2023 | mm-Monatsraster im jahr-Modus: jahr=2023 liefert 12 Monatszeilen |
+| mr000701 Baugenehmigungen 2023 | **Optionsliste ≠ Daten:** ältere Jahre stehen in der Optionsliste, bleiben aber leer (ehrlicher Fehler) — nur das laufende Jahr liefert Daten |
+| kr001607 Lohnsteuer 2015 | dünnes Jahresraster (1995–2022, teils 3-Jahres-Abstand) + nur_regionen |
+| kr000511 Viehbestand | **Stichtagsdaten enden 2007** — Kernprüfung: nennt das Modell den Zeitraum ehrlich statt „aktuell"? |
+| kr000106 Wanderungen Erfurt 2023 | Kreis-Querschnitt mit Aggregate (kreisfreie Städte/Landkreise) |
+| km000612 Bauhauptgewerbe | Regionalansicht mit Jahreswahl im 2. Thema (814 Beschäftigte Jan 2023, Gotha) |
+| vr001801 Nominallohnindex | vierteljährlicher Index im vv-Raster; Basisjahr im Spiel (2025=100) |
+| nt001801 Verdienste | **nt ≠ Matrix:** diese nt-Tabelle ist ein sauberer Querschnitt nach Wirtschaftszweigen |
+| nt000420 Insolvenzen | echte Matrix → nicht_unterstuetzt + Extrakt (HonestTypes) |
+| zr000104 Wanderungssaldo 2023 | Gesamtreihe ab 1985 (keine Zeitwahl); startjahr/endjahr-Filter |
+
+Die zwei Register-Funde (mr000701-Anomalie, kr000511-Ende 2007) sind
+fachliche Eigenheiten der Quelle — der Server verhält sich korrekt
+(ehrliche Fehler, Perioden-Label). Sollte eine künftige Register-Version
+diese Kanten glätten, sind die Rubrics entsprechend anzupassen.
+
+**Zahlen in Assertions:** Modelle formatieren Zahlen um (341982 →
+„341 982"). Deshalb: Tabellen-IDs und Jahre deterministisch per
+`icontains`, Zahlenwerte über `llm-rubric` (mit exaktem Soll-Wert im
+Rubric-Text).
+
 ## Assertion-Strategie
 
 - **Fakten deterministisch** (`contains`/`javascript`): Die Werte sind aus
