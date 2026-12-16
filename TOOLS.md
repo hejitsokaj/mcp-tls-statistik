@@ -205,7 +205,7 @@ zeigt die ganze Reihe und hat kein `zeitraum`-Feld.
   Prototyp global — muss vor Produktion user-scoped werden (siehe
   `src/cache.ts`). `raw` nutzt den gecachten `roh`-Extrakt, wenn vorhanden,
   sonst wird live geladen.
-- **HTTP:** GET mit 10 s Timeout, genau einem Retry, max. 1 Request/s gegen
+- **HTTP:** GET mit 10 s Timeout, genau einem Retry, max. 4 Requests/s gegen
   den Host, User-Agent `tls-statistik-mcp-prototyp/0.1`; Dekodierung der
   Seiten als Windows-1252.
 - Vollständig deterministisch, kein LLM-Aufruf, kein Datenbankserver.
@@ -256,8 +256,9 @@ Keine Argumente. Konfiguration über `src/config.ts` bzw. Env:
   im Register und werden nur berichtet — Entfernen bleibt manuell.
 - **Auto-Commit:** geänderte register.json wird mit sprechender Message
   committet (`git add` + `git commit -F -`); ohne Änderung kein Commit.
-- Scan nutzt die gleiche höfliche HTTP-Schicht (max. 1 Request/s); ein
-  voller Lauf über ~220 Katalogseiten dauert dadurch einige Minuten.
+- Scan nutzt die gleiche höfliche HTTP-Schicht (max. 4 Requests/s, via
+  `TLS_STATISTIK_MIN_REQUEST_INTERVAL_MS` tunbar); ein voller Lauf über
+  ~220 Katalogseiten dauert dadurch rund 1–2 Minuten.
 - Die „Regionale Suche" ist JavaScript-basiert und wird nicht gescannt
   (README → „URL-Verifikation").
 - Operator-Werkzeug, **kein** MCP-Tool; dem LLM-Agenten nicht ausgesetzt.
@@ -279,7 +280,8 @@ gescannt — nie aus Tabellen-Präfixen abgeleitet (siehe
 
 Keine Argumente. Scan läuft über alle Registereinträge: je Tabelle die
 sachliche Ansicht (`url_muster`) und die Regionalansicht
-(`portrait.asp?TabelleID=…&nr=90&daten=jahr`), max. 1 Request/s.
+(`portrait.asp?TabelleID=…&nr=90&daten=jahr`), max. 4 Requests/s
+(via `TLS_STATISTIK_MIN_REQUEST_INTERVAL_MS` tunbar).
 
 ### Output
 
@@ -302,4 +304,5 @@ sachliche Ansicht (`url_muster`) und die Regionalansicht
   `0000||xx` = keine Zeitwahl (Gesamtreihe).
 - Einträge ohne Scan-Ergebnis (Seite nicht erreichbar) bleiben unangetastet.
 - Operator-Werkzeug, **kein** MCP-Tool; ein voller Lauf über 987 Tabellen
-  dauert wegen 2 Requests/Tabelle und 1 Request/s etwa 35–40 Minuten.
+  dauert bei 2 Requests/Tabelle und 4 Requests/s etwa 8–10 Minuten
+  (Rate via `TLS_STATISTIK_MIN_REQUEST_INTERVAL_MS` tunbar).

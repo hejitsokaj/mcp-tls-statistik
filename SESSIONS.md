@@ -60,6 +60,18 @@
 
 ## Protokoll
 
+### 2026-12-17 — Request-Frequenz erhöht: 1 → 4 Requests/s (Env-tunbar)
+- Nutzervorgabe: Register-Scans beschleunigen. Spec-first:
+  `min_request_interval: 1.second` → `0.25.seconds`
+  (specs/tls-statistik.allium); config.ts Default 250 ms mit Env-Override
+  `TLS_STATISTIK_MIN_REQUEST_INTERVAL_MS`.
+- Wirkt global auf die HTTP-Schicht (MCP-Abruf, register:update,
+  register:anreichern): voller Anreicherungs-Scrub 987 Tabellen × 2
+  Requests nun ~8–10 min statt ~35–40 min.
+- Verifiziert: allium check 0 Findings, 97/97 Offline-Tests, Obligation-
+  Abdeckung 111/111 unverändert (config-default.min_request_interval),
+  Live-Smoke grün. TOOLS.md/README-Rate-Angaben mitgeändert.
+
 ### 2026-12-16 — Delta 2 „Zeitwahl & Ansichten": Spec, Register, Code, Tests, Live-Akzeptanz
 - Spec (/tend, E0): `Zeitwahl`/`Zeitmodus` (jahr|jahr_monat|jahr_vierteljahr|
   keine, Code-Katalog aus der Verifikation), RegisterEntry +zeitwahl/

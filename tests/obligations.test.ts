@@ -252,8 +252,8 @@ describe("Config-Defaults (config-Block der Spec)", () => {
     expect(config.requestTimeoutMs).toBe(10_000);
     // obligation: config-default.retry_attempts
     expect(config.retryAttempts).toBe(1);
-    // obligation: config-default.min_request_interval
-    expect(config.minRequestIntervalMs).toBe(1_000);
+    // obligation: config-default.min_request_interval (0.25 s, Env-Override möglich)
+    expect(config.minRequestIntervalMs).toBe(250);
     // obligation: config-default.cache_ttl
     expect(config.cacheTtlMs).toBe(24 * 60 * 60 * 1_000);
     // obligation: config-default.max_search_hits

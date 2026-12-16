@@ -298,7 +298,7 @@ entity RegisterChange {
 config {
     request_timeout: Duration = 10.seconds
     retry_attempts: Integer = 1
-    min_request_interval: Duration = 1.second
+    min_request_interval: Duration = 0.25.seconds   -- operator-tunable via env TLS_STATISTIK_MIN_REQUEST_INTERVAL_MS
     cache_ttl: Duration = 24.hours
     max_search_hits: Integer = 100
     user_agent: String = "tls-statistik-mcp-prototyp/0.1"

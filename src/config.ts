@@ -14,8 +14,9 @@ export const config = {
   requestTimeoutMs: 10_000,
   /** Genau ein Wiederholungsversuch bei Fehlschlag (config.retry_attempts). */
   retryAttempts: 1,
-  /** Höchstens ein Request pro Sekunde gegen den Host (config.min_request_interval). */
-  minRequestIntervalMs: 1_000,
+  /** Höchstens vier Requests pro Sekunde gegen den Host (config.min_request_interval),
+   *  Env-Override für Operatorscans: TLS_STATISTIK_MIN_REQUEST_INTERVAL_MS (in ms). */
+  minRequestIntervalMs: Number(process.env.TLS_STATISTIK_MIN_REQUEST_INTERVAL_MS ?? 250),
   /** Cache-TTL (config.cache_ttl, Standard 24 h, konfigurierbar via Env). */
   cacheTtlMs: Number(process.env.TLS_STATISTIK_CACHE_TTL_MS ?? 24 * 60 * 60 * 1_000),
   /** Maximale Anzahl Suchtreffer (config.max_search_hits), Env-Override möglich. */

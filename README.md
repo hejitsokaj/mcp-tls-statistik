@@ -44,7 +44,7 @@ npm run dev          # Server via tsx starten (stdio)
 |---|---|---|
 | Request-Timeout | 10 s | — |
 | Wiederholungen | genau 1 | — |
-| Rate-Limit | max. 1 Request/s | — |
+| Rate-Limit | max. 4 Requests/s (Env `TLS_STATISTIK_MIN_REQUEST_INTERVAL_MS`) | — |
 | Cache-TTL | 24 h | `TLS_STATISTIK_CACHE_TTL_MS` |
 | Register-Pfad | `register.json` | `TLS_STATISTIK_REGISTER` |
 | Nutzerkontext (Cache-Schlüssel) | — | `TLS_STATISTIK_USER_CONTEXT` |
@@ -133,7 +133,7 @@ Auto-Commit bei Änderung. Details: TOOLS.md.
 `npm run register:update` (Regel `RefreshRegister` in der Spec):
 
 1. Scannt die Katalogseiten über die gleiche höfliche HTTP-Schicht
-   (max. 1 Request/s, User-Agent, Timeout/Retry): „Sachliche Suche“
+   (max. 4 Requests/s, User-Agent, Timeout/Retry): „Sachliche Suche“
    (Themenbereiche-Hierarchie über `tabauswahl.asp`, Blätter listen die
    Tabellen) und „Kürzlich bereitgestellte Daten“ (`NeuInDatenbank.asp`).
 2. Gleicht ab: bestehende Einträge werden geprüft (Titel/Thema/Tags/
@@ -201,7 +201,8 @@ HTML-Entities. Dekodiert wird mit Windows-1252 (sichere Obermenge) gemäß
 Content-Type-Header.
 
 **robots.txt:** `User-agent: * / Allow: /` — generisches Crawling erlaubt;
-der Prototyp hält zusätzlich max. 1 Request/s ein.
+der Prototyp hält zusätzlich max. 4 Requests/s ein
+(Env `TLS_STATISTIK_MIN_REQUEST_INTERVAL_MS`, Standard 250 ms).
 
 **Layout-Befund Datentabellen:** Container ist `<table class='table_db'>`;
 der Tabellentitel steht im `<h1>` (TabAnzeige) bzw. `<strong>` in der ersten
