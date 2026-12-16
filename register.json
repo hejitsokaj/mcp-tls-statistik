@@ -106,7 +106,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000101",
@@ -126,7 +127,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "KM000322",
@@ -242,7 +244,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "MT000341",
@@ -265,7 +268,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "MR000685",
@@ -294,7 +298,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "VT000611",
@@ -344,7 +349,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "VT000601",
@@ -394,7 +400,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "VT000619",
@@ -431,7 +438,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "VR000606",
@@ -482,7 +490,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "VR000630",
@@ -533,7 +542,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "VT000631",
@@ -583,7 +593,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "KV000630",
@@ -782,7 +793,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "VT000630",
@@ -832,7 +844,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "KR000606",
@@ -913,7 +926,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ZT000606",
@@ -933,7 +947,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "MR000602",
@@ -988,7 +1003,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "LD001549",
@@ -1013,7 +1029,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "KR001404",
@@ -1120,7 +1137,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "LD001545",
@@ -1167,7 +1185,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "LD001546",
@@ -1214,7 +1233,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "LD001420",
@@ -1258,7 +1278,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "LD001547",
@@ -1305,7 +1326,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "KR001405",
@@ -1412,7 +1434,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "LD001535",
@@ -1457,7 +1480,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "LD001520",
@@ -1501,7 +1525,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "LD001540",
@@ -1543,7 +1568,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "GM000801",
@@ -1607,7 +1633,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "LM000654",
@@ -1629,7 +1656,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "LM000623",
@@ -1651,7 +1679,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "LD000504",
@@ -1706,7 +1735,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "VR001501",
@@ -1733,7 +1763,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "VR001536",
@@ -1760,7 +1791,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "MR001932",
@@ -1786,7 +1818,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "MR001931",
@@ -1812,7 +1845,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "MR001933",
@@ -1838,7 +1872,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "MR001930",
@@ -1864,7 +1899,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "MR001936",
@@ -1890,7 +1926,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "MR001937",
@@ -1916,7 +1953,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "KT001607",
@@ -1993,7 +2031,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "KM000401",
@@ -2273,7 +2312,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "MR000401",
@@ -2324,7 +2364,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "LM000412",
@@ -2568,7 +2609,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "MR001801",
@@ -2591,7 +2633,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "VR002009",
@@ -2624,7 +2667,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000311",
@@ -2679,7 +2723,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000310",
@@ -2752,7 +2797,8 @@
       "2018",
       "2019",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000321",
@@ -2986,7 +3032,8 @@
       "2019",
       "2020",
       "2021"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "mt000331",
@@ -3021,7 +3068,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000321",
@@ -3076,7 +3124,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000320",
@@ -3149,7 +3198,8 @@
       "2018",
       "2019",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000307",
@@ -3246,7 +3296,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000308",
@@ -3343,7 +3394,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000332",
@@ -3425,7 +3477,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000306",
@@ -3524,7 +3577,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000306",
@@ -3570,7 +3624,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz002009",
@@ -3615,7 +3670,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz002010",
@@ -3660,7 +3716,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000303",
@@ -3775,7 +3832,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000313",
@@ -3880,7 +3938,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000304",
@@ -3975,7 +4034,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000314",
@@ -4070,7 +4130,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000305",
@@ -4149,7 +4210,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000315",
@@ -4228,7 +4290,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000911",
@@ -4250,7 +4313,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000912",
@@ -4272,7 +4336,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000683",
@@ -4300,7 +4365,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000617",
@@ -4320,7 +4386,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000686",
@@ -4367,7 +4434,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000612",
@@ -4526,7 +4594,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "kr000615",
@@ -4633,7 +4702,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000681",
@@ -4661,7 +4731,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000625",
@@ -4681,7 +4752,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000682",
@@ -4709,7 +4781,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000615",
@@ -4729,7 +4802,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000630",
@@ -4765,7 +4839,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000607",
@@ -4872,7 +4947,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000620",
@@ -4897,7 +4973,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000610",
@@ -4925,7 +5002,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000602",
@@ -5269,7 +5347,8 @@
       "2015",
       "2016",
       "2017"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "gg000607",
@@ -5309,7 +5388,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000618",
@@ -5351,7 +5431,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000608",
@@ -5393,7 +5474,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000610",
@@ -5413,7 +5495,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000710",
@@ -5441,7 +5524,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000610",
@@ -5474,7 +5558,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000685",
@@ -5562,7 +5647,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000684",
@@ -5588,7 +5674,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000607",
@@ -5628,7 +5715,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000605",
@@ -5667,7 +5755,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000618",
@@ -5687,7 +5776,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kv000606",
@@ -5886,7 +5976,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "kr000616",
@@ -5991,7 +6082,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000626",
@@ -6011,7 +6103,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000616",
@@ -6031,7 +6124,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000629",
@@ -6067,7 +6161,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000608",
@@ -6168,7 +6263,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000619",
@@ -6193,7 +6289,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000609",
@@ -6218,7 +6315,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000608",
@@ -6255,7 +6353,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000608",
@@ -6295,7 +6394,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000614",
@@ -6400,7 +6500,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000624",
@@ -6420,7 +6521,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000614",
@@ -6440,7 +6542,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000641",
@@ -6481,7 +6584,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000661",
@@ -6509,7 +6613,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000663",
@@ -6537,7 +6642,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000662",
@@ -6565,7 +6671,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000651",
@@ -6585,7 +6692,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000641",
@@ -6913,7 +7021,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "km000662",
@@ -6968,7 +7077,8 @@
     "hat_portrait": true,
     "portrait_jahre": [
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000651",
@@ -7055,7 +7165,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000642",
@@ -7096,7 +7207,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000652",
@@ -7116,7 +7228,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000643",
@@ -7157,7 +7270,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000653",
@@ -7177,7 +7291,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000633",
@@ -7201,7 +7316,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000641",
@@ -7221,7 +7337,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000631",
@@ -7257,7 +7374,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000641",
@@ -7338,7 +7456,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000602",
@@ -7373,7 +7492,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000642",
@@ -7393,7 +7513,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000643",
@@ -7413,7 +7534,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000667",
@@ -7433,7 +7555,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000613",
@@ -7462,7 +7585,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000627",
@@ -7482,7 +7606,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000635",
@@ -7502,7 +7627,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000631",
@@ -7522,7 +7648,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000601",
@@ -7555,7 +7682,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000621",
@@ -7636,7 +7764,8 @@
       "2006",
       "2007",
       "2008"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000622",
@@ -7656,7 +7785,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000623",
@@ -7676,7 +7806,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000601",
@@ -7706,7 +7837,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000604",
@@ -7726,7 +7858,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000604",
@@ -7799,7 +7932,8 @@
       "2006",
       "2007",
       "2008"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000611",
@@ -7825,7 +7959,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000102",
@@ -7934,7 +8069,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000109",
@@ -8033,7 +8169,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000118",
@@ -8134,7 +8271,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000161",
@@ -8241,7 +8379,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000102",
@@ -8292,7 +8431,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000201",
@@ -8338,7 +8478,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000103",
@@ -8372,7 +8513,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000103",
@@ -8481,7 +8623,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000113",
@@ -8590,7 +8733,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000111",
@@ -8624,7 +8768,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000111",
@@ -8733,7 +8878,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000112",
@@ -8767,7 +8913,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000112",
@@ -8876,7 +9023,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000103",
@@ -8923,7 +9071,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000108",
@@ -8970,7 +9119,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000108",
@@ -9071,7 +9221,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000160",
@@ -9178,7 +9329,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000103",
@@ -9281,7 +9433,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000170",
@@ -9330,7 +9483,8 @@
     "portrait_jahre": [
       "2022",
       "2023"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000171",
@@ -9379,7 +9533,8 @@
     "portrait_jahre": [
       "2022",
       "2023"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000151",
@@ -9399,7 +9554,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000175",
@@ -9448,7 +9604,8 @@
     "portrait_jahre": [
       "2022",
       "2023"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000152",
@@ -9469,7 +9626,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000110",
@@ -9489,7 +9647,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000180",
@@ -9586,7 +9745,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000181",
@@ -9633,7 +9793,8 @@
     "hat_portrait": true,
     "portrait_jahre": [
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000182",
@@ -9680,7 +9841,8 @@
     "hat_portrait": true,
     "portrait_jahre": [
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000102",
@@ -9700,7 +9862,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000104",
@@ -9809,7 +9972,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000104",
@@ -9854,7 +10018,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000103",
@@ -9874,7 +10039,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000105",
@@ -9983,7 +10149,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000108",
@@ -10003,7 +10170,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000109",
@@ -10023,7 +10191,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000104",
@@ -10043,7 +10212,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000106",
@@ -10152,7 +10322,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000106",
@@ -10203,7 +10374,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000125",
@@ -10296,7 +10468,8 @@
       "2015",
       "2016",
       "2017"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000146",
@@ -10389,7 +10562,8 @@
       "2015",
       "2016",
       "2017"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000147",
@@ -10482,7 +10656,8 @@
       "2015",
       "2016",
       "2017"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000126",
@@ -10575,7 +10750,8 @@
       "2015",
       "2016",
       "2017"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000148",
@@ -10668,7 +10844,8 @@
       "2015",
       "2016",
       "2017"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000149",
@@ -10761,7 +10938,8 @@
       "2015",
       "2016",
       "2017"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000127",
@@ -10868,7 +11046,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000150",
@@ -10975,7 +11154,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000151",
@@ -11082,7 +11262,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00213",
@@ -11102,7 +11283,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00311",
@@ -11122,7 +11304,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000130",
@@ -11217,7 +11400,8 @@
       "2016",
       "2017",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000152",
@@ -11310,7 +11494,8 @@
       "2015",
       "2016",
       "2017"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000153",
@@ -11403,7 +11588,8 @@
       "2015",
       "2016",
       "2017"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00223",
@@ -11423,7 +11609,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00312",
@@ -11443,7 +11630,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000131",
@@ -11538,7 +11726,8 @@
       "2016",
       "2017",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000154",
@@ -11631,7 +11820,8 @@
       "2015",
       "2016",
       "2017"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000155",
@@ -11724,7 +11914,8 @@
       "2015",
       "2016",
       "2017"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00233",
@@ -11744,7 +11935,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00313",
@@ -11764,7 +11956,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000132",
@@ -11873,7 +12066,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000156",
@@ -11980,7 +12174,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000157",
@@ -12087,7 +12282,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000150",
@@ -12188,7 +12384,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gz000251",
@@ -12208,7 +12405,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gz000252",
@@ -12228,7 +12426,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz000121",
@@ -12273,7 +12472,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg002131",
@@ -12293,7 +12493,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg002134",
@@ -12313,7 +12514,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000123",
@@ -12333,7 +12535,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz000103",
@@ -12353,7 +12556,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gz000131",
@@ -12373,7 +12577,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001131",
@@ -12393,7 +12598,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg002135",
@@ -12413,7 +12619,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gz000141",
@@ -12433,7 +12640,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000199",
@@ -12453,7 +12661,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz000122",
@@ -12498,7 +12707,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg002133",
@@ -12518,7 +12728,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gz000132",
@@ -12538,7 +12749,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gz000142",
@@ -12558,7 +12770,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz000123",
@@ -12603,7 +12816,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg002136",
@@ -12623,7 +12837,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gz000133",
@@ -12643,7 +12858,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001133",
@@ -12663,7 +12879,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gz000143",
@@ -12683,7 +12900,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000122",
@@ -12703,7 +12921,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg002137",
@@ -12723,7 +12942,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001134",
@@ -12743,7 +12963,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001135",
@@ -12763,7 +12984,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001136",
@@ -12783,7 +13005,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gz000151",
@@ -12803,7 +13026,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gz000152",
@@ -12823,7 +13047,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz200121",
@@ -12868,7 +13093,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr200123",
@@ -12888,7 +13114,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz200103",
@@ -12908,7 +13135,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz200122",
@@ -12953,7 +13181,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300123",
@@ -12973,7 +13202,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400123",
@@ -12993,7 +13223,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300122",
@@ -13013,7 +13244,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400122",
@@ -13033,7 +13265,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz200123",
@@ -13078,7 +13311,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400103",
@@ -13098,7 +13332,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300103",
@@ -13118,7 +13353,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400124",
@@ -13138,7 +13374,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300124",
@@ -13158,7 +13395,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400125",
@@ -13178,7 +13416,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400126",
@@ -13198,7 +13437,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300125",
@@ -13218,7 +13458,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz400121",
@@ -13263,7 +13504,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr200122",
@@ -13283,7 +13525,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300126",
@@ -13303,7 +13546,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz400122",
@@ -13348,7 +13592,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz300121",
@@ -13393,7 +13638,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz400123",
@@ -13438,7 +13684,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz400124",
@@ -13483,7 +13730,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz300122",
@@ -13528,7 +13776,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz300123",
@@ -13573,7 +13822,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400155",
@@ -13593,7 +13843,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz400125",
@@ -13638,7 +13889,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz300124",
@@ -13683,7 +13935,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400140",
@@ -13703,7 +13956,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400141",
@@ -13723,7 +13977,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300150",
@@ -13743,7 +13998,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400142",
@@ -13763,7 +14019,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300151",
@@ -13783,7 +14040,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400143",
@@ -13803,7 +14061,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300152",
@@ -13823,7 +14082,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300153",
@@ -13843,7 +14103,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400150",
@@ -13863,7 +14124,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr300130",
@@ -13908,7 +14170,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400151",
@@ -13928,7 +14191,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300130",
@@ -13948,7 +14212,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400152",
@@ -13968,7 +14233,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400153",
@@ -13988,7 +14254,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300155",
@@ -14008,7 +14275,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz400130",
@@ -14028,7 +14296,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300140",
@@ -14048,7 +14317,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr400130",
@@ -14093,7 +14363,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300141",
@@ -14113,7 +14384,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300142",
@@ -14133,7 +14405,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300143",
@@ -14153,7 +14426,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300160",
@@ -14173,7 +14447,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300161",
@@ -14193,7 +14468,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300162",
@@ -14213,7 +14489,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300156",
@@ -14233,7 +14510,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lz300157",
@@ -14253,7 +14531,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr300131",
@@ -14298,7 +14577,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz300125",
@@ -14343,7 +14623,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kv000101",
@@ -14526,7 +14807,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "kr010108",
@@ -14601,7 +14883,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010109",
@@ -14676,7 +14959,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010110",
@@ -14733,7 +15017,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010102",
@@ -14753,7 +15038,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010101",
@@ -14773,7 +15059,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld010101",
@@ -14813,7 +15100,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt010103",
@@ -14838,7 +15126,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt010101",
@@ -14878,7 +15167,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt010102",
@@ -14918,7 +15208,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010104",
@@ -14938,7 +15229,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010211",
@@ -15013,7 +15305,8 @@
       "2017",
       "2018",
       "2019"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010111",
@@ -15100,7 +15393,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010103",
@@ -15120,7 +15414,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010113",
@@ -15195,7 +15490,8 @@
       "2017",
       "2018",
       "2019"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010115",
@@ -15270,7 +15566,8 @@
       "2017",
       "2018",
       "2019"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010210",
@@ -15357,7 +15654,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010119",
@@ -15377,7 +15675,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010120",
@@ -15397,7 +15696,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010106",
@@ -15417,7 +15717,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010105",
@@ -15437,7 +15738,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010128",
@@ -15457,7 +15759,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010108",
@@ -15477,7 +15780,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010127",
@@ -15497,7 +15801,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010107",
@@ -15517,7 +15822,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010131",
@@ -15537,7 +15843,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010121",
@@ -15557,7 +15864,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010315",
@@ -15614,7 +15922,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010223",
@@ -15634,7 +15943,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010301",
@@ -15721,7 +16031,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010226",
@@ -15741,7 +16052,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010312",
@@ -15816,7 +16128,8 @@
       "2017",
       "2018",
       "2019"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010216",
@@ -15836,7 +16149,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010314",
@@ -15911,7 +16225,8 @@
       "2017",
       "2018",
       "2019"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010215",
@@ -15931,7 +16246,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010213",
@@ -15951,7 +16267,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010212",
@@ -15971,7 +16288,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010413",
@@ -16058,7 +16376,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010311",
@@ -16078,7 +16397,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt010405",
@@ -16118,7 +16438,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010511",
@@ -16138,7 +16459,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt010401",
@@ -16163,7 +16485,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt010402",
@@ -16188,7 +16511,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt010403",
@@ -16213,7 +16537,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt010404",
@@ -16238,7 +16563,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010411",
@@ -16325,7 +16651,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr010412",
@@ -16412,7 +16739,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010313",
@@ -16432,7 +16760,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010512",
@@ -16452,7 +16781,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt010214",
@@ -16472,7 +16802,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00111",
@@ -16492,7 +16823,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00112",
@@ -16512,7 +16844,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00113",
@@ -16532,7 +16865,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00121",
@@ -16552,7 +16886,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00122",
@@ -16572,7 +16907,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00123",
@@ -16592,7 +16928,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00131",
@@ -16612,7 +16949,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00132",
@@ -16632,7 +16970,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00133",
@@ -16652,7 +16991,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00211",
@@ -16672,7 +17012,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00212",
@@ -16692,7 +17033,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00221",
@@ -16712,7 +17054,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00222",
@@ -16732,7 +17075,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00231",
@@ -16752,7 +17096,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ztw00232",
@@ -16772,7 +17117,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00001",
@@ -16792,7 +17138,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00002",
@@ -16812,7 +17159,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00003",
@@ -16832,7 +17180,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00004",
@@ -16852,7 +17201,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00005",
@@ -16872,7 +17222,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00006",
@@ -16892,7 +17243,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00007",
@@ -16912,7 +17264,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00008",
@@ -16932,7 +17285,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00009",
@@ -16952,7 +17306,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00010",
@@ -16972,7 +17327,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00011",
@@ -16992,7 +17348,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00012",
@@ -17012,7 +17369,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00013",
@@ -17032,7 +17390,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00014",
@@ -17052,7 +17411,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzd00015",
@@ -17072,7 +17432,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001301",
@@ -17179,7 +17540,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001303",
@@ -17286,7 +17648,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001304",
@@ -17393,7 +17756,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001305",
@@ -17500,7 +17864,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001313",
@@ -17552,7 +17917,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001314",
@@ -17605,7 +17971,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001306",
@@ -17656,7 +18023,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001307",
@@ -17706,7 +18074,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt001692",
@@ -17726,7 +18095,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt001693",
@@ -17746,7 +18116,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001301",
@@ -17790,7 +18161,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001302",
@@ -17834,7 +18206,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzs00001",
@@ -17854,7 +18227,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzs00002",
@@ -17874,7 +18248,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzs00003",
@@ -17894,7 +18269,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzs00004",
@@ -17914,7 +18290,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000607",
@@ -17934,7 +18311,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000609",
@@ -17954,7 +18332,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000606",
@@ -17974,7 +18353,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000608",
@@ -17994,7 +18374,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000630",
@@ -18021,7 +18402,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000620",
@@ -18046,7 +18428,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000640",
@@ -18099,7 +18482,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000640",
@@ -18123,7 +18507,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000625",
@@ -18156,7 +18541,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000611",
@@ -18176,7 +18562,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000605",
@@ -18218,7 +18605,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000602",
@@ -18249,7 +18637,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000618",
@@ -18340,7 +18729,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000612",
@@ -18409,7 +18799,8 @@
       "2000",
       "2001",
       "2002"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000604",
@@ -18446,7 +18837,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000605",
@@ -18527,7 +18919,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000603",
@@ -18551,7 +18944,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000601",
@@ -18606,7 +19000,8 @@
       "2005",
       "2006",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000602",
@@ -18667,7 +19062,8 @@
       "2000",
       "2001",
       "2002"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000615",
@@ -18692,7 +19088,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000614",
@@ -18721,7 +19118,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000612",
@@ -18753,7 +19151,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000650",
@@ -18773,7 +19172,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000651",
@@ -18793,7 +19193,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld004721",
@@ -18824,7 +19225,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld004702",
@@ -18851,7 +19253,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001601",
@@ -18900,7 +19303,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001602",
@@ -18949,7 +19353,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001601",
@@ -19056,7 +19461,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "vr001601",
@@ -19108,7 +19514,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001622",
@@ -19158,7 +19565,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001621",
@@ -19208,7 +19616,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001625",
@@ -19243,7 +19652,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge001626",
@@ -19292,7 +19702,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge001628",
@@ -19325,7 +19736,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge001627",
@@ -19347,7 +19759,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge001624",
@@ -19368,7 +19781,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge001625",
@@ -19398,7 +19812,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001625",
@@ -19473,7 +19888,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge001633",
@@ -19506,7 +19922,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge001623",
@@ -19541,7 +19958,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001643",
@@ -19594,7 +20012,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001633",
@@ -19659,7 +20078,8 @@
       "2020",
       "2021",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001623",
@@ -19694,7 +20114,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001667",
@@ -19730,7 +20151,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001668",
@@ -19766,7 +20188,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge001613",
@@ -19816,7 +20239,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001611",
@@ -19923,7 +20347,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001605",
@@ -19973,7 +20398,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001605",
@@ -20080,7 +20506,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001645",
@@ -20115,7 +20542,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001644",
@@ -20141,7 +20569,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001614",
@@ -20218,7 +20647,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001604",
@@ -20293,7 +20723,8 @@
       "2007",
       "2008",
       "2009"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001610",
@@ -20398,7 +20829,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001671",
@@ -20420,7 +20852,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001672",
@@ -20443,7 +20876,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001673",
@@ -20466,7 +20900,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001674",
@@ -20489,7 +20924,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000554",
@@ -20556,7 +20992,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000554",
@@ -20586,7 +21023,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000554",
@@ -20606,7 +21044,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000504",
@@ -20675,7 +21114,8 @@
       "2013",
       "2014",
       "2015"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000504",
@@ -20706,7 +21146,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000504",
@@ -20726,7 +21167,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000534",
@@ -20807,7 +21249,8 @@
       "2013",
       "2014",
       "2015"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000534",
@@ -20840,7 +21283,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000534",
@@ -20860,7 +21304,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000701",
@@ -20911,7 +21356,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000702",
@@ -20962,7 +21408,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000714",
@@ -20995,7 +21442,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000735",
@@ -21030,7 +21478,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000736",
@@ -21064,7 +21513,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000715",
@@ -21110,7 +21560,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000713",
@@ -21294,7 +21745,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000717",
@@ -21328,7 +21780,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000712",
@@ -21512,7 +21965,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000711",
@@ -21736,7 +22190,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "gm000764",
@@ -21896,7 +22351,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000701",
@@ -22003,7 +22459,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000721",
@@ -22110,7 +22567,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000735",
@@ -22185,7 +22643,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000736",
@@ -22258,7 +22717,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000780",
@@ -22331,7 +22791,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000781",
@@ -22404,7 +22865,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000762",
@@ -22485,7 +22947,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000701",
@@ -22535,7 +22998,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000761",
@@ -22572,7 +23036,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000764",
@@ -22607,7 +23072,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000721",
@@ -22632,7 +23098,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gt000735",
@@ -22657,7 +23124,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gt000736",
@@ -22682,7 +23150,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000763",
@@ -22719,7 +23188,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gt000780",
@@ -22744,7 +23214,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000762",
@@ -22781,7 +23252,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000754",
@@ -22822,7 +23294,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000753",
@@ -22863,7 +23336,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000751",
@@ -22902,7 +23376,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000750",
@@ -22941,7 +23416,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000752",
@@ -22980,7 +23456,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000702",
@@ -23087,7 +23564,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000722",
@@ -23194,7 +23672,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000785",
@@ -23267,7 +23746,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000786",
@@ -23340,7 +23820,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000772",
@@ -23421,7 +23902,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000702",
@@ -23471,7 +23953,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000771",
@@ -23508,7 +23991,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000722",
@@ -23533,7 +24017,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gt000737",
@@ -23558,7 +24043,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gt000738",
@@ -23583,7 +24069,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gt000785",
@@ -23608,7 +24095,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000773",
@@ -23645,7 +24133,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000772",
@@ -23682,7 +24171,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000790",
@@ -23773,7 +24263,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000708",
@@ -23880,7 +24371,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000708",
@@ -23915,7 +24407,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000718",
@@ -23968,7 +24461,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000719",
@@ -24021,7 +24515,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000718",
@@ -24044,7 +24539,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000719",
@@ -24067,7 +24563,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000716",
@@ -24134,7 +24631,8 @@
       "2019",
       "2020",
       "2021"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000717",
@@ -24201,7 +24699,8 @@
       "2019",
       "2020",
       "2021"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000716",
@@ -24231,7 +24730,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000717",
@@ -24261,7 +24761,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000706",
@@ -24338,7 +24839,8 @@
       "2008",
       "2009",
       "2010"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000707",
@@ -24415,7 +24917,8 @@
       "2008",
       "2009",
       "2010"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000706",
@@ -24450,7 +24953,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000707",
@@ -24485,7 +24989,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000703",
@@ -24546,7 +25051,8 @@
       "2000",
       "2001",
       "2002"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000713",
@@ -24599,7 +25105,8 @@
       "2004",
       "2005",
       "2006"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000713",
@@ -24622,7 +25129,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000101",
@@ -24732,7 +25240,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000110",
@@ -24834,7 +25343,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000101",
@@ -24885,7 +25395,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001401",
@@ -24993,7 +25504,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001402",
@@ -25050,7 +25562,8 @@
       "1998",
       "1999",
       "2000"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001403",
@@ -25157,7 +25670,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001408",
@@ -25247,7 +25761,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzm00001",
@@ -25267,7 +25782,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzm00002",
@@ -25287,7 +25803,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzm00003",
@@ -25307,7 +25824,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzm00004",
@@ -25327,7 +25845,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000813",
@@ -25347,7 +25866,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000863",
@@ -25376,7 +25896,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000853",
@@ -25401,7 +25922,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000843",
@@ -25427,7 +25949,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000864",
@@ -25456,7 +25979,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000854",
@@ -25481,7 +26005,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000844",
@@ -25507,7 +26032,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000865",
@@ -25536,7 +26062,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000855",
@@ -25562,7 +26089,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000845",
@@ -25588,7 +26116,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000866",
@@ -25617,7 +26146,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000856",
@@ -25643,7 +26173,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000846",
@@ -25669,7 +26200,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000861",
@@ -25698,7 +26230,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000851",
@@ -25723,7 +26256,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000841",
@@ -25749,7 +26283,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000862",
@@ -25778,7 +26313,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000852",
@@ -25803,7 +26339,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000842",
@@ -25829,7 +26366,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000867",
@@ -25858,7 +26396,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000857",
@@ -25883,7 +26422,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000847",
@@ -25909,7 +26449,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000868",
@@ -25938,7 +26479,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000858",
@@ -25963,7 +26505,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000848",
@@ -25989,7 +26532,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000802",
@@ -26032,7 +26576,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000801",
@@ -26079,7 +26624,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000805",
@@ -26263,7 +26809,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000802",
@@ -26283,7 +26830,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000802",
@@ -26377,7 +26925,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "zr000801",
@@ -26397,7 +26946,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gm000803",
@@ -26461,7 +27011,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000805",
@@ -26493,7 +27044,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000802",
@@ -26809,7 +27361,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000803",
@@ -26831,7 +27384,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000806",
@@ -26895,7 +27449,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000818",
@@ -26959,7 +27514,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000803",
@@ -26981,7 +27537,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000801",
@@ -27003,7 +27560,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000804",
@@ -27039,7 +27597,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000815",
@@ -27103,7 +27662,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000817",
@@ -27167,7 +27727,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000808",
@@ -27189,7 +27750,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000816",
@@ -27253,7 +27815,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000809",
@@ -27275,7 +27838,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000806",
@@ -27297,7 +27861,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000807",
@@ -27319,7 +27884,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000803",
@@ -27363,7 +27929,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000802",
@@ -27452,7 +28019,8 @@
       "2020",
       "2021",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000802",
@@ -27493,7 +28061,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000802",
@@ -27520,7 +28089,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000801",
@@ -27838,7 +28408,8 @@
       "2020",
       "2021",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "gm000802",
@@ -28102,7 +28673,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000622",
@@ -28141,7 +28713,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000653",
@@ -28180,7 +28753,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000651",
@@ -28202,7 +28776,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000601",
@@ -28224,7 +28799,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000605",
@@ -28246,7 +28822,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000606",
@@ -28268,7 +28845,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000607",
@@ -28290,7 +28868,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000608",
@@ -28312,7 +28891,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000602",
@@ -28334,7 +28914,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000652",
@@ -28356,7 +28937,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000631",
@@ -28378,7 +28960,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000632",
@@ -28400,7 +28983,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000633",
@@ -28422,7 +29006,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000631",
@@ -28473,7 +29058,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000603",
@@ -28495,7 +29081,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000609",
@@ -28517,7 +29104,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000610",
@@ -28539,7 +29127,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000505",
@@ -28592,7 +29181,8 @@
       "1999",
       "2003",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000515",
@@ -28649,7 +29239,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000545",
@@ -28724,7 +29315,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000506",
@@ -28805,7 +29397,8 @@
       "2007",
       "2008",
       "2009"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000507",
@@ -28858,7 +29451,8 @@
       "1999",
       "2003",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000516",
@@ -28957,7 +29551,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000517",
@@ -29014,7 +29609,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000547",
@@ -29089,7 +29685,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000503",
@@ -29127,7 +29724,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000513",
@@ -29173,7 +29771,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000572",
@@ -29195,7 +29794,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000570",
@@ -29218,7 +29818,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000572",
@@ -29241,7 +29842,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000531",
@@ -29292,7 +29894,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000575",
@@ -29313,7 +29916,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000532",
@@ -29364,7 +29968,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000533",
@@ -29393,7 +29998,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000534",
@@ -29422,7 +30028,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000505",
@@ -29447,7 +30054,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000535",
@@ -29480,7 +30088,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000536",
@@ -29512,7 +30121,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000571",
@@ -29533,7 +30143,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000507",
@@ -29557,7 +30168,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000506",
@@ -29581,7 +30193,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000541",
@@ -29606,7 +30219,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000542",
@@ -29631,7 +30245,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000501",
@@ -29714,7 +30329,8 @@
       "2007",
       "2008",
       "2009"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000528",
@@ -29763,7 +30379,8 @@
     "portrait_jahre": [
       "2003",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000518",
@@ -29814,7 +30431,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000531",
@@ -29865,7 +30483,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000502",
@@ -29942,7 +30561,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000552",
@@ -29975,7 +30595,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000553",
@@ -30002,7 +30623,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000501",
@@ -30022,7 +30644,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000501",
@@ -30053,7 +30676,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000503",
@@ -30104,7 +30728,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000503",
@@ -30187,7 +30812,8 @@
       "2007",
       "2008",
       "2009"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000526",
@@ -30244,7 +30870,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000512",
@@ -30280,7 +30907,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000503",
@@ -30300,7 +30928,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000515",
@@ -30321,7 +30950,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000551",
@@ -30345,7 +30975,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000511",
@@ -30373,7 +31004,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000521",
@@ -30393,7 +31025,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000513",
@@ -30440,7 +31073,8 @@
     "hat_portrait": true,
     "portrait_jahre": [
       "2010"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr000509",
@@ -30460,7 +31094,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000529",
@@ -30509,7 +31144,8 @@
     "portrait_jahre": [
       "2003",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000532",
@@ -30560,7 +31196,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000522",
@@ -30580,7 +31217,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000523",
@@ -30600,7 +31238,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000524",
@@ -30620,7 +31259,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000525",
@@ -30640,7 +31280,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000526",
@@ -30660,7 +31301,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000527",
@@ -30680,7 +31322,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000528",
@@ -30700,7 +31343,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000536",
@@ -30720,7 +31364,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000537",
@@ -30740,7 +31385,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000525",
@@ -30799,7 +31445,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000511",
@@ -30858,7 +31505,8 @@
       "2001",
       "2003",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000511",
@@ -30878,7 +31526,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge000550",
@@ -30924,7 +31573,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000501",
@@ -31020,7 +31670,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000522",
@@ -31071,7 +31722,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000522",
@@ -31124,7 +31776,8 @@
       "2001",
       "2003",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000530",
@@ -31210,7 +31863,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000509",
@@ -31285,7 +31939,8 @@
       "2007",
       "2008",
       "2009"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000524",
@@ -31336,7 +31991,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000524",
@@ -31389,7 +32045,8 @@
       "2001",
       "2003",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000510",
@@ -31409,7 +32066,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000523",
@@ -31460,7 +32118,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000523",
@@ -31513,7 +32172,8 @@
       "2001",
       "2003",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt000513",
@@ -31533,7 +32193,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000545",
@@ -31563,7 +32224,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000540",
@@ -31642,7 +32304,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000520",
@@ -31693,7 +32356,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000520",
@@ -31746,7 +32410,8 @@
       "2001",
       "2003",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt000525",
@@ -31797,7 +32462,8 @@
       "2010",
       "2016",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000521",
@@ -31850,7 +32516,8 @@
       "2001",
       "2003",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000540",
@@ -31925,7 +32592,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000540",
@@ -31959,7 +32627,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000508",
@@ -32026,7 +32695,8 @@
       "2003",
       "2004",
       "2005"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr000501",
@@ -32063,7 +32733,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001539",
@@ -32140,7 +32811,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001536",
@@ -32190,7 +32862,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001535",
@@ -32297,7 +32970,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001533",
@@ -32388,7 +33062,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt001509",
@@ -32485,7 +33160,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001502",
@@ -32554,7 +33230,8 @@
       "2004",
       "2005",
       "2006"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001508",
@@ -32637,7 +33314,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001550",
@@ -32744,7 +33422,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001551",
@@ -32851,7 +33530,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001560",
@@ -32884,7 +33564,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001561",
@@ -32916,7 +33597,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001560",
@@ -32989,7 +33671,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001561",
@@ -33060,7 +33743,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt001505",
@@ -33147,7 +33831,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001515",
@@ -33204,7 +33889,8 @@
       "2021",
       "2023",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001525",
@@ -33261,7 +33947,8 @@
       "2009",
       "2010",
       "2011"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001545",
@@ -33336,7 +34023,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001524",
@@ -33393,7 +34081,8 @@
       "2009",
       "2010",
       "2011"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001544",
@@ -33468,7 +34157,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001541",
@@ -33500,7 +34190,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001531",
@@ -33529,7 +34220,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001522",
@@ -33579,7 +34271,8 @@
     "portrait_jahre": [
       "1998",
       "2002"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001533",
@@ -33601,7 +34294,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001542",
@@ -33633,7 +34327,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001532",
@@ -33662,7 +34357,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001526",
@@ -33749,7 +34445,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001523",
@@ -33810,7 +34507,8 @@
       "2016",
       "2018",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001506",
@@ -33915,7 +34613,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001564",
@@ -33970,7 +34669,8 @@
       "2021",
       "2023",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001504",
@@ -34033,7 +34733,8 @@
       "2011",
       "2013",
       "2015"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001510",
@@ -34082,7 +34783,8 @@
     "portrait_jahre": [
       "2013",
       "2015"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001504",
@@ -34108,7 +34810,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001505",
@@ -34134,7 +34837,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001540",
@@ -34211,7 +34915,8 @@
       "2021",
       "2023",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001541",
@@ -34288,7 +34993,8 @@
       "2021",
       "2023",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001542",
@@ -34365,7 +35071,8 @@
       "2021",
       "2023",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001505",
@@ -34460,7 +35167,8 @@
       "2017",
       "2018",
       "2019"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001509",
@@ -34517,7 +35225,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001536",
@@ -34604,7 +35313,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001531",
@@ -34654,7 +35364,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001532",
@@ -34704,7 +35415,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001534",
@@ -34779,7 +35491,8 @@
       "2017",
       "2018",
       "2019"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001543",
@@ -34836,7 +35549,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001501",
@@ -34866,7 +35580,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001501",
@@ -34895,7 +35610,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001511",
@@ -34924,7 +35640,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001519",
@@ -34981,7 +35698,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001546",
@@ -35038,7 +35756,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001513",
@@ -35141,7 +35860,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001538",
@@ -35181,7 +35901,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001514",
@@ -35268,7 +35989,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001503",
@@ -35333,7 +36055,8 @@
       "2002",
       "2003",
       "2004"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzp00001",
@@ -35353,7 +36076,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzp00002",
@@ -35373,7 +36097,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzp00003",
@@ -35393,7 +36118,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzp00004",
@@ -35413,7 +36139,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzp00005",
@@ -35433,7 +36160,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzk00001",
@@ -35453,7 +36181,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzk00002",
@@ -35473,7 +36202,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzk00003",
@@ -35493,7 +36223,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kzk00004",
@@ -35513,7 +36244,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001613",
@@ -35551,7 +36283,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001602",
@@ -35579,7 +36312,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001606",
@@ -35626,7 +36360,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001607",
@@ -35673,7 +36408,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001618",
@@ -35756,7 +36492,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001603",
@@ -35819,7 +36556,8 @@
       "2004",
       "2005",
       "2006"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg001617",
@@ -35857,7 +36595,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr001934",
@@ -35882,7 +36621,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm001934",
@@ -35912,7 +36652,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr001934",
@@ -35932,7 +36673,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zr001935",
@@ -35952,7 +36694,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001901",
@@ -36049,7 +36792,8 @@
       "2018",
       "2019",
       "2020"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001902",
@@ -36104,7 +36848,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001902",
@@ -36128,7 +36873,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001905",
@@ -36152,7 +36898,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001906",
@@ -36176,7 +36923,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001907",
@@ -36200,7 +36948,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001908",
@@ -36224,7 +36973,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "vr001901",
@@ -36266,7 +37016,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001903",
@@ -36321,7 +37072,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001702",
@@ -36347,7 +37099,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001714",
@@ -36371,7 +37124,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001716",
@@ -36395,7 +37149,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001718",
@@ -36419,7 +37174,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001711",
@@ -36445,7 +37201,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001712",
@@ -36471,7 +37228,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001717",
@@ -36495,7 +37253,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001719",
@@ -36518,7 +37277,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002401",
@@ -36566,7 +37326,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt002401",
@@ -36586,7 +37347,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002403",
@@ -36634,7 +37396,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002404",
@@ -36682,7 +37445,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002402",
@@ -36736,7 +37500,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001607",
@@ -36815,7 +37580,8 @@
       "2020",
       "2021",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001610",
@@ -36847,7 +37613,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001607",
@@ -36871,7 +37638,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gt001650",
@@ -36903,7 +37671,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gt001649",
@@ -36926,7 +37695,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gt001655",
@@ -36960,7 +37730,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001609",
@@ -36995,7 +37766,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001660",
@@ -37066,7 +37838,8 @@
       "2019",
       "2020",
       "2021"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001609",
@@ -37141,7 +37914,8 @@
       "2019",
       "2020",
       "2021"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001660",
@@ -37173,7 +37947,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001661",
@@ -37205,7 +37980,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001668",
@@ -37237,7 +38013,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001628",
@@ -37268,7 +38045,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001608",
@@ -37347,7 +38125,8 @@
       "2019",
       "2020",
       "2021"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt001606",
@@ -37416,7 +38195,8 @@
       "2006",
       "2007",
       "2008"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge001609",
@@ -37485,7 +38265,8 @@
       "2019",
       "2020",
       "2021"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001616",
@@ -37558,7 +38339,8 @@
       "2006",
       "2007",
       "2008"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge001610",
@@ -37578,7 +38360,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001617",
@@ -37655,7 +38438,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt001609",
@@ -37702,7 +38486,8 @@
     "hat_portrait": true,
     "portrait_jahre": [
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kt001610",
@@ -37749,7 +38534,8 @@
     "hat_portrait": true,
     "portrait_jahre": [
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001610",
@@ -37769,7 +38555,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001611",
@@ -37789,7 +38576,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001651",
@@ -37822,7 +38610,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001652",
@@ -37855,7 +38644,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001653",
@@ -37888,7 +38678,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001654",
@@ -37921,7 +38712,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001655",
@@ -37994,7 +38786,8 @@
       "2020",
       "2021",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ntrbm010",
@@ -38024,7 +38817,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ntrbm020",
@@ -38054,7 +38848,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "krrbm010",
@@ -38115,7 +38910,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001614",
@@ -38149,7 +38945,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001613",
@@ -38188,7 +38985,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002256",
@@ -38275,7 +39073,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002211",
@@ -38307,7 +39106,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002250",
@@ -38347,7 +39147,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002209",
@@ -38402,7 +39203,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002208",
@@ -38479,7 +39281,8 @@
       "2017",
       "2018",
       "2019"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002255",
@@ -38503,7 +39306,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002251",
@@ -38530,7 +39334,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002219",
@@ -38554,7 +39359,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002209",
@@ -38589,7 +39395,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002253",
@@ -38619,7 +39426,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002252",
@@ -38649,7 +39457,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002207",
@@ -38736,7 +39545,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002257",
@@ -38819,7 +39629,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002261",
@@ -38844,7 +39655,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002260",
@@ -38866,7 +39678,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002201",
@@ -38927,7 +39740,8 @@
       "2001",
       "2002",
       "2003"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002205",
@@ -38990,7 +39804,8 @@
       "2003",
       "2004",
       "2005"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002230",
@@ -39071,7 +39886,8 @@
       "2020",
       "2021",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002213",
@@ -39134,7 +39950,8 @@
       "2016",
       "2019",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002210",
@@ -39191,7 +40008,8 @@
       "2007",
       "2010",
       "2013"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002212",
@@ -39254,7 +40072,8 @@
       "2016",
       "2019",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge002201",
@@ -39282,7 +40101,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002202",
@@ -39349,7 +40169,8 @@
       "2016",
       "2019",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002231",
@@ -39400,7 +40221,8 @@
       "2005",
       "2006",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002232",
@@ -39481,7 +40303,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge002232",
@@ -39509,7 +40332,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002224",
@@ -39564,7 +40388,8 @@
       "2016",
       "2019",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002204",
@@ -39615,7 +40440,8 @@
       "1998",
       "2001",
       "2004"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002218",
@@ -39666,7 +40492,8 @@
       "1998",
       "2001",
       "2004"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002227",
@@ -39721,7 +40548,8 @@
       "2016",
       "2019",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002228",
@@ -39776,7 +40604,8 @@
       "2016",
       "2019",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002216",
@@ -39827,7 +40656,8 @@
       "1998",
       "2001",
       "2004"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002217",
@@ -39878,7 +40708,8 @@
       "1998",
       "2001",
       "2004"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002226",
@@ -39925,7 +40756,8 @@
     "hat_portrait": true,
     "portrait_jahre": [
       "2010"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002236",
@@ -39976,7 +40808,8 @@
       "2013",
       "2016",
       "2019"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002219",
@@ -40059,7 +40892,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002220",
@@ -40108,7 +40942,8 @@
     "portrait_jahre": [
       "1998",
       "2002"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002214",
@@ -40171,7 +41006,8 @@
       "2016",
       "2019",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002203",
@@ -40226,7 +41062,8 @@
       "2016",
       "2019",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ge002210",
@@ -40250,7 +41087,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt002202",
@@ -40270,7 +41108,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt002204",
@@ -40290,7 +41129,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld002201",
@@ -40312,7 +41152,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt002203",
@@ -40332,7 +41173,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "zt002201",
@@ -40352,7 +41194,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000456",
@@ -40405,7 +41248,8 @@
       "2016",
       "2017",
       "2018"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000466",
@@ -40460,7 +41304,8 @@
       "2021",
       "2022",
       "2023"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000457",
@@ -40525,7 +41370,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000458",
@@ -40590,7 +41436,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000456",
@@ -40613,7 +41460,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000466",
@@ -40637,7 +41485,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000476",
@@ -40657,7 +41506,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000476",
@@ -40704,7 +41554,8 @@
     "hat_portrait": true,
     "portrait_jahre": [
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000455",
@@ -40787,7 +41638,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000453",
@@ -40858,7 +41710,8 @@
       "2016",
       "2017",
       "2018"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000463",
@@ -40915,7 +41768,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000454",
@@ -40986,7 +41840,8 @@
       "2016",
       "2017",
       "2018"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000464",
@@ -41043,7 +41898,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000453",
@@ -41075,7 +41931,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000463",
@@ -41100,7 +41957,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000454",
@@ -41132,7 +41990,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000464",
@@ -41157,7 +42016,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000480",
@@ -41194,7 +42054,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000480",
@@ -41345,7 +42206,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000411",
@@ -41458,7 +42320,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000451",
@@ -41548,7 +42411,8 @@
       "2020",
       "2021",
       "2022"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "km000411",
@@ -42045,7 +42909,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "gg000451",
@@ -42072,7 +42937,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gg000401",
@@ -42113,7 +42979,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000431",
@@ -42204,7 +43071,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000431",
@@ -42558,7 +43426,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "kr000406",
@@ -42613,7 +43482,8 @@
       "2005",
       "2006",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000480",
@@ -42694,7 +43564,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000480",
@@ -42983,7 +43854,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "kr000416",
@@ -43038,7 +43910,8 @@
       "2005",
       "2006",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000484",
@@ -43119,7 +43992,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000484",
@@ -43408,7 +44282,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "kr000432",
@@ -43499,7 +44374,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000432",
@@ -43853,7 +44729,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "kr000407",
@@ -43908,7 +44785,8 @@
       "2005",
       "2006",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000481",
@@ -43989,7 +44867,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000481",
@@ -44278,7 +45157,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "kr000417",
@@ -44333,7 +45213,8 @@
       "2005",
       "2006",
       "2007"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000485",
@@ -44414,7 +45295,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000485",
@@ -44703,7 +45585,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "kr000414",
@@ -44808,7 +45691,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000414",
@@ -45253,7 +46137,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "kr000415",
@@ -45358,7 +46243,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000415",
@@ -45803,7 +46689,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "kr000435",
@@ -45894,7 +46781,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "km000435",
@@ -46248,7 +47136,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": true
   },
   {
     "tabelle_id": "zr000401",
@@ -46268,7 +47157,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000420",
@@ -46288,7 +47178,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000421",
@@ -46309,7 +47200,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000422",
@@ -46330,7 +47222,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld000423",
@@ -46351,7 +47244,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt000424",
@@ -46372,7 +47266,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000401",
@@ -46477,7 +47372,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000402",
@@ -46558,7 +47454,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr000403",
@@ -46639,7 +47536,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm000401",
@@ -46694,7 +47592,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "vr001801",
@@ -46719,7 +47618,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001801",
@@ -46741,7 +47641,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001802",
@@ -46763,7 +47664,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001803",
@@ -46785,7 +47687,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nm001831",
@@ -46856,7 +47759,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nm001832",
@@ -46927,7 +47831,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nm001833",
@@ -46998,7 +47903,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nm001821",
@@ -47068,7 +47974,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nm001823",
@@ -47139,7 +48046,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nm001811",
@@ -47165,7 +48073,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nm001812",
@@ -47191,7 +48100,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nm001813",
@@ -47217,7 +48127,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nm001801",
@@ -47243,7 +48154,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nm001802",
@@ -47269,7 +48181,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nm001803",
@@ -47295,7 +48208,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001884",
@@ -47319,7 +48233,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001885",
@@ -47343,7 +48258,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001886",
@@ -47367,7 +48283,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001887",
@@ -47391,7 +48308,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001858",
@@ -47412,7 +48330,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001881",
@@ -47436,7 +48355,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001859",
@@ -47457,7 +48377,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001882",
@@ -47481,7 +48402,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001883",
@@ -47505,7 +48427,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001818",
@@ -47525,7 +48448,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001808",
@@ -47545,7 +48469,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001819",
@@ -47565,7 +48490,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001809",
@@ -47585,7 +48511,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lm001003",
@@ -47637,7 +48564,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001003",
@@ -47720,7 +48648,8 @@
       "2024",
       "2025",
       "2026"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mr001002",
@@ -47767,7 +48696,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001001",
@@ -47856,7 +48786,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001012",
@@ -47906,7 +48837,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001011",
@@ -47947,7 +48879,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "ld001013",
@@ -47983,7 +48916,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr001002",
@@ -48090,7 +49024,8 @@
       "2023",
       "2024",
       "2025"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001021",
@@ -48125,7 +49060,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "nt001022",
@@ -48160,7 +49096,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002002",
@@ -48255,7 +49192,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz002003",
@@ -48300,7 +49238,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz002005",
@@ -48345,7 +49284,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002031",
@@ -48440,7 +49380,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz002004",
@@ -48485,7 +49426,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002032",
@@ -48580,7 +49522,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz002006",
@@ -48625,7 +49568,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz002023",
@@ -48670,7 +49614,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz002021",
@@ -48715,7 +49660,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz002024",
@@ -48760,7 +49706,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz002022",
@@ -48805,7 +49752,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz002001",
@@ -48850,7 +49798,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kz002002",
@@ -48895,7 +49844,8 @@
       ]
     },
     "hat_portrait": true,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "kr002001",
@@ -49008,7 +49958,8 @@
       "2022",
       "2023",
       "2024"
-    ]
+    ],
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs110110",
@@ -49028,7 +49979,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs110210",
@@ -49048,7 +50000,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs110310",
@@ -49068,7 +50021,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs110410",
@@ -49088,7 +50042,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs110415",
@@ -49108,7 +50063,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs110510",
@@ -49128,7 +50084,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs130110",
@@ -49148,7 +50105,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140004",
@@ -49168,7 +50126,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140001",
@@ -49188,7 +50147,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140013",
@@ -49208,7 +50168,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140010",
@@ -49228,7 +50189,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140017",
@@ -49248,7 +50210,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140110",
@@ -49268,7 +50231,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140210",
@@ -49288,7 +50252,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140120",
@@ -49308,7 +50273,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140220",
@@ -49328,7 +50294,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140130",
@@ -49348,7 +50315,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140230",
@@ -49368,7 +50336,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140140",
@@ -49388,7 +50357,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140240",
@@ -49408,7 +50378,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140150",
@@ -49428,7 +50399,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140250",
@@ -49448,7 +50420,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140410",
@@ -49468,7 +50441,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140260",
@@ -49488,7 +50462,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140420",
@@ -49508,7 +50483,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140270",
@@ -49528,7 +50504,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140310",
@@ -49548,7 +50525,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140430",
@@ -49568,7 +50546,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "gs140440",
@@ -49588,7 +50567,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lg000001",
@@ -49608,7 +50588,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lg000002",
@@ -49628,7 +50609,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lg000006",
@@ -49648,7 +50630,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lg000003",
@@ -49668,7 +50651,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "lg000005",
@@ -49688,7 +50672,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000677",
@@ -49713,7 +50698,8 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   },
   {
     "tabelle_id": "mt000678",
@@ -49738,6 +50724,7 @@
       ]
     },
     "hat_portrait": false,
-    "portrait_jahre": null
+    "portrait_jahre": null,
+    "regional_jahrwahl": false
   }
 ]
