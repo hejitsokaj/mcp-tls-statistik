@@ -2,9 +2,47 @@
 
 > **Phase 0–9 (Erstbau) ist abgeschlossen** — siehe Abschnitt unten.
 > **Delta „Stichprobentest 2026-12-14“ (D0–D5) ist abgeschlossen.**
-> Aktuell: **Delta 2 „Zeitwahl & Ansichten“ (E0–E6)** auf Basis der Vollscans
-> (`verifikation-zeitwahl-tabellenpraefixe.md`, `verifikation-portrait-ansichten.md`)
-> und der getendeten Spec.
+> Aktuell: **Delta 3 „Regionalansicht mit Jahreswahl, Region-Filter, Einheiten“
+> (F0–F6)** auf Basis der Effizienz-Analyse (SESSIONS 2026-12-17) und
+> `verifikation-regional-jahreswahl.md`. Delta 2 (E0–E6) ist abgeschlossen.
+
+## Delta 3: Regionalansicht mit Jahreswahl, Region-Filter, Einheiten (F0–F6)
+
+Ziel (aus der Effizienz-Analyse am Anwendungsfall „Arbeitslosenzahlen Gotha &
+Wartburgkreis 2023 bis aktuell"): Der Agent kommt mit 4 statt 26 Abrufen zum
+vollständigen monatlichen Datensatz; Querschnitt-Antworten schrumpfen um ~90 %;
+Anzahl und Quote verwechselbare Spalten sind unterscheidbar.
+
+- **F0 Empirie:** `AnzeigeJahr=J` filtert die Portrait-Zeitreihe auf das Jahr J
+  (km: 12 Monate, kv: 4 Quartale); `daten`-Parameter irrelevant; `ListeJahre`
+  ist die Optionsliste; außerhalb → Leerhülle. Ausnahmen (keine Präfix-Regel):
+  kr001302, km000662. → `verifikation-regional-jahreswahl.md`. ✓
+- **F1 Spec (/tend):** RegisterEntry +`regional_year_choice`; FetchTable
+  +`regions_only?`; FetchLive: regionale Jahreswahl validiert gegen
+  regional_year_choice/regional_years (requires .9); TableServed mit
+  regions_only; neue Garantien HonestRegionFilter, Parser-@invariant
+  UnitsPreserved (Merkmal + Einheit im transponierten Layout); TableSearch
+  exposes regional_year_choice. `allium check`/`analyse`: 0 Findings. ✓
+- **F2 Register:** `regional_jahrwahl` (Pflichtfeld) per Live-Probe über alle
+  337 Portrait-Tabellen gescannt (22 true: km 19/20 — Ausnahme km000662 —,
+  kv 3/3; kr/kt/kz 0); `register:anreichern` um probeJahreswahl erweitert;
+  Bootstrap-Skript `scripts/regional-jahrwahl-bootstrap.mts`. ✓
+- **F3 Code:** tools.ts — region+jahr → `&AnzeigeJahr=J` (Cache-Schlüssel
+  enthält die Jahreswahl), Validierung vor Abruf mit sprechenden Fehlern,
+  monat/vierteljahr in der Regionalansicht unzulässig; `nur_regionen`
+  (Filter mit Both-Ways-Matching Register-Name ↔ Seiten-Label, Fehler bei
+  region-Dimension fehlt/0 Treffer/mit region); parser.ts — Einheiten-Suffix
+  aus der Einheit-Zelle des transponierten Layouts (Guard: keine Ziffern,
+  kurz); server.ts — Schema + Beschreibungen. ✓
+- **F4 Tests:** 112 Offline-Tests grün; 114/114 Plan-Obligations per Marker
+  (neu: FetchLive.9, HonestRegionFilter, UnitsPreserved); Fixtures
+  km000322_regional_2023.html (Roh-Bytes). ✓
+- **F5 Live-Akzeptanz:** MCP-Client 20 Checks grün — 4-Abrufe-Pfad (je 12
+  Monatszeilen, ~9,5 KiB/Abruf, 37,4 KiB gesamt statt ~615 KiB),
+  rollierendes Fenster ohne jahr, nur_regionen 30,4 → 3,5 KiB (−89 %),
+  Fehlerpfade 1–2 ms ohne HTTP, Schema. Live-Smoke grün. ✓
+- **F6 Doku:** TOOLS.md (Jahreswahl, nur_regionen, UnitsPreserved, Probe),
+  README (Beispiele, Effizienzmesswerte), SESSIONS.md. ✓
 
 ## Delta 2: Zeitwahl & Ansichten (E0–E6)
 

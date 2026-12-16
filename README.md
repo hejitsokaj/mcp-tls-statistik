@@ -92,6 +92,15 @@ tabelle_abrufen { tabelle_id: "kr001302", jahr: 2023 }                          
     zeitraum: "Schuljahr 2022/2023",            // Anzeige-Label der gewählten Zeit, 1:1 aus der Seite
     zeilen: [{ dimensionen: { region: "Gotha" }, werte: { "…insgesamt": 1261, … }, gesperrt: [] }, …],
     quelle: "https://…/TabAnzeige.asp?tabelle=kr001302&zeit=2023%7C%7Cse", … }
+
+tabelle_abrufen { tabelle_id: "KM000322", region: "67", jahr: 2023 }               // Regionalansicht mit Jahreswahl (Delta 3)
+→ { tabelle_id, titel, typ: "zeitreihe", status: "ok", region: "67", region_name: "Gotha",
+    zeilen: [ // 12 Monatszeilen Jan–Dez 2023; Spalten mit Einheit: „insgesamt Personen“ vs. „Männer %“
+      { dimensionen: { zeitraum: "Jan 2023" }, werte: { "insgesamt Personen": 3999, "Männer Personen": 2207, "Männer %": 5.7, … }, gesperrt: [] }, … ],
+    quelle: "https://…/portrait.asp?TabelleID=KM000322&nr=67&daten=jahr&AnzeigeJahr=2023", … }
+
+tabelle_abrufen { tabelle_id: "kr000311", jahr: 2024, nur_regionen: ["67", "63"] }  // nur_regionen: Payload-Filter (Delta 3)
+→ zeilen nur Gotha + Wartburgkreis (gemessen: 30,4 KiB → 3,5 KiB, −89 %)
 ```
 
 Antwortaufbau: `typ`/`status` sind Pflichtfelder (`zeitreihe`, `querschnitt`,
@@ -118,6 +127,12 @@ unbekannte Region, ungültige Zeitwahl (mit verfügbaren Werten), HTTP-Fehler,
 (`{ modus, default, codes }`) ist je Tabelle aus der Optionsliste der Seite
 gescannt — Tabellen-Präfixe (zr/kr/mr/…) sind **keine** verlässliche Regel.
 `hat_portrait` sagt, ob `region` (Regionalansicht) möglich ist.
+
+**Regionalansicht mit Jahreswahl:** bei `regional_jahrwahl: true` (22/337
+Tabellen, empirisch gescannt — km/kv) wählt `region` + `jahr` die
+Zeitreihe genau des Jahres (`AnzeigeJahr`, gegen `portrait_jahre`
+validiert); ohne `jahr` liefert die Seite ihr rollierendes Standard-Fenster.
+`nur_regionen` begrenzt sachliche Querschnitte auf die genannten Regionen.
 
 **Regionen-Nummerierung der TLS (per Wertabgleich gesichert, nicht AGS):**
 51–56 = kreisfreie Städte (Erfurt, Gera, Jena, Suhl, Weimar, Eisenach),

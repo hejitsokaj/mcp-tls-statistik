@@ -60,6 +60,33 @@
 
 ## Protokoll
 
+### 2026-12-17 — Delta 3 „Regionalansicht mit Jahreswahl, Region-Filter, Einheiten“ umgesetzt
+- Nutzervorgabe: alle drei Bausteine aus der Effizienz-Analyse + URL-Hinweis
+  (daten=monat&AnzeigeJahr=2024). Verifikation → `verifikation-regional-jahreswahl.md`.
+- Spec (/tend, F1): regional_year_choice (Register), FetchTable +regions_only,
+  FetchLive-requires .9 (regionale Jahreswahl), TableServed +regions_only,
+  @guarantee HonestRegionFilter, @invariant UnitsPreserved, TableSearch
+  exposes regional_year_choice. check/analyse: 0 Findings; 114 Obligations.
+- Register (F2): `regional_jahrwahl` Pflichtfeld, Live-Probe aller 337
+  Portrait-Tabellen (22 true: km 19/20, kv 3/3; Ausnahmen kr001302,
+  km000662 — wieder keine Präfix-Regel). register:anreichern um
+  probeJahreswahl erweitert (kuenftige Volllaefe); Bootstrap-Skript im Repo.
+- Code (F3): region+jahr → portrait.asp?…&AnzeigeJahr=J (validiert gegen
+  portrait_jahre, Cache inkl. Jahreswahl); nur_regionen-Filter (Fehler bei
+  fehlender region-Dimension, 0 Treffern, Kombination mit region);
+  parser: Merkmal+Einheit im transponierten Layout („Männer Personen" vs.
+  „Männer %" — Anzahl und Quote überschreiben sich nicht mehr).
+- Tests (F4): 112/112 offline grün, Obligation-Abdeckung 114/114;
+  km000322_regional_2023-Fixture (Roh-Bytes — UTF-8-rekodierte
+  Sonden-HTMLs sind unbrauchbar, nochmal roh geladen).
+- Live (F5): MCP-Akzeptanz 20/20 Checks grün. Anwendungsfall jetzt:
+  4 Abrufe (2 Kreise × 2023/2024, je 12 Monatszeilen, 37,4 KiB) statt ~26
+  Abrufe/615 KiB; nur_regionen: kr000311 30,4 → 3,5 KiB (−89 %);
+  Validierungsfehler 1–2 ms ohne HTTP. Live-Smoke grün.
+- Doku (F6): TOOLS.md, README (Beispiele + Messwerte), PLAN.md (F0–F6).
+- Offen: register:anreichern-Volllauf mit Jahreswahl-Probe noch nicht
+  komplett durchlaufen (nur Bootstrap); Gemeindeebene weiterhin offen.
+
 ### 2026-12-17 — Verifikation: Regionalansicht mit Jahreswahl (AnzeigeJahr)
 - Nutzervorgabe: Hinweis-URL mit daten=monat&AnzeigeJahr=2024. Empirisch
   geprueft (Sonden 1-3, Rohdaten in Temp/tls/delta3/): **AnzeigeJahr=J
