@@ -30,6 +30,7 @@ const regionalEntry: RegisterEntry = {
   zuletzt_geprueft: "2026-12-14",
   status: "aktiv",
   hat_portrait: true,
+  regional_jahrwahl: false,
 };
 
 describe("Value types: Felder und strukturelle Gleichheit", () => {
@@ -127,10 +128,13 @@ describe("entity RegisterEntry", () => {
   it("Felder, Optionals und derived regional", () => {
     // obligation: entity-fields.RegisterEntry
     expect(Object.keys(regionalEntry).sort()).toEqual(
-      ["endpunkt", "hat_portrait", "regionen", "status", "tabelle_id", "tags", "thema", "titel", "url_muster", "zuletzt_geprueft"],
+      ["endpunkt", "hat_portrait", "regional_jahrwahl", "regionen", "status", "tabelle_id", "tags", "thema", "titel", "url_muster", "zuletzt_geprueft"],
     );
     // derived RegisterEntry.regional: hat_portrait (Regionalansicht mit Daten); keine eigene Plan-Obligation
     const statewide: RegisterEntry = { ...regionalEntry, tabelle_id: "zr000101", endpunkt: "TabAnzeige.asp", regionen: null, hat_portrait: false };
+    // Pflichtfeld regional_jahrwahl (spec regional_year_choice, empirisch je Tabelle)
+    expect(typeof regionalEntry.regional_jahrwahl).toBe("boolean");
+    expect(typeof statewide.regional_jahrwahl).toBe("boolean");
     expect(regionalEntry.hat_portrait).toBe(true);
     expect(statewide.hat_portrait).toBe(false);
     // obligation: entity-optional.RegisterEntry.zeitwahl (null = noch nicht gescannt)

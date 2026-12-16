@@ -57,6 +57,11 @@ Titeln, verfügbaren Regionen und URL-Mustern. Basis ist `register.json`
   die Daten liefert (Registerfeld `hat_portrait`, empirisch gescannt)?
   Das ist **nicht** dasselbe wie `verfuegbare_regionen !== null` — eine
   Regionen-Map allein sagt nichts über die Regionalansicht aus.
+- `regional_jahrwahl`: nimmt die Regionalansicht eine Jahreswahl an
+  (Registerfeld `regional_jahrwahl`, Seitenparameter `AnzeigeJahr`,
+  empirisch je Tabelle gescannt — gilt fuer km/kv-Monats-/Quartalstabellen,
+  nicht fuer kr-Schuljahr- u. a. Zeitreihen)? Dann waehlt
+  `tabelle_abrufen` mit `region` + `jahr` die Zeitreihe genau des Jahres.
 - `zeitmodus`: wie die sachliche Ansicht ihre Zeitwahl annimmt —
   `"jahr"` (Jahr, z. B. Schuljahr/Stichtag/`99`-Familie), `"jahr_monat"`,
   `"jahr_vierteljahr"`, `"keine"` (Gesamtreihe, Zeitwahl unzulässig),
@@ -107,9 +112,10 @@ Einschränkungen (`hinweise`: Stichtage, Zählweise-Änderungen, Zensus-Anpassun
 |---|---|---|---|
 | `tabelle_id` | String | ja | Tabellen-ID aus dem Register (case-insensitiv), z. B. `kr001302` |
 | `region` | String | nein | Schlüssel oder Name — wählt die **Regionalansicht** (`portrait.asp`, ganze Zeitreihe je Region); **ohne** `region`: sachliche Ansicht (`TabAnzeige.asp`) |
-| `jahr` | Integer | nein | Jahr der Zeitwahl der sachlichen Ansicht (z. B. `2023` → Schuljahr 2022/23 bei `se`-Tabellen); ohne Angabe liefert die Seite ihren Default-Zeitraum |
+| `jahr` | Integer | nein | Jahr — sachliche Ansicht: Zeitwahl (z. B. `2023` → Schuljahr 2022/23 bei `se`-Tabellen, ohne Angabe: Default-Zeitraum); Regionalansicht (mit `region`, nur bei `regional_jahrwahl: true`): Zeitreihe genau dieses Jahres statt des rollierenden Standard-Fensters, validiert gegen `portrait_jahre` |
 | `monat` | Integer | nein | Monat 1–12, nur mit `jahr` und nur bei `zeitmodus: "jahr_monat"` |
 | `vierteljahr` | Integer | nein | Vierteljahr 1–9, nur mit `jahr` und nur bei `zeitmodus: "jahr_vierteljahr"` |
+| `nur_regionen` | String[] | nein | **Nur sachliche Ansicht (ohne `region`)**: Zeilen auf diese Regionen begrenzen (Schlüssel oder Namen, z. B. `["67", "63"]`) — drastisch kleinere Antworten bei Querschnittstabellen (gemessen: 30,4 KiB → 3,5 KiB, −89 %) |
 | `startjahr` | Integer | nein | ältestes Jahr (filtert nur die `zeitraum`-Dimension) |
 | `endjahr` | Integer | nein | jüngstes Jahr (filtert nur die `zeitraum`-Dimension) |
 | `raw` | Boolean | nein | Standard `false`; `true` liefert zusätzlich `roh` (vollständiger Seitenextrakt) — teuer, nur für Debugging |
@@ -140,6 +146,10 @@ zeigt die ganze Reihe und hat kein `zeitraum`-Feld.
 - `typ=zeitreihe`: `dimensionen.zeitraum` (Jahr `"2024"`, Schuljahr `"2023/24"`,
   Vierteljahr/Quartal/Halbjahr `"1. Vierteljahr 2026"`, Monat `"Jan 2026"`
   bzw. `"Januar 2026"` — Werte 1:1 aus der Seite).
+- **Regionalansicht (zeitreihe transponiert):** Spaltentitel setzen sich aus
+  Merkmal + Einheit der Seite zusammen ("Männer Personen" = Anzahl,
+  "Männer %" = Quote) — gleiche Merkmale mit unterschiedlicher Einheit
+  überschreiben sich nicht (`@invariant UnitsPreserved`).
 - `typ=querschnitt`: `dimensionen.region` aus der Zeilenbeschriftung
   (z. B. `"Gotha"`, `"Thüringen"`), Zeilen = Regionen.
 - `typ=blocktabelle`: `dimensionen.block` (Blocklabel 1:1, z. B.
@@ -181,6 +191,20 @@ zeigt die ganze Reihe und hat kein `zeitraum`-Feld.
   alle Kreise als Querschnitt zur gewählten Zeit). Eine angegebene, aber
   leere Region ist ein Fehler (kein stiller Rückfall auf die sachliche
   Ansicht).
+- **Regionalansicht mit Jahreswahl (Delta 3):** `region` + `jahr` ruft die
+  Zeitreihe des Jahres ab (Seitenparameter `AnzeigeJahr`) — nur bei
+  `regional_jahrwahl: true` (sonst sprechender Fehler), `jahr` muss in
+  `portrait_jahre` stehen (sonst Fehler mit verfügbaren Jahren). Ohne
+  `jahr` liefert die Seite ihr rollierendes Standard-Fenster (letzte
+  ~23 Monate bei Monatstabellen). `monat`/`vierteljahr` sind in der
+  Regionalansicht unzulässig.
+- **nur_regionen (`@guarantee HonestRegionFilter`):** begrenzt die Zeilen
+  einer sachlichen Antwort auf die genannten Regionen (Register-Schlüssel
+  oder -Namen; Register-Name und Seiten-Label dürfen sich im Präfix
+  unterscheiden). Zusammen mit `region`, bei Tabellen ohne
+  Regionen-Dimension in den Zeilen oder bei 0 Treffern: sprechender
+  Fehler mit den Labels der Seite — nie ein stilles No-Op, nie ein
+  leerer Erfolg.
 - **Jahresfilter:** `startjahr`/`endjahr` wirken nur auf die `zeitraum`-Dimension;
   ein Schuljahr zählt zu seinem Startjahr; Zeilen ohne `zeitraum`-Dimension
   (z. B. Querschnitt) bleiben unangetastet.
@@ -288,6 +312,10 @@ sachliche Ansicht (`url_muster`) und die Regionalansicht
 - Je Eintrag: `zeitwahl` (`{ modus, default, codes }` — Codes 1:1 aus der
   Optionsliste), `hat_portrait` (Boolean), `portrait_jahre` (Jahre aus
   `ListeJahre`; `null` bei Pseudo-Wert `0000`/unbekannt).
+- **Jahreswahl-Probe (Delta 3):** je Portrait-Tabelle ein zusätzlicher
+  Abruf `AnzeigeJahr=<neuestes ListeJahr>` (Region 67); konfektionierbar
+  und wirklich das gewählte Jahr → `regional_jahrwahl: true`
+  (22/337: ausschließlich km 19/20 — Ausnahme km000662 — und kv 3/3).
 - Bei Portrait-Tabellen ohne eigene Regionen-Map wird die empirische
   Kreis-Map gesetzt (TLS-Nummerierung 51–56 kreisfreie Städte, 61–77
   Landkreise, 90 Thüringen — per Wertabgleich gesichert, **nicht** die
@@ -304,5 +332,5 @@ sachliche Ansicht (`url_muster`) und die Regionalansicht
   `0000||xx` = keine Zeitwahl (Gesamtreihe).
 - Einträge ohne Scan-Ergebnis (Seite nicht erreichbar) bleiben unangetastet.
 - Operator-Werkzeug, **kein** MCP-Tool; ein voller Lauf über 987 Tabellen
-  dauert bei 2 Requests/Tabelle und 4 Requests/s etwa 8–10 Minuten
+  dauert bei 2–3 Requests/Tabelle und 4 Requests/s etwa 8–12 Minuten
   (Rate via `TLS_STATISTIK_MIN_REQUEST_INTERVAL_MS` tunbar).

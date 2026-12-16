@@ -188,6 +188,7 @@ export function updateRegister(entries: RegisterEntry[], catalogue: Catalogue, t
       zuletzt_geprueft: today,
       status: "aktiv",
       hat_portrait: false, // bis ein Portrait-Scan die Regionalansicht bestätigt
+      regional_jahrwahl: false, // bis ein Portrait-Scan die Jahreswahl bestätigt
     };
     updatedEntries.push(entry);
     added.push(entry);

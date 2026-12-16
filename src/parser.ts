@@ -312,8 +312,16 @@ function konfektioniereZeitreihe(s: TableStructure): TableRow[] | null {
     const merkmale: { label: string; texts: string[] }[] = [];
     for (const r of s.allLabelableRows) {
       if (r.texts.length < periods.length + 2) continue;
-      const label = cleanLabel(r.texts[r.texts.length - periods.length - 2]);
-      if (!label) continue;
+      const merkmal = cleanLabel(r.texts[r.texts.length - periods.length - 2]);
+      if (!merkmal) continue;
+      // UnitsPreserved: transponierte Layouts (Regionalansicht) tragen die
+      // Einheit in einer eigenen Zelle direkt hinter dem Merkmal. Sie wird
+      // an das Label gehängt ("Männer Personen" vs. "Männer %"), damit
+      // gleiche Merkmalsnamen mit unterschiedlicher Einheit sich nicht
+      // überschreiben. Guard: Einheiten enthalten nie Ziffern und sind kurz.
+      const einheitRaw = cleanLabel(r.texts[r.texts.length - periods.length - 1] ?? "");
+      const einheit = einheitRaw !== "" && !/\d/.test(einheitRaw) && einheitRaw.length <= 24 ? einheitRaw : "";
+      const label = einheit !== "" && einheit !== merkmal ? `${merkmal} ${einheit}` : merkmal;
       merkmale.push({ label, texts: r.texts.slice(-periods.length) });
     }
     if (merkmale.length === 0) return null;

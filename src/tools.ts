@@ -13,6 +13,8 @@ export interface SearchHitJson {
   verfuegbare_regionen: Record<string, string> | null;
   /** Regionalansicht (portrait.asp) verfügbar? (spec has_regional) */
   hat_regional: boolean;
+  /** Regionalansicht mit Jahreswahl (spec regional_year_choice, AnzeigeJahr)? */
+  regional_jahrwahl: boolean;
   /** Zeitmodus der sachlichen Ansicht (null = noch nicht gescannt). */
   zeitmodus: Zeitmodus | null;
   url_muster: string;
@@ -45,6 +47,7 @@ export function tabellenSuchen(
     titel: e.titel,
     verfuegbare_regionen: e.regionen,
     hat_regional: e.hat_portrait === true,
+    regional_jahrwahl: e.regional_jahrwahl === true,
     zeitmodus: e.zeitwahl?.modus ?? null,
     url_muster: e.url_muster,
   }));
@@ -129,12 +132,54 @@ function localIsoDate(d: Date): string {
 
 export type AbrufenResult = { ok: true; daten: TableDataJson } | { ok: false; fehler: string };
 
+/**
+ * nur_regionen (HonestRegionFilter): begrenzt die Zeilen einer sachlichen
+ * Antwort auf die gewuenschten Regionen (Register-Schluessel oder -Namen).
+ * Nur wo die Zeilen eine region-Dimension tragen; 0 Treffer sind ein
+ * sprechender Fehler mit den Labels der Seite — nie ein stilles No-Op.
+ */
+function regionFilterAnwenden(
+  entry: RegisterEntry,
+  nurRegionen: string[] | undefined,
+  daten: TableDataJson,
+): AbrufenResult {
+  if (nurRegionen === undefined || nurRegionen.length === 0) return { ok: true, daten };
+  const zeilen = daten.zeilen;
+  if (!zeilen) return { ok: true, daten }; // nicht_unterstuetzt: Extrakt bleibt unveraendert
+  if (!zeilen.some((z) => z.dimensionen?.["region"] !== undefined)) {
+    return {
+      ok: false,
+      fehler: `Tabelle ${entry.tabelle_id} (typ ${daten.typ}) hat keine Regionen-Dimension in ihren Zeilen — nur_regionen ist hier nicht verfügbar.`,
+    };
+  }
+  const wanted = nurRegionen.map((r) => (regionNameOf(entry, r) ?? r).trim().toLowerCase());
+  const gefiltert = zeilen.filter((z) => {
+    const label = (z.dimensionen?.["region"] ?? "").trim().toLowerCase();
+    if (label === "") return false;
+    // Register-Name und Seiten-Label koennen sich in Praefixen unterscheiden
+    // ("Landkreis Gotha" vs. "Gotha") — Match in beide Richtungen.
+    return wanted.some((w) => label === w || label.includes(w) || w.includes(label));
+  });
+  if (gefiltert.length === 0) {
+    const angebote = [...new Set(zeilen.map((z) => z.dimensionen["region"]))].slice(0, 15).join(", ");
+    return {
+      ok: false,
+      fehler: `nur_regionen lieferte keine Zeilen für ${nurRegionen.map((r) => `„${r}“`).join(", ")} (Tabelle ${entry.tabelle_id}). Die Seite bietet die Regionen: ${angebote}.`,
+    };
+  }
+  return { ok: true, daten: { ...daten, zeilen: gefiltert } };
+}
+
 export interface AbrufenOptions {
   entries: RegisterEntry[];
   cache: TableCache;
   tabelle_id: string;
   /** Region wählt die Regionalansicht (portrait.asp); ohne region: sachliche Ansicht. */
   region?: string;
+  /** nur_regionen (sachliche Ansicht): Zeilen auf diese Regionen begrenzen
+   *  (Schlüssel oder Namen). Sprechender Fehler bei region-Dimension fehlt
+   *  oder 0 Treffern — nie ein stilles No-Op. */
+  nurRegionen?: string[];
   /** Zeitwahl der sachlichen Ansicht (validiert gegen die Register-Zeitwahl). */
   jahr?: number;
   monat?: number;
@@ -286,6 +331,7 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
     cache,
     tabelle_id,
     region,
+    nurRegionen,
     jahr,
     monat,
     vierteljahr,
@@ -319,6 +365,23 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
     };
   }
   const regional = region !== undefined;
+
+  // nur_regionen: nur in der sachlichen Ansicht (HonestRegionFilter).
+  if (nurRegionen !== undefined && nurRegionen.length > 0) {
+    if (regional) {
+      return {
+        ok: false,
+        fehler: `nur_regionen ist nur in der sachlichen Ansicht (ohne region) möglich — mit region wird ohnehin genau eine Region geliefert.`,
+      };
+    }
+    const unbekannt = nurRegionen.filter((r) => !hasRegion(entry, r) && !regionsOf(entry).some((x) => x.name.toLowerCase() === r.trim().toLowerCase()));
+    if (unbekannt.length > 0) {
+      return {
+        ok: false,
+        fehler: `Unbekannte Region(en) ${unbekannt.map((r) => `„${r}“`).join(", ")} für Tabelle ${entry.tabelle_id}. Bekannt laut Register: ${availableRegionsHint(entry)}.`,
+      };
+    }
+  }
   if (regional) {
     if (entry.hat_portrait !== true) {
       return {
@@ -334,10 +397,39 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
     }
   }
 
-  // Zeitwahl (nur sachliche Ansicht; die Regionalansicht zeigt die ganze Reihe).
-  const zeitResult = regional ? ({ ok: true, zeit: null } as const) : resolveZeitwahl(entry, { jahr, monat, vierteljahr });
-  if (!zeitResult.ok) return { ok: false, fehler: zeitResult.fehler };
-  const zeit = zeitResult.zeit;
+  // Zeitwahl: sachliche Ansicht gegen die Register-Zeitwahl; Regionalansicht
+  // gegen regional_jahrwahl/portrait_jahre (Seitenparameter AnzeigeJahr).
+  let zeit: string | null;
+  if (regional) {
+    if (monat !== undefined || vierteljahr !== undefined) {
+      return {
+        ok: false,
+        fehler: `Die Regionalansicht von Tabelle ${entry.tabelle_id} wählt nur nach Jahr — monat/vierteljahr sind hier nicht zulässig.`,
+      };
+    }
+    if (jahr === undefined) {
+      zeit = null; // rollierendes Standard-Fenster der Seite
+    } else {
+      if (entry.regional_jahrwahl !== true) {
+        return {
+          ok: false,
+          fehler: `Die Regionalansicht von Tabelle ${entry.tabelle_id} bietet keine Jahreswahl (empirisch geprüft) — bitte ohne jahr abrufen (die Seite liefert ihr Standard-Fenster).`,
+        };
+      }
+      const jahre = entry.portrait_jahre ?? [];
+      if (!jahre.includes(String(jahr))) {
+        return {
+          ok: false,
+          fehler: `Jahr ${jahr} ist für die Regionalansicht von Tabelle ${entry.tabelle_id} nicht verfügbar. Verfügbar: ${jahre.length > 0 ? jahre.join(", ") : "unbekannt"}.`,
+        };
+      }
+      zeit = String(jahr);
+    }
+  } else {
+    const zeitResult = resolveZeitwahl(entry, { jahr, monat, vierteljahr });
+    if (!zeitResult.ok) return { ok: false, fehler: zeitResult.fehler };
+    zeit = zeitResult.zeit;
+  }
 
   const cacheRegion = regional ? region : null;
 
@@ -345,13 +437,14 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
   const cached = cache.get(entry.tabelle_id, cacheRegion, zeit, userContext);
   if (cached && (!raw || cached.roh !== undefined)) {
     const zeilen = cached.zeilen ? filterZeilen(cached.zeilen, startjahr, endjahr) : cached.zeilen;
-    return { ok: true, daten: { ...cached, zeilen } };
+    return regionFilterAnwenden(entry, nurRegionen, { ...cached, zeilen });
   }
 
   // FetchLive: URL je Ansicht; sachlich mit gewählter Zeit (percent-kodiert).
   let url: string;
   if (regional) {
     url = `${config.baseUrl}portrait.asp?TabelleID=${encodeURIComponent(entry.tabelle_id)}&nr=${encodeURIComponent(region)}&daten=jahr`;
+    if (zeit !== null) url += `&AnzeigeJahr=${encodeURIComponent(zeit)}`;
   } else {
     url = entry.url_muster;
     if (zeit !== null) {
@@ -372,9 +465,13 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
   // die die Seite nicht bedient (Tabelle fehlt oder bleibt ohne Datenzeilen),
   // ist ein sprechender Fehler mit den verfügbaren Werten — nie der Default.
   if (zeit !== null && (!parsed || parsed.status !== "ok")) {
+    const verfuegbar = regional
+      ? `Jahre ${(entry.portrait_jahre ?? []).join(", ") || "unbekannt"}`
+      : verfuegbareZeitraeume(entry);
+    const was = regional ? `Jahreswahl „${zeit}“ (Regionalansicht)` : `Zeitwahl „${zeit}“`;
     return {
       ok: false,
-      fehler: `Zeitwahl „${zeit}“ wird von Tabelle ${entry.tabelle_id} nicht geliefert (die Seite blieb ohne Daten). Verfügbar: ${verfuegbareZeitraeume(entry)}.`,
+      fehler: `${was} wird von Tabelle ${entry.tabelle_id} nicht geliefert (die Seite blieb ohne Daten). Verfügbar: ${verfuegbar}.`,
     };
   }
   if (!parsed) {
@@ -423,8 +520,7 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
     ...daten,
     ...(daten.zeilen ? { zeilen: filterZeilen(daten.zeilen, startjahr, endjahr) } : {}),
   };
-  return {
-    ok: true,
-    daten: hinweisText === "" ? datenFiltered : { ...datenFiltered, hinweise: [...daten.hinweise, hinweisText] },
-  };
+  const final: TableDataJson =
+    hinweisText === "" ? datenFiltered : { ...datenFiltered, hinweise: [...daten.hinweise, hinweisText] };
+  return regionFilterAnwenden(entry, nurRegionen, final);
 }

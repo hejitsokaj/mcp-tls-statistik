@@ -125,6 +125,13 @@ contract TablePageParser {
         --     characteristic header labels yield querschnitt;
         -- (5) anything ambiguous yields unbekannt.
 
+    @invariant UnitsPreserved
+        -- In transposed layouts (regional view), a row's label is composed
+        -- from the page's Merkmal and Einheit cells ("Männer" + "Personen"
+        -- -> "Männer Personen", "Männer" + "%" -> "Männer %"), so columns
+        -- with the same name but different units never overwrite each
+        -- other; counts and rates stay distinguishable.
+
     @invariant NoSilentFlattening
         -- Duplicate time keys without recognized block labels yield
         -- unbekannt, never a silently flattened zeitreihe; a header with
@@ -222,6 +229,8 @@ entity RegisterEntry {
     last_verified: Timestamp?     -- register.json field zuletzt_geprueft; set by RefreshRegister
     zeitwahl: Zeitwahl?          -- per-table period selection of the sachliche Ansicht; null when not yet scanned
     has_regional: Boolean        -- the table has a regional view (portrait.asp) that serves data
+    regional_year_choice: Boolean -- the regional view serves a chosen year (page parameter "AnzeigeJahr",
+                                   -- validated against regional_years); empirically verified per table, never per prefix
     regional_years: Set<String>? -- years offered by the regional view (page marker "ListeJahre"); null when unknown
 
     -- Derived
@@ -319,6 +328,7 @@ default RegisterEntry gotha_school_leavers = {
     url_pattern: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=kr001302",
     zeitwahl: { modus: jahr, default_value: "2025||se", codes: { "1995||se", "2025||se" } },
     has_regional: true,
+    regional_year_choice: false,
     regional_years: { "1995", "2025" },
     regions: { { key: "67", name: "Gotha" }, { key: "90", name: "Thüringen" } }
 }
@@ -360,13 +370,13 @@ rule SearchRegister {
 
 -- Tool 2: tabelle_abrufen — serve from a fresh cache entry when present.
 rule ServeFromCache {
-    when: FetchTable(agent, table_id, region?, year?, month?, quarter?, start_year?, end_year?, user_context?, raw?)
+    when: FetchTable(agent, table_id, region?, year?, month?, quarter?, regions_only?, start_year?, end_year?, user_context?, raw?)
     let entry = RegisterEntry{table_id: table_id}
     requires: exists entry
     let view = chosen_view(entry, region, year, month, quarter)
     let cached = CacheEntry{table: entry, region: view.region, zeit: view.zeit, user_context: user_context}
     requires: exists cached and cached.fresh
-    ensures: TableServed(cached.payload, start_year, end_year, raw)
+    ensures: TableServed(cached.payload, start_year, end_year, regions_only, raw)
     @guidance
         -- start_year/end_year filter only the zeitraum dimension of the
         -- served rows, exactly as in the live path; the cache payload
@@ -376,14 +386,16 @@ rule ServeFromCache {
         -- view actually served: region given means the regional view
         -- (requires has_regional), otherwise the sachliche Ansicht; the
         -- period (zeit) is built from year/month/quarter and the entry's
-        -- zeitwahl codes, null meaning the page default. Invalid or
-        -- unsupported combinations are rejected with speaking errors that
-        -- name the available values (same errors in both rules).
+        -- zeitwahl codes (sachlich) or from year against the entry's
+        -- regional_year_choice/regional_years (regional view), null
+        -- meaning the page default. Invalid or unsupported combinations
+        -- are rejected with speaking errors that name the available
+        -- values (same errors in both rules).
 }
 
 -- Tool 2: tabelle_abrufen — fetch live, parse, cache, serve.
 rule FetchLive {
-    when: FetchTable(agent, table_id, region?, year?, month?, quarter?, start_year?, end_year?, user_context?, raw?)
+    when: FetchTable(agent, table_id, region?, year?, month?, quarter?, regions_only?, start_year?, end_year?, user_context?, raw?)
     let entry = RegisterEntry{table_id: table_id}
     requires: exists entry
     let view = chosen_view(entry, region, year, month, quarter)
@@ -391,7 +403,8 @@ rule FetchLive {
     requires: not exists cached or not cached.fresh
     requires: view.region != null implies (entry.regional and entry.has_region(view.region))
     requires: view.region = null implies region = null
-    requires: view.zeit != null implies zeitwahl_accepts(entry.zeitwahl, view.zeit)
+    requires: view.region != null and view.zeit != null implies (entry.regional_year_choice and view.zeit in entry.regional_years)
+    requires: view.region = null and view.zeit != null implies zeitwahl_accepts(entry.zeitwahl, view.zeit)
     let url = build_url(entry, view)
     let page = fetch_page(url)
     requires: page != null
@@ -414,15 +427,17 @@ rule FetchLive {
             retrieved_at: now
         )
         CacheEntry.created(table: entry, region: view.region, zeit: view.zeit, user_context: user_context, payload: data, stored_at: now)
-        TableServed(data, start_year, end_year, raw)
+        TableServed(data, start_year, end_year, regions_only, raw)
     @guidance
         -- chosen_view/zeitwahl_accepts: black box — see ServeFromCache.
         -- zeitwahl_accepts checks year/month/quarter against the entry's
         -- zeitwahl codes (period selection is per table, never per prefix).
         -- build_url: regional view via
-        -- portrait.asp?TabelleID={table_id}&nr={region}&daten=jahr;
-        -- sachliche Ansicht via TabAnzeige.asp?tabelle={table_id},
-        -- with "&zeit=" + the chosen period value when one was chosen
+        -- portrait.asp?TabelleID={table_id}&nr={region}&daten=jahr,
+        -- with "&AnzeigeJahr=" + the chosen year when the regional view
+        -- serves a year choice; sachliche Ansicht via
+        -- TabAnzeige.asp?tabelle={table_id}, with "&zeit=" + the chosen
+        -- period value when one was chosen
         -- (percent-encoded pipes). Without a chosen period the page default
         -- (newest available) is fetched.
         -- A null page means the request failed even after the single retry:
@@ -527,6 +542,7 @@ surface TableSearch {
             hit.table.title
             hit.table.regions
             hit.table.has_regional
+            hit.table.regional_year_choice
             hit.table.regional_years
             hit.table.zeitwahl
             hit.table.url_pattern
@@ -569,7 +585,7 @@ surface ServedTable {
         data.retrieved_at
 
     provides:
-        FetchTable(agent, table_id, region?, year?, month?, quarter?, start_year?, end_year?, user_context?, raw?)
+        FetchTable(agent, table_id, region?, year?, month?, quarter?, regions_only?, start_year?, end_year?, user_context?, raw?)
 
     contracts:
         fulfils TlsHttpSource
@@ -594,10 +610,20 @@ surface ServedTable {
         -- dimension and selected_period is null.
 
     @guarantee NoSilentPeriodFallback
-        -- When the agent explicitly chooses a period (year/month/quarter)
-        -- that the table does not offer, the call fails with a speaking
-        -- error naming the available periods — never a silent fallback to
-        -- the page default, never an empty-looking success.
+        -- When the agent explicitly chooses a period (year/month/quarter,
+        -- including a year for the regional view) that the table does not
+        -- offer, the call fails with a speaking error naming the available
+        -- periods — never a silent fallback to the page default, never an
+        -- empty-looking success.
+
+    @guarantee HonestRegionFilter
+        -- regions_only filters the served rows to the requested regions
+        -- (resolved via the register's region bindings, keys or names),
+        -- only in the sachliche Ansicht and only where the rows carry a
+        -- region dimension. Combined with region, or on tables without a
+        -- region dimension, or with zero matching rows, the call fails
+        -- with a speaking error naming the labels the page actually
+        -- offers — never a silent no-op, never an empty-looking success.
 
     @guarantee SpeakingErrors
         -- Rejections carry understandable messages: unknown table_id,

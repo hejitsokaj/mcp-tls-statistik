@@ -426,3 +426,31 @@ describe("Delta 2: Zeitwahl-Marker (selected) der TabAnzeige-Seiten", () => {
     expect(reihe.zeitraum_label).toBeNull();
   });
 });
+
+describe("Delta 3: UnitsPreserved — Einheiten im transponierten Layout (Regionalansicht)", () => {
+  it("km000322_regional_2023: Anzahl und Quote mit gleichem Merkmal bleiben getrennt", () => {
+    // obligation: contract-invariant.TablePageParser.UnitsPreserved
+    const p = parse("km000322_regional_2023.html");
+    expect(p.typ).toBe("zeitreihe");
+    expect(p.status).toBe("ok");
+    const jan = p.zeilen.find((z: TableRow) => z.dimensionen["zeitraum"] === "Jan 2023")!;
+    expect(jan.werte["insgesamt Personen"]!.wert).toBe(3999);
+    expect(jan.werte["Männer Personen"]!.wert).toBe(2207);
+    expect(jan.werte["Männer %"]!.wert).toBe(5.7);
+    // Beide Einheiten existieren nebeneinander — nichts wurde ueberschrieben:
+    expect(Object.keys(jan.werte).filter((k) => k.startsWith("Männer"))).toEqual(["Männer Personen", "Männer %"]);
+  });
+
+  it("kr001302_gotha: Schuljahr-Zeitreihe mit Einheiten-Suffix", () => {
+    // obligation: contract-invariant.TablePageParser.UnitsPreserved
+    const keys = Object.keys(gotha.zeilen[0].werte);
+    expect(keys).toContain("insgesamt Personen");
+    expect(keys.some((k) => k.startsWith("mit Realschulabschluss1)"))).toBe(true);
+  });
+
+  it("kr000401_regional_gotha: Einheit Anzahl wird uebernommen", () => {
+    // obligation: contract-invariant.TablePageParser.UnitsPreserved
+    const p = parse("kr000401_regional_gotha.html");
+    expect(Object.keys(p.zeilen[0].werte)[0]).toBe("insgesamt Anzahl");
+  });
+});

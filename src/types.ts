@@ -48,6 +48,9 @@ export interface RegisterEntry {
   /** Regionalansicht vorhanden (spec has_regional, empirisch geprüft;
    *  Neueinträge aus dem Katalog-Scan starten mit false, bis ein Portrait-Scan läuft). */
   hat_portrait: boolean;
+  /** Regionalansicht mit Jahreswahl (spec regional_year_choice, Seitenparameter
+   *  AnzeigeJahr, gegen portrait_jahre validiert); empirisch je Tabelle geprüft. */
+  regional_jahrwahl: boolean;
   /** Jahre der Regionalansicht (Seiten-Marker ListeJahre); null = unbekannt. */
   portrait_jahre?: string[] | null;
 }

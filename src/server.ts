@@ -42,20 +42,22 @@ server.registerTool(
     inputSchema: {
       tabelle_id: z.string().describe("Tabellen-ID aus dem Register, z. B. „kr001302“"),
       region: z.string().optional().describe("Regionsschlüssel oder Regionsname — wählt die Regionalansicht (nur bei Tabellen mit hat_regional=true; verfuegbare_regionen aus tabellen_suchen)"),
-      jahr: z.number().int().optional().describe("Optional: Jahr der sachlichen Ansicht (Zeitmodus jahr oder in Kombination mit monat/vierteljahr)"),
+      jahr: z.number().int().optional().describe("Optional: Jahr — sachliche Ansicht (Zeitmodus jahr, oder mit monat/vierteljahr) oder Regionalansicht (bei regional_jahrwahl=true: Zeitreihe des Jahres, statt des rollierenden Standard-Fensters)"),
       monat: z.number().int().optional().describe("Optional: Monat 1–12 (nur Zeitmodus jahr_monat, zusammen mit jahr)"),
       vierteljahr: z.number().int().optional().describe("Optional: Vierteljahr 1–4 (nur Zeitmodus jahr_vierteljahr, zusammen mit jahr)"),
       startjahr: z.number().int().optional().describe("Optional: ältestes Jahr des Zeitraums (Schuljahr zählt nach Startjahr; filtert nur die zeitraum-Dimension)"),
       endjahr: z.number().int().optional().describe("Optional: jüngstes Jahr des Zeitraums"),
+      nur_regionen: z.array(z.string()).optional().describe("Optional (nur sachliche Ansicht, ohne region): Zeilen auf diese Regionen begrenzen (Schlüssel oder Namen, z. B. [\"67\", \"63\"]) — drastisch kleinere Antworten bei Querschnittstabellen"),
       raw: z.boolean().optional().describe("Optional (Standard false): zusätzlich vollständigen Seitenextrakt (roh) liefern — teuer, nur für Debugging"),
     },
   },
-  async ({ tabelle_id, region, jahr, monat, vierteljahr, startjahr, endjahr, raw }) => {
+  async ({ tabelle_id, region, jahr, monat, vierteljahr, startjahr, endjahr, nur_regionen: nurRegionen, raw }) => {
     const result = await tabelleAbrufen({
       entries,
       cache,
       tabelle_id,
       region,
+      nurRegionen,
       jahr,
       monat,
       vierteljahr,

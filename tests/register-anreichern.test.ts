@@ -5,10 +5,15 @@
 // Portrait-Ansicht (siehe verifikation-zeitwahl-tabellenpraefixe.md,
 // verifikation-portrait-ansichten.md).
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../src/http.js", () => ({ fetchPage: vi.fn() }));
+import { fetchPage } from "../src/http.js";
 import {
   KREIS_REGIONEN,
   anreichern,
+  probeJahreswahl,
   jahreAusListeJahre,
   scanPortrait,
   scanZeitwahl,
@@ -31,6 +36,7 @@ function entry(id: string, extra: Partial<RegisterEntry> = {}): RegisterEntry {
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
     hat_portrait: false,
+    regional_jahrwahl: false,
     ...extra,
   };
 }
@@ -121,8 +127,8 @@ describe("anreichern (Merge in die Register-Einträge, rein)", () => {
       "zr000101": { codes: ["0000||01"], selected: null },
     };
     const portraitScans: Record<string, PortraitScan | undefined> = {
-      "kr001302": { hat_portrait: true, liste_jahre: "2001, 2002" },
-      "km000322": { hat_portrait: true, liste_jahre: "0000" },
+      "kr001302": { hat_portrait: true, liste_jahre: "2001, 2002", jahrwahl: false },
+      "km000322": { hat_portrait: true, liste_jahre: "0000", jahrwahl: true },
     };
     const { entries: out, angereichert } = anreichern(basis, zeitScans, portraitScans);
 
@@ -131,11 +137,13 @@ describe("anreichern (Merge in die Register-Einträge, rein)", () => {
     // obligation: entity-optional.RegisterEntry.zeitwahl
     expect(out[0].zeitwahl).toEqual({ modus: "jahr", default: "2025||se", codes: ["2023||se", "2025||se"] });
     expect(out[0].hat_portrait).toBe(true);
+    expect(out[0].regional_jahrwahl).toBe(false);
     // obligation: entity-optional.RegisterEntry.regional_years (ListeJahre; 0000 → null/unbekannt)
     expect(out[0].portrait_jahre).toEqual(["2001", "2002"]);
     expect(out[0].regionen).toEqual({ "67": "Landkreis Gotha" }); // nicht überschrieben
     // km000322: Kreis-Map wird ergänzt (TLS-Nummerierung, empirisch).
     expect(out[1].hat_portrait).toBe(true);
+    expect(out[1].regional_jahrwahl).toBe(true);
     expect(out[1].regionen).toEqual(KREIS_REGIONEN);
     expect(out[1].portrait_jahre).toBeNull(); // ListeJahre 0000 → unbekannt
     expect(KREIS_REGIONEN["67"]).toBe("Gotha"); // TLS-Nummerierung, nicht AGS
@@ -144,7 +152,40 @@ describe("anreichern (Merge in die Register-Einträge, rein)", () => {
     expect(out[2].zeitwahl!.modus).toBe("keine");
     expect(out[2].hat_portrait).toBe(false);
     expect(out[2].regionen).toBeNull();
+    expect(out[2].regional_jahrwahl).toBe(false);
     // nt000420: ohne Scan unverändert (identisches Objekt).
     expect(out[3]).toBe(basis[3]);
+  });
+});
+
+describe("probeJahreswahl (Delta 3, Live-Logik mit gemocktem fetchPage)", () => {
+  const fixture = () =>
+    ({ url: "x", content: new TextDecoder("windows-1252").decode(readFileSync(new URL("./fixtures/km000322_regional_2023.html", import.meta.url))) });
+
+  beforeEach(() => {
+    vi.mocked(fetchPage).mockReset();
+  });
+
+  it("konfektionierbar und wirklich das gewaehlte Jahr → true", async () => {
+    vi.mocked(fetchPage).mockResolvedValue({ ok: true, page: fixture() });
+    expect(await probeJahreswahl("KM000322", "67", "2023")).toBe(true);
+  });
+
+  it("Seite zeigt ein anderes Jahr (rollierendes Fenster) → false", async () => {
+    vi.mocked(fetchPage).mockResolvedValue({ ok: true, page: fixture() });
+    expect(await probeJahreswahl("KM000322", "67", "2024")).toBe(false);
+  });
+
+  it("nicht konfektionierbar (Status nicht ok) → false", async () => {
+    vi.mocked(fetchPage).mockResolvedValue({
+      ok: true,
+      page: { url: "x", content: "<html><body><p>Wartung</p></body></html>" },
+    });
+    expect(await probeJahreswahl("KM000322", "67", "2023")).toBe(false);
+  });
+
+  it("HTTP-Fehler → false", async () => {
+    vi.mocked(fetchPage).mockResolvedValue({ ok: false, reason: "HTTP 500", httpStatus: 500 });
+    expect(await probeJahreswahl("KM000322", "67", "2023")).toBe(false);
   });
 });

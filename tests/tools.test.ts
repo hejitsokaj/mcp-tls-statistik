@@ -19,6 +19,8 @@ const entries: RegisterEntry[] = [
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
     hat_portrait: true,
+    regional_jahrwahl: false,
+    portrait_jahre: ["2023", "2024", "2025"],
     zeitwahl: { modus: "jahr", default: "2025||se", codes: ["2023||se", "2024||se", "2025||se"] },
   },
   {
@@ -31,6 +33,7 @@ const entries: RegisterEntry[] = [
     url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr000101",
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
+    regional_jahrwahl: false,
     zeitwahl: { modus: "keine", default: null, codes: ["0000||01"] },
   },
   {
@@ -43,6 +46,7 @@ const entries: RegisterEntry[] = [
     url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=kr000102",
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
+    regional_jahrwahl: false,
     zeitwahl: { modus: "jahr", default: "2024||99", codes: ["2023||99", "2024||99"] },
   },
   {
@@ -55,6 +59,7 @@ const entries: RegisterEntry[] = [
     url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=nt000420",
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
+    regional_jahrwahl: false,
     zeitwahl: { modus: "jahr", default: "2018||z2", codes: ["2018||z2"] },
   },
   {
@@ -67,6 +72,7 @@ const entries: RegisterEntry[] = [
     url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=kr000618",
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
+    regional_jahrwahl: false,
     zeitwahl: { modus: "jahr", default: "2024||99", codes: ["2023||99", "2024||99"] },
   },
   {
@@ -80,6 +86,8 @@ const entries: RegisterEntry[] = [
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
     hat_portrait: true,
+    regional_jahrwahl: true,
+    portrait_jahre: ["2022", "2023", "2024", "2025", "2026"],
     zeitwahl: { modus: "jahr_monat", default: "2026||01", codes: ["2022||06", "2022||07", "2026||01"] },
   },
   {
@@ -96,6 +104,19 @@ const entries: RegisterEntry[] = [
     zeitwahl: { modus: "jahr", default: "2025||99", codes: ["2015||99", "2025||99"] },
   },
   {
+    tabelle_id: "zr000102",
+    endpunkt: "TabAnzeige.asp",
+    titel: "Reihen-Dummy ohne Regions-Dimension",
+    thema: "",
+    regionen: { "90": "Thüringen" },
+    tags: [],
+    url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr000102",
+    zuletzt_geprueft: "2026-12-14",
+    status: "aktiv",
+    regional_jahrwahl: false,
+    zeitwahl: { modus: "keine", default: null, codes: ["0000||01"] },
+  },
+  {
     tabelle_id: "gg000501",
     endpunkt: "TabAnzeige.asp",
     titel: "Gemeindestatistik (Beispiel)",
@@ -105,6 +126,7 @@ const entries: RegisterEntry[] = [
     url_muster: "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=gg000501",
     zuletzt_geprueft: "2026-12-14",
     status: "aktiv",
+    regional_jahrwahl: false,
     zeitwahl: { modus: "jahr", default: "2024||99", codes: ["1999||99", "2024||99"] },
   },
 ];
@@ -117,6 +139,7 @@ const KR_SACHLICH_2024 = KR_SACHLICH + "&zeit=2024%7C%7Cse";
 const ZR_URL = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr000101";
 const KM_SACHLICH_2022_06 = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=KM000322&zeit=2022%7C%7C06";
 const GG_SACHLICH_1999 = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=gg000501&zeit=1999%7C%7C99";
+const KM_REGIONAL_2023 = "https://statistik.thueringen.de/datenbank/portrait.asp?TabelleID=KM000322&nr=67&daten=jahr&AnzeigeJahr=2023";
 
 function fixtureTransport(map: Record<string, string>, calls?: { count: number }) {
   return async (url: string): Promise<FetchResult> => {
@@ -159,6 +182,9 @@ describe("tabellen_suchen (AK 4)", () => {
     const km = tabellenSuchen(entries, "Gewerbe").treffer.find((t) => t.tabelle_id === "KM000322")!;
     expect(km.hat_regional).toBe(true);
     expect(km.zeitmodus).toBe("jahr_monat");
+    // obligation: surface-exposure.TableSearch (regional_jahrwahl)
+    expect(km.regional_jahrwahl).toBe(true);
+    expect(zr.regional_jahrwahl).toBe(false);
   });
 
   it("unterstützt mehrere leerzeichengetrennte Suchbegriffe (ODER-verknüpft, gerankt)", () => {
@@ -241,7 +267,9 @@ describe("tabelle_abrufen", () => {
     expect(r.daten.abrufdatum).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
     expect(r.daten.hinweise.length).toBeGreaterThan(0);
     const row = r.daten.zeilen!.find((z) => z.dimensionen["zeitraum"] === "2023/24")!;
-    expect(row.werte["insgesamt"]).toBe(1231);
+    // UnitsPreserved: Label traegt die Einheit der Seite
+    expect(Object.keys(row.werte).find((k) => k.startsWith("insgesamt"))).toBe("insgesamt Personen");
+    expect(row.werte["insgesamt Personen"]).toBe(1231);
     expect(row.gesperrt).toEqual([]);
     // obligation: entity-optional.TableData.selected_period (Regionalansicht: ganze Reihe, kein zeitraum-Feld)
     expect(r.daten.zeitraum).toBeUndefined();
@@ -563,6 +591,114 @@ describe("tabelle_abrufen", () => {
       expect(r.fehler).toContain("blieb ohne Daten");
       expect(r.fehler).toContain('Code "99"');
     }
+  });
+
+  it("Regionalansicht mit jahr=2023 (KM000322, AnzeigeJahr): 12 Monatszeilen des Jahres", async () => {
+    // obligation: rule-success.FetchLive
+    // obligation: surface-provides.ServedTable (region + jahr)
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "KM000322",
+      region: "67",
+      jahr: 2023,
+      fetch: fixtureTransport({ [KM_REGIONAL_2023]: "km000322_regional_2023.html" }),
+    });
+    if (!r.ok) throw new Error(r.fehler);
+    expect(r.daten.typ).toBe("zeitreihe");
+    expect(r.daten.status).toBe("ok");
+    expect(r.daten.quelle).toBe(KM_REGIONAL_2023);
+    expect(r.daten.zeilen).toHaveLength(12);
+    expect(r.daten.zeilen![0].dimensionen["zeitraum"]).toBe("Jan 2023");
+    expect(r.daten.zeilen!.at(-1)!.dimensionen["zeitraum"]).toBe("Dez 2023");
+    // UnitsPreserved ueber die Flaeche: Anzahl und Quote unterscheidbar
+    expect(r.daten.zeilen![0].werte["insgesamt Personen"]).toBe(3999);
+    expect(r.daten.zeilen![0].werte["M\u00e4nner Personen"]).toBe(2207);
+    expect(r.daten.zeilen![0].werte["M\u00e4nner %"]).toBe(5.7);
+    expect(r.daten.zeitraum).toBeUndefined(); // Regionalansicht: kein selected_period
+  });
+
+  it("Fehler: Regionalansicht mit jahr ausserhalb portrait_jahre (KM000322, 2030)", async () => {
+    // obligation: rule-failure.FetchLive.9 (region + zeit erfordert regional_year_choice und Jahr in regional_years)
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
+    const r = await tabelleAbrufen({ entries, cache, tabelle_id: "KM000322", region: "67", jahr: 2030, fetch: fixtureTransport({}) });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.fehler).toContain("Jahr 2030 ist f\u00fcr die Regionalansicht von Tabelle KM000322 nicht verf\u00fcgbar");
+      expect(r.fehler).toContain("2023");
+    }
+  });
+
+  it("Fehler: Regionalansicht ohne Jahreswahl (kr001302)", async () => {
+    // obligation: rule-failure.FetchLive.9
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
+    const r = await tabelleAbrufen({ entries, cache, tabelle_id: "kr001302", region: "67", jahr: 2023, fetch: fixtureTransport({}) });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.fehler).toContain("keine Jahreswahl");
+  });
+
+  it("Fehler: monat in der Regionalansicht", async () => {
+    // obligation: rule-failure.FetchLive.9
+    // obligation: surface-guarantee.ServedTable.SpeakingErrors
+    const r = await tabelleAbrufen({ entries, cache, tabelle_id: "KM000322", region: "67", jahr: 2023, monat: 6, fetch: fixtureTransport({}) });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.fehler).toContain("nur nach Jahr");
+  });
+
+  it("nur_regionen (sachlich): Antwort auf Gotha begrenzt (HonestRegionFilter)", async () => {
+    // obligation: surface-guarantee.ServedTable.HonestRegionFilter
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "kr001302",
+      nurRegionen: ["67"],
+      fetch: fixtureTransport({ [KR_SACHLICH]: "kr001302_sachlich_default.html" }),
+    });
+    if (!r.ok) throw new Error(r.fehler);
+    expect(r.daten.zeilen).toHaveLength(1);
+    expect(r.daten.zeilen![0].dimensionen["region"]).toBe("Gotha");
+    expect(r.daten.zeilen![0].werte["Absolventen/Abg\u00e4nger aus allgemeinbildenden Schulen insgesamt"]).toBe(1287);
+  });
+
+  it("Fehler: nur_regionen zusammen mit region", async () => {
+    // obligation: surface-guarantee.ServedTable.HonestRegionFilter
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "kr001302",
+      region: "67",
+      nurRegionen: ["67"],
+      fetch: fixtureTransport({}),
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.fehler).toContain("nur in der sachlichen Ansicht");
+  });
+
+  it("Fehler: nur_regionen mit unbekannter Region", async () => {
+    // obligation: surface-guarantee.ServedTable.HonestRegionFilter
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "kr001302",
+      nurRegionen: ["99"],
+      fetch: fixtureTransport({}),
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.fehler).toContain("Unbekannte Region");
+  });
+
+  it("Fehler: nur_regionen ohne Regionen-Dimension (zr000102, zeitreihe)", async () => {
+    // obligation: surface-guarantee.ServedTable.HonestRegionFilter
+    const ZR2_URL = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr000102";
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "zr000102",
+      nurRegionen: ["90"],
+      fetch: fixtureTransport({ [ZR2_URL]: "zr000101_thueringen.html" }),
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.fehler).toContain("keine Regionen-Dimension");
   });
 
   it("Fehler: HTTP-Fehler (nach Wiederholung)", async () => {

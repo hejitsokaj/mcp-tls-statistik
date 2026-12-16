@@ -6,6 +6,7 @@
 import { execSync } from "node:child_process";
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { fetchPage } from "./http.js";
+import { parseTablePage } from "./parser.js";
 import { extractSelectedPeriod } from "./parser.js";
 import { config } from "./config.js";
 import type { RegisterEntry, Zeitmodus, Zeitwahl } from "./types.js";
@@ -54,6 +55,8 @@ export interface ZeitwahlScan {
 export interface PortraitScan {
   hat_portrait: boolean;
   liste_jahre: string | null;
+  /** Jahreswahl (AnzeigeJahr) konfektionierbar? Nur bei hat_portrait relevant. */
+  jahrwahl: boolean;
 }
 
 /** Zeitmodus aus den Options-Codes ableiten (Spec, enum Zeitmodus). */
@@ -116,6 +119,7 @@ export function anreichern(
     }
     if (ps) {
       neu.hat_portrait = ps.hat_portrait;
+      neu.regional_jahrwahl = ps.jahrwahl;
       neu.portrait_jahre = jahreAusListeJahre(ps.liste_jahre);
       if (ps.hat_portrait && !neu.regionen) {
         neu.regionen = { ...KREIS_REGIONEN };
@@ -153,7 +157,28 @@ export function scanPortrait(html: string): PortraitScan {
     }
   }
   const m = /name=['"]ListeJahre['"][^>]*value=['"]([^'"]*)['"]/.exec(html);
-  return { hat_portrait: datenzeilen > 0, liste_jahre: m ? m[1] : null };
+  return { hat_portrait: datenzeilen > 0, liste_jahre: m ? m[1] : null, jahrwahl: false };
+}
+
+/**
+ * Jahreswahl-Probe (Delta 3): ruft die Regionalansicht mit
+ * AnzeigeJahr=<neuestes ListeJahr> ab und prüft, ob die Seite konfektioniert
+ * werden kann (status ok) und wirklich das gewählte Jahr zeigt (alle
+ * zeitraum-Werte enthalten das Jahr — verhindert False Positive durch das
+ * rollierende Standard-Fenster). Quelle der Wahrheit: die Seite selbst,
+ * nie der Präfix (Ausnahmen existieren: kr001302, km000662).
+ */
+export async function probeJahreswahl(
+  tabelleId: string,
+  region: string,
+  jahr: string,
+): Promise<boolean> {
+  const url = `${config.baseUrl}portrait.asp?TabelleID=${encodeURIComponent(tabelleId)}&nr=${encodeURIComponent(region)}&daten=jahr&AnzeigeJahr=${encodeURIComponent(jahr)}`;
+  const res = await fetchPage(url);
+  if (!res.ok) return false;
+  const parsed = parseTablePage(res.page);
+  if (!parsed || parsed.status !== "ok" || !parsed.zeilen || parsed.zeilen.length === 0) return false;
+  return parsed.zeilen.every((z) => (z.dimensionen?.["zeitraum"] ?? "").includes(jahr));
 }
 
 /* ------------------------------------------------------------------ */
@@ -178,7 +203,13 @@ async function main(): Promise<void> {
       `${config.baseUrl}portrait.asp?TabelleID=${encodeURIComponent(e.tabelle_id)}&nr=90&daten=jahr`,
     );
     if (regional.ok) {
-      portraitScans[e.tabelle_id.toLowerCase()] = scanPortrait(regional.page.content);
+      const ps = scanPortrait(regional.page.content);
+      const jahre = ps.hat_portrait ? jahreAusListeJahre(ps.liste_jahre) : null;
+      // Jahreswahl-Probe: neuestes ListeJahr gegen Region 67 (Fallzahl klein halten).
+      if (ps.hat_portrait && jahre && jahre.length > 0) {
+        ps.jahrwahl = await probeJahreswahl(e.tabelle_id, "67", jahre.at(-1)!);
+      }
+      portraitScans[e.tabelle_id.toLowerCase()] = ps;
     }
     if (n % 50 === 0) console.error(`  … ${n}/${entries.length}`);
     await new Promise((r) => setTimeout(r, config.minRequestIntervalMs));
