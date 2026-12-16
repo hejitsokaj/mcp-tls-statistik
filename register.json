@@ -50739,7 +50739,34 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "jahr",
+      "default": "2026||mm",
+      "codes": [
+        "2007||mm",
+        "2008||mm",
+        "2009||mm",
+        "2010||mm",
+        "2011||mm",
+        "2012||mm",
+        "2013||mm",
+        "2014||mm",
+        "2015||mm",
+        "2016||mm",
+        "2017||mm",
+        "2018||mm",
+        "2019||mm",
+        "2020||mm",
+        "2021||mm",
+        "2022||mm",
+        "2023||mm",
+        "2024||mm",
+        "2025||mm",
+        "2026||mm"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "ZR002013",
@@ -50753,7 +50780,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "ZR002014",
@@ -50767,77 +50802,121 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "vr000332",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Arbeitsortangaben (personenbezogen, vierteljährlich)",
     "thema": "Arbeitsmarkt, Erwerbstätigkeit",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=vr000332",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=vr000332",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=vr000332",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=vr000332",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "jahr",
+      "default": null,
+      "codes": [
+        "2026||vv"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "vr000333",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Wohnortangaben (personenbezogen, vierteljährlich)",
     "thema": "Arbeitsmarkt, Erwerbstätigkeit",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=vr000333",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=vr000333",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=vr000333",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=vr000333",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "jahr",
+      "default": null,
+      "codes": [
+        "2026||vv"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "vr000337",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Arbeitsortangaben (vierteljährlich) nach Wirtschaftsbereichen (WZ 2008)",
     "thema": "Arbeitsmarkt, Erwerbstätigkeit",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=vr000337",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=vr000337",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=vr000337",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=vr000337",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "jahr",
+      "default": null,
+      "codes": [
+        "2026||vv"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002007",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Erwerbstätige (Inlandskonzept) nach Wirtschaftsbereichen",
     "thema": "Arbeitsmarkt, Erwerbstätigkeit",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr002007",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr002007",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr002007",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr002007",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": []
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002008",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Arbeitnehmerinnen und Arbeitnehmer (Inlandskonzept) nach Wirtschaftsbereichen",
     "thema": "Arbeitsmarkt, Erwerbstätigkeit",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr002008",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr002008",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr002008",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr002008",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": []
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000901",
@@ -50851,7 +50930,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000902",
@@ -50865,7 +50952,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000105",
@@ -50879,7 +50974,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000106",
@@ -50893,7 +50996,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "vr000101",
@@ -50907,21 +51018,65 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "jahr",
+      "default": "2026||vv",
+      "codes": [
+        "1999||vv",
+        "2000||vv",
+        "2001||vv",
+        "2002||vv",
+        "2003||vv",
+        "2004||vv",
+        "2005||vv",
+        "2006||vv",
+        "2007||vv",
+        "2008||vv",
+        "2009||vv",
+        "2010||vv",
+        "2011||vv",
+        "2012||vv",
+        "2013||vv",
+        "2014||vv",
+        "2015||vv",
+        "2016||vv",
+        "2017||vv",
+        "2018||vv",
+        "2019||vv",
+        "2020||vv",
+        "2021||vv",
+        "2022||vv",
+        "2023||vv",
+        "2024||vv",
+        "2025||vv",
+        "2026||vv",
+        "9999||99"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "mr000101",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Ausgewählte Merkmale der Bevölkerung - Monatsdaten",
     "thema": "Zusammenfassende Darstellungen zur Bevölkerung",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=mr000101",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=mr000101",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=mr000101",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=mr000101",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "jahr",
+      "default": null,
+      "codes": [
+        "2026||mm"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001306",
@@ -50935,7 +51090,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001304",
@@ -50949,7 +51112,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001305",
@@ -50963,7 +51134,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001692",
@@ -50977,7 +51156,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001691",
@@ -50991,7 +51178,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001697",
@@ -51005,7 +51200,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001696",
@@ -51019,7 +51222,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001307",
@@ -51033,7 +51244,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001308",
@@ -51047,7 +51266,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001351",
@@ -51061,7 +51288,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001405",
@@ -51075,7 +51310,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001303",
@@ -51089,35 +51332,55 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001302",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Museen",
     "thema": "Kultur",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001302",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001302",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001302",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001302",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": []
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001301",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Öffentliche Theater",
     "thema": "Kultur",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001301",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001301",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001301",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001301",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": []
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001101",
@@ -51131,7 +51394,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001603",
@@ -51145,7 +51416,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001670",
@@ -51159,7 +51438,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||04"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000701",
@@ -51173,7 +51460,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000702",
@@ -51187,7 +51482,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000715",
@@ -51201,7 +51504,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000716",
@@ -51215,7 +51526,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000713",
@@ -51229,7 +51548,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000714",
@@ -51243,7 +51570,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000703",
@@ -51257,7 +51592,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000704",
@@ -51271,49 +51614,75 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001401",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Krankenhäuser nach ausgewählten Merkmalen",
     "thema": "Gesundheitswesen",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001401",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001401",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001401",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001401",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": []
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001404",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Vorsorge- oder Rehabilitationseinrichtungen nach ausgewählten Merkmalen",
     "thema": "Gesundheitswesen",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001404",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001404",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001404",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001404",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": []
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001402",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Kostennachweis der Krankenhäuser",
     "thema": "Gesundheitswesen",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001402",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001402",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001402",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001402",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": []
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001413",
@@ -51327,7 +51696,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001414",
@@ -51341,7 +51718,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001403",
@@ -51355,7 +51740,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||04"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000507",
@@ -51369,7 +51762,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000510",
@@ -51383,7 +51784,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000549",
@@ -51397,7 +51806,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000550",
@@ -51411,7 +51828,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000508",
@@ -51425,7 +51850,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||04"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000501",
@@ -51439,7 +51872,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||04"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000511",
@@ -51453,7 +51894,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||04"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000506",
@@ -51467,7 +51916,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "mr000502",
@@ -51481,7 +51938,32 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "jahr",
+      "default": "2026||mm",
+      "codes": [
+        "2009||mm",
+        "2010||mm",
+        "2011||mm",
+        "2012||mm",
+        "2013||mm",
+        "2014||mm",
+        "2015||mm",
+        "2016||mm",
+        "2017||mm",
+        "2018||mm",
+        "2019||mm",
+        "2020||mm",
+        "2021||mm",
+        "2022||mm",
+        "2023||mm",
+        "2024||mm",
+        "2025||mm",
+        "2026||mm"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000502",
@@ -51495,7 +51977,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000503",
@@ -51509,7 +51999,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000504",
@@ -51523,7 +52021,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr000505",
@@ -51537,7 +52043,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001536",
@@ -51551,7 +52065,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001535",
@@ -51565,35 +52087,55 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001533",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Empfänger von Grundsicherung",
     "thema": "Grundsicherung im Alter und bei Erwerbsminderung",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001533",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001533",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001533",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001533",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": []
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001509",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Erzieherische und andere Hilfen",
     "thema": "Kinder- und Jugendhilfe",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001509",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001509",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001509",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001509",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": []
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001504",
@@ -51607,7 +52149,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001503",
@@ -51621,7 +52171,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001506",
@@ -51635,7 +52193,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001505",
@@ -51649,7 +52215,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001502",
@@ -51663,7 +52237,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001507",
@@ -51677,7 +52259,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001515",
@@ -51691,7 +52281,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001501",
@@ -51705,7 +52303,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001518",
@@ -51719,7 +52325,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||04"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001508",
@@ -51733,7 +52347,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||04"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001540",
@@ -51747,7 +52369,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001551",
@@ -51761,7 +52391,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001552",
@@ -51775,7 +52413,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001562",
@@ -51789,7 +52435,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001522",
@@ -51803,7 +52457,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001521",
@@ -51817,7 +52479,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001611",
@@ -51831,7 +52501,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||04"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001610",
@@ -51845,21 +52523,35 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||04"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001915",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Kaufwerte für Bauland (Monatsdurchschnitte)",
     "thema": "Preise",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001915",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001915",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr001915",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr001915",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": []
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001903",
@@ -51873,7 +52565,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001902",
@@ -51887,7 +52587,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001701",
@@ -51901,7 +52609,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "jahr_monat",
+      "default": null,
+      "codes": [
+        "0010||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001731",
@@ -51915,7 +52631,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001732",
@@ -51929,7 +52653,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002205",
@@ -51943,7 +52675,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002204",
@@ -51957,7 +52697,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002202",
@@ -51971,7 +52719,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002203",
@@ -51985,21 +52741,37 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "vr001802",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Vierteljährliche Verdiensterhebung nach WZ 2008",
     "thema": "Verdienste, Arbeitskosten",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=vr001802",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=vr001802",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=vr001802",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=vr001802",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "jahr",
+      "default": null,
+      "codes": [
+        "2021||vv"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001801",
@@ -52013,7 +52785,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001005",
@@ -52027,7 +52807,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr001002",
@@ -52041,7 +52829,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002012",
@@ -52055,7 +52851,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002023",
@@ -52069,7 +52873,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002019",
@@ -52083,7 +52895,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002031",
@@ -52097,35 +52917,55 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002032",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Bruttoinlandsprodukt und Bruttowertschöpfung in jeweiligen Preisen nach Wirtschaftsbereichen - Veränderung gegenüber dem Vorjahr -",
     "thema": "Bruttoinlandsprodukt, Bruttowertschöpfung",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr002032",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr002032",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr002032",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr002032",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": []
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002034",
-    "endpunkt": "TabAnzeige.asp",
+    "endpunkt": "Portrait-Zeitreihe.asp",
     "titel": "Bruttoinlandsprodukt und Bruttowertschöpfung (preisbereinigt, verkettet) nach Wirtschaftsbereichen - Veränderung gegenüber dem Vorjahr -",
     "thema": "Bruttoinlandsprodukt, Bruttowertschöpfung",
     "regionen": null,
     "tags": [],
-    "url_muster": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr002034",
-    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr002034",
+    "url_muster": "https://statistik.thueringen.de/datenbank/Portrait-Zeitreihe.asp?tabelle=zr002034",
+    "url_muster_alternativ": "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=zr002034",
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": []
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002035",
@@ -52139,7 +52979,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002042",
@@ -52153,7 +53001,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002043",
@@ -52167,7 +53023,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002044",
@@ -52181,7 +53045,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr002045",
@@ -52195,7 +53067,15 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   },
   {
     "tabelle_id": "zr009901",
@@ -52209,6 +53089,14 @@
     "zuletzt_geprueft": "2026-12-16",
     "status": "aktiv",
     "hat_portrait": false,
-    "regional_jahrwahl": false
+    "regional_jahrwahl": false,
+    "zeitwahl": {
+      "modus": "keine",
+      "default": null,
+      "codes": [
+        "0000||01"
+      ]
+    },
+    "portrait_jahre": null
   }
 ]
