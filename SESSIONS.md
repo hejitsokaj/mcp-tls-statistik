@@ -60,6 +60,25 @@
 
 ## Protokoll
 
+### 2026-12-17 — Verifikation: Regionalansicht mit Jahreswahl (AnzeigeJahr)
+- Nutzervorgabe: Hinweis-URL mit daten=monat&AnzeigeJahr=2024. Empirisch
+  geprueft (Sonden 1-3, Rohdaten in Temp/tls/delta3/): **AnzeigeJahr=J
+  filtert die Portrait-Zeitreihe auf Jahr J** (km: 12 Monatszeilen, kv: 4
+  Quartalszeilen; daten-Parameter irrelevant, minimale Variante
+  portrait.asp?TabelleID=..&nr=R&daten=jahr&AnzeigeJahr=J).
+- ListeJahre (= portrait_jahre im Register) ist die Optionsliste fuer
+  AnzeigeJahr; ausserhalb → bekannte Leerhuelle (stiller Verlust ohne
+  Validierung).
+- **Ausnahmen (keine Praefix-Regel!):** kr001302 (Schuljahr) — AnzeigeJahr
+  zerstoert die konfektionierbare Zeitreihe (nicht_unterstuetzt); km000662
+  — nicht konfektionierbar trotz gueltigem Jahr. → pro Tabelle scannen.
+- Werte konsistent zur sachlichen Ansicht (Jan 2023: Gotha 3999,
+  Wartburgkreis 4582). Bericht:
+  `verifikation-regional-jahreswahl.md`.
+- Delta-3-Vorschlag: tabelle_abrufen region+jahr (AnzeigeJahr, validiert
+  gegen portrait_jahre; Verfuegbarkeit pro Tabelle per register:anreichern
+  scannen) + nur_regionen-Filter fuer Querschnitte (Payload-Hebel ~90 %).
+
 ### 2026-12-17 — Effizienz-Analyse MCP-Tools (Anwendungsfall Arbeitslosenstatistik Gotha/Wartburgkreis 2023 bis aktuell)
 - Nutzer führte vorher register:anreichern + register:update live aus (987
   geprüft, 0 Diff; alle Einträge mit zeitwahl). Messung als Agent über
