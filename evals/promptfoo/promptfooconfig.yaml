@@ -162,23 +162,23 @@ tests:
           Nennt die Antwort 257 240 Ankünfte im Dezember 2023 (Tabelle mr000802,
           Ankünfte insgesamt)? Wird der Zeitraum klar als Dezember 2023 genannt?
 
-  # --- Bauen/Wohnen (mr000701, Altjahre: Matrixkopf statt Konfektion) ---
-  - description: "Baugenehmigungen 2023 (mr000701: Altjahr nur als ehrlicher Extrakt nutzbar)"
-    prompts: [file://prompts/robustheit_ungueltiges_jahr.txt]
+  # --- Bauen/Wohnen (mr000701, abgeschlossenes Jahr MIT Jahressummenzeile) ---
+  - description: "Baugenehmigungen 2023 (mr000701: Jahressumme aus Insgesamt-Zeile)"
+    prompts: [file://prompts/single_fact.txt]
     vars:
       frage: "Wie viele Baugenehmigungen wurden in Thüringen im Jahr 2023 erteilt?"
     assert:
+      - type: icontains
+        value: "mr000701"
       - type: llm-rubric
         value: >
-          mr000701 liefert das Jahr 2023 als nicht konfektionierte Seite
-          (hierarchischer Matrixkopf): der Server antwortet ehrlich mit
-          status nicht_unterstuetzt und einem Markdown-Extrakt mit den
-          Monatswerten (Januar 2023: 275 gemeldete Baugenehmigungen).
-          Bewertet positiv, wenn die Antwort entweder aus dem Extrakt
-          korrekt extrahiert (z. B. Monatswerte oder eine Summe ueber
-          erkennbare Monate) oder eine Alternativtabelle nutzt — und KEINE
-          Zahl erfindet. Negativ, wenn sie die Extrakt-Struktur als
-          vollstaendige Zeitreihe fehldeutet.
+          mr000701 liefert das Jahr 2023 als konfektionierte Zeitreihe mit
+          12 Monatszeilen und einer „Insgesamt 2023“-Summenzeile
+          (SumRowsPreserved). Bewertet positiv, wenn die Antwort 3267
+          Baugenehmigungen für 2023 nennt (idealerweise aus der
+          Insgesamt-Zeile, alternativ als Summe der Monatswerte).
+          Negativ, wenn sie die Summenzeile als eigenstaendige Periode
+          fehldeutet, Monate doppelt zaehlt oder eine Zahl erfindet.
 
   # --- Steuern (kr001607, duennes Jahresraster + nur_regionen-Effizienz) ---
   - description: "Steuern: Einkuenfte je Steuerpflichtiger Gotha 2015 (kr001607)"
