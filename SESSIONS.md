@@ -54,11 +54,55 @@
   RegisterEntry/CacheEntry statt Plural-Kollektionen). Verbleibende 3
   Warnungen sind naturgegeben (externe Akteure ohne governing Spec;
   Value `Catalogue` nur dokumentarisch).
+- **Delta 4a „SumRowsPreserved" umgesetzt und live akzeptiert** (Spec /tend →
+  Code → Tests → Live): Summen-/Teilsummenzeilen (Zeilen-Layout) und
+  -spalten (transponiert) kippen die Klassifikation nicht, Label 1:1
+  (mr000701-Altjahr jetzt zeitreihe/ok mit „Insgesamt 2023" = 3 267;
+  119 Offline-Tests, 115/115 Obligations, Live-Smoke grün). Offen: Delta 4b
+  (Portrait-Zeitreihe.asp-Integration) und Parser-Straffung zr000501 —
+  vorgeschlagen, noch nicht beauftragt.
+- PromptFoo-Suite liegt in `evals/promptfoo/` (17 Tests, Themenstreuung;
+  noch nicht installiert/ausgeführt — siehe evals/promptfoo/README.md).
 - Hinweis: In diesem Repo besteht die Pflicht, SESSIONS.md zu Session-Beginn
   zu lesen und bei substanziellen Änderungen fortzuschreiben (Protokoll unten,
   Append-only).
 
 ## Protokoll
+
+### 2026-12-18 — Delta 4a umgesetzt: SumRowsPreserved (Summenzeilen/-spalten) — mr000701-Altjahr konfektioniert
+- Nutzervorgabe: Summen-/Teilsummenzeilen kommen in TLS-Tabellen regelmäßig
+  vor; die Spec darf dort nicht restriktiv sein (Tabanzeige: Zeilen,
+  Portrait: Spalten wertgebend, Parser flexibel).
+- Spec: `@invariant SumRowsPreserved` im TablePageParser-Contract ergänzt
+  (Summenzeilen/-spalten kippen die Klassifikation nicht, Label 1:1);
+  `HonestClassification` Regel 2 verweist darauf. `allium check` 0 Findings.
+- Code (src/parser.ts): `isSummenLabel()` (insgesamt|summe|zusammen|gesamt);
+  `headValueCells` (Zeit- ODER Summenzellen) in `analyze()`; Klassifikation
+  Regel 2b (Zeilen-Layout) akzeptiert Summenzeilen als passable col0-Einträge;
+  Regel 2a (transponiert) zählt Summenspalten als Perioden mit (verhindert
+  Verschiebe-Missalignment); `konfektioniereZeitreihe` übernimmt Summenzeilen
+  mit Label 1:1 bzw. Summenspalten als Periode.
+- **Stolperfalle (wieder bestätigt):** Der Regex-Fix scheiterte zweimal an
+  Shell-/Python-Escaping — in der Datei stand `\\s` (doppelt) und statt `\b`
+  ein echtes Backspace-Steuerzeichen (0x08). Sichtbar erst mit
+  `sed -n '78p' | cat -A` (`^H`). Behoben mit Python-Skript via write_file
+  und `chr()`-Bauten; verifiziert per cat -A. Merkregel für Regex-Patches:
+  write_file + python -X utf8 + cat -A-Verifikation, nie bash-Heredoc.
+- Tests: tools.test.ts — mr000701-Positivtest (zeitreihe/ok, 13 Zeilen,
+  „Insgesamt 2023" = 3267) statt des alten Extrakt-Fallback-Tests
+  (mr000701 ist jetzt konfektionierbar); Extrakt-Pfad bei expliziter Zeit
+  neu abgedeckt via nt000420 jahr=2018 (matrix + Extrakt + quelle mit
+  zeit-Parameter). parser.test.ts — Delta-4a-Block: Fixture mr000701,
+  Summenzeile 1:1, synthetische transponierte Tabelle mit Insgesamt-Spalte.
+  Live-Smoke ergänzt: mr000701 jahr=2023 gegen die echte Seite → grün.
+  Offline 119/119, Obligations 115/115 (beide Richtungen, comm leer).
+- PromptFoo: mr000701-Testfall umgebaut — erwartet jetzt die Jahressumme
+  3 267 aus der Insgesamt-Zeile (Rubrik + icontains mr000701, single_fact);
+  evals/README-Tabelle und Delta-4a-Korrekturhinweis aktualisiert.
+- TOOLS.md: Verhalten bei typ=zeitreihe um Summenzeilen/-spalten ergänzt.
+- Offen: Delta 4b/c aus der PTZ-Untersuchung (Portrait-Zeitreihe.asp-
+  Integration, Parser-Straffung zr000501) — vorgeschlagen, noch nicht
+  beauftragt; Delta-4a-Abschnitt in PLAN.md optional.
 
 ### 2026-12-18 — mr000701-Ursachenanalyse: NICHT jahresabhängiges Rendering — Summenzeile kippt Klassifikation
 - Nutzerverständnisfrage: Warum ändert sich mr000701 je Jahreszahl? Empirische

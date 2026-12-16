@@ -119,6 +119,10 @@ contract TablePageParser {
         -- (2) a unique first-column time key (year, school year, quarter
         --     such as "1. Vierteljahr 2026", or month such as "Jan 2026"),
         --     or a transposed header of unique periods, yields zeitreihe;
+        --     clearly labelled sum/subtotal rows (row layouts) and sum
+        --     columns (transposed layouts), e.g. "Insgesamt 2023" or
+        --     "Summe", neither break this classification nor the period
+        --     alignment — they are preserved, see SumRowsPreserved;
         -- (3) time keys with duplicates or sequence jumps plus block
         --     label rows yield blocktabelle (block labels 1:1 from the page);
         -- (4) non-numeric region names in the first column with
@@ -141,6 +145,14 @@ contract TablePageParser {
         -- Konfektionierte rows carry their dimensions (zeitraum, region,
         -- block) with values 1:1 from the page; a more specific block
         -- title from the page wins over a generic name.
+
+    @invariant SumRowsPreserved
+        -- Sum and subtotal rows (row layouts, first column labels such
+        -- as "Insgesamt 2023", "Summe", "Zusammen") and sum columns
+        -- (transposed layouts, equally labelled head cells) are served as
+        -- ordinary rows/columns with their page label 1:1 — never dropped,
+        -- never renamed to a period, never silently misaligning the
+        -- neighbouring periods.
 
     @invariant LabelHygiene
         -- In konfektionierten labels and dimensions, hyphenation

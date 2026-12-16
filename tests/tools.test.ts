@@ -587,8 +587,9 @@ describe("tabelle_abrufen", () => {
     if (!r.ok) expect(r.fehler).toContain("keine Zeitwahl-Daten im Register");
   });
 
-  it("explizite Zeit auf nicht konfektionierbarer Seite MIT Daten: ehrlicher Extrakt statt Fehler (mr000701)", async () => {
+  it("mr000701 jahr=2023: Zeitreihe MIT Jahressummenzeile (Insgesamt 2023) konfektioniert", async () => {
     // obligation: rule-success.FetchLive
+    // obligation: contract-invariant.TablePageParser.SumRowsPreserved
     // obligation: surface-guarantee.ServedTable.HonestTypes
     const MR_URL = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=mr000701&zeit=2023%7C%7Cmm";
     const r = await tabelleAbrufen({
@@ -599,15 +600,40 @@ describe("tabelle_abrufen", () => {
       fetch: fixtureTransport({ [MR_URL]: "mr000701_sachlich_2023_mm.html" }),
     });
     if (!r.ok) throw new Error(r.fehler);
-    // Seite hat Datenzeilen (Januar 2023: 275 Baugenehmigungen), aber einen
-    // hierarchischen Matrixkopf -> nicht konfektionierbar -> ehrlicher Extrakt,
-    // KEIN Fehler und KEIN stiller Rückfall auf den Default (2026).
-    expect(r.daten.typ).toBe("unbekannt");
+    // Abgeschlossenes Jahr: 12 Monatszeilen + „Insgesamt 2023"-Summenzeile.
+    // Die Summenzeile darf die Klassifikation nicht kippen und wird als
+    // eigene Zeile mit Label 1:1 uebernommen (SumRowsPreserved).
+    expect(r.daten.typ).toBe("zeitreihe");
+    expect(r.daten.status).toBe("ok");
+    expect(r.daten.zeilen).toHaveLength(13);
+    expect(r.daten.zeilen![0].dimensionen["zeitraum"]).toBe("Jan 2023");
+    expect(r.daten.zeilen![0].werte["Gemeldete Baugenehmigungen insgesamt Anzahl"]).toBe(275);
+    const summe = r.daten.zeilen!.at(-1)!;
+    expect(summe.dimensionen["zeitraum"]).toBe("Insgesamt 2023");
+    expect(summe.werte["Gemeldete Baugenehmigungen insgesamt Anzahl"]).toBe(3267);
+    expect(r.daten.quelle).toBe(MR_URL);
+  });
+
+  it("explizite Zeit auf nicht konfektionierbarer Matrixseite (nt000420, jahr=2018): ehrlicher Extrakt statt Fehler", async () => {
+    // obligation: rule-success.FetchLive
+    // obligation: surface-guarantee.ServedTable.HonestTypes
+    // obligation: contract-invariant.TablePageParser.ExtractVerbatim
+    const NT_ZEIT_URL = "https://statistik.thueringen.de/datenbank/TabAnzeige.asp?tabelle=nt000420&zeit=2018%7C%7Cz2";
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "nt000420",
+      jahr: 2018,
+      fetch: fixtureTransport({ [NT_ZEIT_URL]: "nt000420_matrix.html" }),
+    });
+    if (!r.ok) throw new Error(r.fehler);
+    // Seite hat Datenzeilen, aber eine Matrixstruktur -> nicht konfektionierbar
+    // -> ehrlicher Extrakt, KEIN Fehler und KEIN stiller Rueckfall.
+    expect(r.daten.typ).toBe("matrix");
     expect(r.daten.status).toBe("nicht_unterstuetzt");
     expect(r.daten.zeilen).toBeUndefined();
-    expect(r.daten.extrakt).toContain("275");
-    expect(r.daten.extrakt).toContain("2023");
-    expect(r.daten.quelle).toBe(MR_URL);
+    expect(r.daten.extrakt).toContain("30 148");
+    expect(r.daten.quelle).toBe(NT_ZEIT_URL);
   });
 
   it("Fehler: explizit gewählte Zeit, Seite bleibt ohne Daten — kein stiller Rückfall auf Default", async () => {

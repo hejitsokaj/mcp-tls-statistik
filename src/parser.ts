@@ -66,6 +66,18 @@ export function isTimeKey(raw: string): boolean {
   );
 }
 
+/**
+ * Summen-/Teilsummen-Label der Seite (spec SumRowsPreserved): Zeilen im
+ * Zeilen-Layout (erste Spalte) bzw. Spalten im transponierten Layout (Kopf),
+ * die klar als Summe markiert sind. Normierungs-Zeichen (&nbsp;) sind in
+ * cellText bereits entfernt. Vorschnitten gegen die Klassifikation:
+ * In Querschnitt-Tabellen (keine Zeitschlüssel) bleibt eine "Insgesamt"-
+ * Zeile eine ganz normale Regionszeile.
+ */
+export function isSummenLabel(raw: string): boolean {
+  return /^\s*(insgesamt|summe|zusammen|gesamt)\b/i.test(raw);
+}
+
 /** Zeiträume normalisieren; Schuljahre wie „1994/95" bleiben String. */
 export function normalizePeriod(raw: string): string {
   const t = raw.replace(/\u00a0/g, " ").trim().replace(/^Schuljahr\s+/i, "");
@@ -114,12 +126,31 @@ function flattenHead($table: cheerio.Cheerio<Element>, $: CheerioAPI): { labels:
     sourceRows = [...headTrs];
   } else {
     // thead-lose Seiten (portrait): Kopfzeile = Zeile mit ≥2 Zeitschlüsseln.
-    const candidate = $table.find("tr").toArray().find((tr) => {
+    const all = $table.find("tr").toArray();
+    const candidate = all.find((tr) => {
       return $(tr).children("td,th").filter((_, c) => !isHidden(c as Element) && isTimeKey(cellText($, c as Element))).length >= 2;
     });
-    if (!candidate) return null;
-    sourceRows = [candidate as Element];
-    headTrs.add(candidate as Element);
+    if (candidate) {
+      sourceRows = [candidate as Element];
+      headTrs.add(candidate as Element);
+    } else {
+      // thead-lose Seiten mit Hierarchiekopf und Zeitzeilen im Body (z. B.
+      // mr000701 abgeschlossener Jahre): Alle mehrzelligen Zeilen VOR der
+      // ersten Zeit-/Summenzeile sind Kopfzeilen (inkl. Einheitenzeile).
+      // Einzellige Blocklabel-Zeilen bleiben im Body (Blocktabellen).
+      const firstDataIdx = all.findIndex((tr) => {
+        const cells = $(tr).children("td,th").filter((_, c) => !isHidden(c as Element));
+        if (cells.length === 0) return false;
+        const first = cellText($, cells[0] as Element);
+        return isTimeKey(first) || isSummenLabel(first);
+      });
+      if (firstDataIdx <= 0) return null;
+      sourceRows = all
+        .slice(0, firstDataIdx)
+        .filter((tr) => $(tr).children("td,th").filter((_, c) => !isHidden(c as Element)).length >= 2) as Element[];
+      if (sourceRows.length === 0) return null;
+      for (const tr of sourceRows) headTrs.add(tr);
+    }
   }
   const occupied = new Map<string, string>();
   let maxCol = 0;
@@ -178,6 +209,7 @@ interface TableStructure {
   labels: string[]; // Spaltenbeschriftungen (inkl. erster Spalte)
   headTrs: Set<Element>;
   headTimeCells: string[]; // Zeitschlüssel-Zellen in Kopfzeilen
+  headValueCells: { text: string; isSum: boolean }[]; // Zeit- ODER Summen-Zellen, in Dokumentordnung (transponiert: Perioden + Summenspalten)
   headHasNumberFormat: boolean;
   blockLabelRows: { tr: Element | null; label: string }[];
   dataRows: BodyRow[]; // Zeilen mit Zahlen in Wertspalten
@@ -191,12 +223,14 @@ function analyze($table: cheerio.Cheerio<Element>, $: CheerioAPI): TableStructur
 
   const headTrs = head?.headTrs ?? new Set<Element>();
   const headTimeCells: string[] = [];
+  const headValueCells: { text: string; isSum: boolean }[] = [];
   let headHasNumberFormat = false;
   for (const tr of headTrs) {
     $(tr).children("th,td").each((_, cell) => {
       if (isHidden(cell as Element)) return;
       const t = cellText($, cell as Element);
       if (isTimeKey(t)) headTimeCells.push(t);
+      if (isTimeKey(t) || isSummenLabel(t)) headValueCells.push({ text: t, isSum: !isTimeKey(t) });
       if (isNumberFormat(t)) headHasNumberFormat = true;
     });
   }
@@ -227,6 +261,7 @@ function analyze($table: cheerio.Cheerio<Element>, $: CheerioAPI): TableStructur
     labels: head?.labels ?? [],
     headTrs,
     headTimeCells,
+    headValueCells,
     headHasNumberFormat,
     blockLabelRows,
     dataRows,
@@ -253,12 +288,33 @@ export function classify(s: TableStructure): TableType {
   if (s.headHasNumberFormat) return "matrix";
   if (s.headTimeCells.length >= 2 && col0TimeKeys.length >= 2) return "matrix";
 
-  // Regel 2a: transponierte Zeitreihe — Kopf mit ≥2 Zeitschlüsseln, erste Spalte ohne Zeitschlüssel, Zeitschlüssel eindeutig.
-  const headTimeUnique = new Set(s.headTimeCells.map((t) => normalizePeriod(t))).size === s.headTimeCells.length;
-  if (s.headTimeCells.length >= 2 && col0TimeKeys.length === 0 && headTimeUnique) return "zeitreihe";
+  // Regel 2a: transponierte Zeitreihe — Kopf mit ≥2 Zeit-/Summenspalten (davon
+  // ≥1 echter Zeitschlüssel), erste Spalte ohne Zeitschlüssel, Perioden eindeutig.
+  // Summenspalten (spec SumRowsPreserved) brechen die Klassifikation nicht —
+  // sie zählen als Perioden mit und werden mit Label 1:1 übernommen.
+  const headPeriods = s.headValueCells.map((v) => (v.isSum ? cleanLabel(v.text) : normalizePeriod(v.text)));
+  const headPeriodsUnique = new Set(headPeriods).size === headPeriods.length;
+  if (
+    s.headValueCells.length >= 2 &&
+    s.headTimeCells.length >= 1 &&
+    col0TimeKeys.length === 0 &&
+    headPeriodsUnique
+  ) {
+    return "zeitreihe";
+  }
 
   // Regel 2b: Zeitschlüssel in der ersten Spalte, eindeutig, keine Duplikate → zeitreihe.
-  if (col0TimeKeys.length === col0Texts.length && col0Texts.length > 0 && col0Unique) return "zeitreihe";
+  // Summenzeilen (spec SumRowsPreserved): klar markierte Summen-/Teilsummenzeilen
+  // brechen die Klassifikation nicht — sie werden als Zeilen mit Label 1:1 übernommen.
+  const col0Passable = col0Texts.filter((t) => isTimeKey(t) || isSummenLabel(t));
+  if (
+    col0Passable.length === col0Texts.length &&
+    col0TimeKeys.length >= 1 &&
+    col0Texts.length > 0 &&
+    col0Unique
+  ) {
+    return "zeitreihe";
+  }
 
   // Regel 3: Zeitschlüssel mit Duplikaten plus Blocklabel-Zeilen → blocktabelle.
   if (col0TimeKeys.length >= 2 && !col0Unique && s.blockLabelRows.length > 0) return "blocktabelle";
@@ -305,10 +361,16 @@ function buildRowWerte(texts: string[], labels: string[]): TableRow["werte"] {
 }
 
 function konfektioniereZeitreihe(s: TableStructure): TableRow[] | null {
-  if (s.headTimeCells.length >= 2 && s.dataRows.every((r) => !isTimeKey(r.texts[0] ?? ""))) {
+  if (
+    s.headValueCells.length >= 2 &&
+    s.headTimeCells.length >= 1 &&
+    s.dataRows.every((r) => !isTimeKey(r.texts[0] ?? ""))
+  ) {
     // Transponiert (portrait): Spalten = Zeiträume, Zeilen = Merkmale.
     // Kopfzeile = die Zeile mit den Zeitschlüsseln (aus flattenHead ersatzweise erkannt).
-    const periods = s.headTimeCells.map((t) => normalizePeriod(t));
+    // Summenspalten (spec SumRowsPreserved) zählen als Perioden mit — verhindert
+    // stilles Um-Eine-verschobene Ausrichtung und erhält die Summenspalte 1:1.
+    const periods = s.headValueCells.map((v) => (v.isSum ? cleanLabel(v.text) : normalizePeriod(v.text)));
     const merkmale: { label: string; texts: string[] }[] = [];
     for (const r of s.allLabelableRows) {
       if (r.texts.length < periods.length + 2) continue;
@@ -331,13 +393,18 @@ function konfektioniereZeitreihe(s: TableStructure): TableRow[] | null {
       return { dimensionen: { zeitraum }, werte };
     });
   }
-  // Zeilen-Layout: erste Spalte = Zeitschlüssel.
+  // Zeilen-Layout: erste Spalte = Zeitschlüssel; Summenzeilen mit Label 1:1.
   const rows: TableRow[] = [];
   for (const r of s.dataRows) {
-    if (!isTimeKey(r.texts[0] ?? "")) continue;
+    const first = r.texts[0] ?? "";
+    const isSum = !isTimeKey(first) && isSummenLabel(first);
+    if (!isTimeKey(first) && !isSum) continue;
     const werte = buildRowWerte(r.texts, s.labels);
     if (Object.keys(werte).length === 0) continue;
-    rows.push({ dimensionen: { zeitraum: normalizePeriod(r.texts[0]) }, werte });
+    rows.push({
+      dimensionen: { zeitraum: isSum ? cleanLabel(first) : normalizePeriod(first) },
+      werte,
+    });
   }
   return rows.length > 0 ? rows : null;
 }

@@ -145,7 +145,11 @@ zeigt die ganze Reihe und hat kein `zeitraum`-Feld.
 
 - `typ=zeitreihe`: `dimensionen.zeitraum` (Jahr `"2024"`, Schuljahr `"2023/24"`,
   Vierteljahr/Quartal/Halbjahr `"1. Vierteljahr 2026"`, Monat `"Jan 2026"`
-  bzw. `"Januar 2026"` — Werte 1:1 aus der Seite).
+  bzw. `"Januar 2026"` — Werte 1:1 aus der Seite). Klar markierte Summen-/
+  Teilsummenzeilen (z. B. „Insgesamt 2023“, „Summe“) kippen die Klassifikation
+  nicht und werden als eigene Zeile mit Label 1:1 übernommen
+  (`@invariant SumRowsPreserved`); im transponierten Layout gilt dasselbe
+  für Summenspalten (zählen als Periode mit, verhindern Verschiebungen).
 - **Regionalansicht (zeitreihe transponiert):** Spaltentitel setzen sich aus
   Merkmal + Einheit der Seite zusammen ("Männer Personen" = Anzahl,
   "Männer %" = Quote) — gleiche Merkmale mit unterschiedlicher Einheit

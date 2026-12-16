@@ -47,4 +47,26 @@ describe("Live-Smoke gegen statistik.thueringen.de", () => {
     },
     120_000,
   );
+
+  it("Delta 4a: tabelle_abrufen(mr000701, jahr=2023) liefert Zeitreihe mit Jahressummenzeile", async () => {
+    // Live-Nachweis SumRowsPreserved: Abgeschlossenes Jahr hat eine
+    // „Insgesamt 2023“-Summenzeile, die die Konfektionierung nicht kippen darf.
+    const r = await tabelleAbrufen({
+      entries: loadRegister(registerPath),
+      cache: new TableCache(),
+      tabelle_id: "mr000701",
+      jahr: 2023,
+    });
+    if (!r.ok) throw new Error(r.fehler);
+    const daten = r.daten as TableDataJson;
+    expect(daten.typ).toBe("zeitreihe");
+    expect(daten.status).toBe("ok");
+    const zeilen = daten.zeilen as JsonZeile[];
+    expect(zeilen).toHaveLength(13); // 12 Monate + Insgesamt 2023
+    expect(zeilen[0].dimensionen["zeitraum"]).toBe("Jan 2023");
+    const summe = zeilen.find((z) => z.dimensionen["zeitraum"] === "Insgesamt 2023");
+    expect(summe).toBeDefined();
+    expect(wert(summe!, "insgesamt Anzahl")).toBe(3267);
+    expect(daten.quelle).toContain("tabelle=mr000701&zeit=2023%7C%7Cmm");
+  }, 120_000);
 });

@@ -467,3 +467,41 @@ describe("Delta-Korrektur: hatDatenzeilen (page_is_period_empty-Blackbox)", () =
     expect(hatDatenzeilen(loadFixture("gg000501_sachlich_1999_99_leer.html"))).toBe(false);
   });
 });
+
+const mrSum = parse("mr000701_sachlich_2023_mm.html");
+
+describe("Delta 4a: SumRowsPreserved — Summenzeilen/-spalten brechen Konfektionierung nicht", () => {
+  it("mr000701-Altjahr: „Insgesamt 2023“-Zeile kippt Klassifikation nicht — zeitreihe/ok mit 13 Zeilen", () => {
+    // obligation: contract-invariant.TablePageParser.SumRowsPreserved
+    // obligation: contract-invariant.TablePageParser.HonestClassification
+    expect(mrSum.typ).toBe("zeitreihe");
+    expect(mrSum.status).toBe("ok");
+    expect(mrSum.zeilen).toHaveLength(13);
+    expect(mrSum.zeilen![0].dimensionen["zeitraum"]).toBe("Jan 2023");
+    expect(mrSum.zeilen![0].werte["Gemeldete Baugenehmigungen insgesamt Anzahl"].wert).toBe(275);
+  });
+
+  it("mr000701: Summenzeile wird mit Label 1:1 uebernommen („Insgesamt 2023“ = 3267)", () => {
+    // obligation: contract-invariant.TablePageParser.SumRowsPreserved
+    const summe = mrSum.zeilen!.at(-1)!;
+    expect(summe.dimensionen["zeitraum"]).toBe("Insgesamt 2023");
+    expect(summe.werte["Gemeldete Baugenehmigungen insgesamt Anzahl"].wert).toBe(3267);
+  });
+
+  it("transponiert: „Insgesamt“-Spalte zaehlt als Periode mit — kein Verschbiebe-Missalignment", () => {
+    // obligation: contract-invariant.TablePageParser.SumRowsPreserved
+    const html = `<table class='table_db'><thead><tr><th>Merkmal</th><th>2023</th><th>Insgesamt</th></tr></thead>
+      <tbody>
+      <tr><td>Baugenehmigungen</td><td>Anzahl</td><td>275</td><td>3267</td></tr>
+      </tbody></table>`;
+    const parsed = parseTablePage({ url: "test", content: html });
+    expect(parsed!.typ).toBe("zeitreihe");
+    expect(parsed!.status).toBe("ok");
+    expect(parsed!.zeilen).toHaveLength(2);
+    // Werte bleiben Spalten-richtig ausgerichtet: 2023->275, Insgesamt->3267.
+    expect(parsed!.zeilen![0].dimensionen["zeitraum"]).toBe("2023");
+    expect(wert(parsed!.zeilen![0], "Baugenehmigungen")).toBe(275);
+    expect(parsed!.zeilen![1].dimensionen["zeitraum"]).toBe("Insgesamt");
+    expect(wert(parsed!.zeilen![1], "Baugenehmigungen")).toBe(3267);
+  });
+});
