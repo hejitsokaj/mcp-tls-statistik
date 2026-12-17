@@ -86,6 +86,29 @@
 
 ## Protokoll
 
+### 2026-12-18 — Suite-Lauf deepseek-v4-1-flash-1017 (--repeat 3): 46/60 (77 %), Muster der Fails deterministisch
+- Nutzerauftrag: Vergleichslauf mit dem auf Mistral Cloud gehosteten DeepSeek
+  V4.1 Flash (Modell-ID `deepseek-v4-1-flash-1017`), `--repeat 3`, Ergebnis
+  in `evals/promptfoo/ergebnisse-deepseek-v4-1-flash-1017.json` (gitignored).
+- Ergebnis: **46/60 PASS (76,7 %), 14 Fail, 0 Errors**, Dauer 2m41s
+  (Konkurrenz 4), Latenz Median 7 s / Max 23 s je Test. Grader-Kosten
+  (mistral-small): 132k Tokens. Vergleich: mistral-large-latest 53/60
+  (88 %), mistral-small-latest 10/20.
+- Fail-Muster (wichtig: überwiegend **deterministisch**, 3/3 identisch, kein
+  Zufallsrauschen): (a) *Zeitwahl nicht genutzt* — Zeitbereich-Test holte nur
+  Default (ab 2025) statt Jahreswahl 2023/2024 über Regionalansicht (0/3);
+  (b) *falsche Tabellenvariante gewählt* — nt001801-Wert 2024 statt 2025
+  (1/3), vr001801 durch MR001801 (monatlich) ersetzt (0/3), kr001607-Wert
+  62.894 statt 30.570 € (0/3, konsistent falsch); (c) *Tabellen-ID im Output
+  nicht genannt* bei assert-contains-Checks (zr000104, kr000102, je 2/3).
+- Lichtseiten: DeepSeek schlägt mistral-large bei „Tourismus mr000802“
+  (2/3 vs. 0/3) und „Bevölkerungsrückgang Top 3“ (2/3 vs. 1/3); Robustheit-,
+  Discovery- und Einheiten-Tests komplett grün.
+- Einordnung: klar über mistral-small, unter mistral-large; Preis
+  0,30/1,20 $/Mio (Peak). Die deterministischen Fehler (Zeitwahl-Hinweis im
+  Tool-Output, Suchranking mr/km/vr-Varianten) sind Hebel für Server-Seite,
+  nicht für das Modell — Kandidaten für nächste Suite-/Tool-Iteration.
+
 ### 2026-12-18 — Modellrecherche: DeepSeek V4.1 Flash ist auf Mistral Cloud gehostet
 - Nutzerfrage: „Was ist mit deepseek v4.1 flash mistral hosted?" (Fortsetzung
   der Suche nach einem Qwen3.8-Flash-Next-Pendanten für den Statistik-Agenten).
