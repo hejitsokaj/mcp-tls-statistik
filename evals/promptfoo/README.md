@@ -46,6 +46,13 @@ Env des Agenten: `OPENAI_API_KEY` (Mistral-Key), `TLS_PF_MODEL`
 (Default `mistral-small-latest`), `TLS_PF_API_BASE`, `TLS_PF_MAX_TURNS`
 (Default 12). Ergebnisdateien sind per `.gitignore` ausgenommen.
 
+**Konvention Modell je Lauf:** Das Provider-Label ist bewusst modellneutral
+(`tls-statistik (Agenten-Loop)`) — das Modell wechselt je Lauf über
+`TLS_PF_MODEL` und stünde sonst falsch in der promptfoo-Tabelle. Welches
+Modell lief, steht (a) im stderr-Trace des Agenten (`[trace] Modell: …`,
+sichtbar in den promptfoo-Logs), (b) im Dateinamen der Ergebnisdatei
+(`ergebnisse-<modell>.json`) und (c) in der eigenen Notiz des Laufs.
+
 ## Aufbau
 
 | Ebene | Inhalt |

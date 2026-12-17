@@ -86,6 +86,22 @@
 
 ## Protokoll
 
+### 2026-12-18 — Provider-Label modellneutral; Modellfrage (Qwen3.8-Flash-Next-Pendant)
+- Nutzerhinweis: Die promptfoo-Spalte nannte „Mistral Small" obwohl mistral-
+  large lief — Ursache war das statische Provider-Label. Fix: Label jetzt
+  komplett modellneutral („tls-statistik (Agenten-Loop)"); das Modell wird je
+  Lauf über TLS_PF_MODEL gesetzt und (a) im stderr-Trace des Agenten
+  ([trace] Modell: …), (b) im Ergebnis-Dateinamen dokumentiert (Konvention
+  in evals/promptfoo/README.md). agent.mjs loggt das Modell jetzt mit.
+- Recherche (Dez 2026): Mistral-Portfolio — mistral-small-latest (Small 4,
+  ~0,10 $/Mio Output) ist preislich unter Qwen3.8-Flash-Next (0,15/0,47 $)
+  und in unseren Läufen agentisch schwächer (10/20); mistral-medium-latest
+  (Medium 3.5) ist der agentic-Default, aber teurer. Mistral Cloud hostet
+  inzwischen Z.AI-GLM-Modelle (zai-glm-5-4: 1,40/4,40 $/Mio, 1M Kontext) —
+  Flagship-Niveau, über Flash-Next. Ein exaktes Flash-Next-Pendant gibt es
+  weder bei Mistral noch als Z.AI-auf-Mistral; empirische Abklärung über
+  einen Suite-Lauf mit TLS_PF_MODEL empfohlen (Agent filtert Thinking bereits).
+
 ### 2026-12-18 — Repeat-Lauf (--repeat 3, mistral-large): 53/60, zwei Suite-Defekte gefunden und behoben
 - Nutzerauftrag: Varianzquantifizierung mit --repeat 3 anstoßen.
 - Ergebnis: 53/60 PASS (88 %), 0 Fehler, ~10 min; 16/20 Tests stabil 3/3.

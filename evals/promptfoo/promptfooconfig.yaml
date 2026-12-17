@@ -71,7 +71,7 @@ providers:
   # exec-Provider: basePath ist das Config-Verzeichnis (evals/promptfoo),
   # daher relativer Skriptaufruf; alle Pfade in agent.mjs sind absolut.
   - id: exec:node agent.mjs
-    label: tls-statistik + Mistral (Agenten-Loop, Modell via TLS_PF_MODEL)
+    label: tls-statistik (Agenten-Loop)
 
 # Grund-Regeln für alle Tests: nie Werte erfinden, Quelle nennen.
 # options.provider: Grader-Modell für llm-rubric — OpenAI-kompatibler Zugang

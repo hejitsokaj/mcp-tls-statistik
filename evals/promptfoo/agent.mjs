@@ -82,6 +82,7 @@ async function main() {
 
   const client = new Client({ name: "promptfoo-agent", version: "0.1.0" });
   const transport = new StdioClientTransport({ command: process.execPath, args: [SERVER_PATH] });
+  console.error(`[trace] Modell: ${MODEL} (API: ${API_BASE})`);
   await client.connect(transport);
   try {
     const { tools } = await client.listTools();
