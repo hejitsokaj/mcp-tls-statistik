@@ -98,6 +98,34 @@
 
 ## Protokoll
 
+### 2026-12-18 — GT-Nachprüfung + Agenten-Zitierpflicht: mistral-large 60/60 (100 %), DeepSeek 47/60 — Restfails sind echte Modellfehler
+- Nutzerauftrag: nt001801-GT nachprüfen, Agenten-Prompt um Tabellen-ID-
+  Zitierpflicht ergänzen, Folge-Läufe.
+- GT-Nachprüfung (live mit Server-Werkzeug): **nt001801-GT korrekt** —
+  Default 2025 liefert „A-S Gesamtwirtschaft" 4.375 € (zeitraum 2025); die
+  Frage war mehrdeutig („durchschnittliche Bruttomonatsverdienste"
+  spiegelt die nm-Familie, Default 2021) → Frage präzisiert auf
+  „Jahresdurchschnitt 2025" (Asserts unverändert: nt001801 + 4.375 + Ebene).
+  **lm000805 liefert denselben Tourismuswert** (257.240 Ankünfte Dez 2023,
+  live verifiziert) → mr000802-Regex um lm000805 erweitert (kein
+  Schwächen: GT-Wert bleibt). kr001607-GT korrekt (30.570 €); DeepSeeks
+  62.894 ist die Spalte „Steuerpflichtige" (Anzahl) — echter Modellfehler.
+  vr001801-Frage bewusst unverändert (testet Variantenwahl).
+- Harness: agent.mjs bekommt einen System-Prompt (Statistik-Assistent,
+  deutsch, Pflicht: Tabellen-ID(s) + Zeitraum zitieren); README ergänzt.
+- Ergebnis r2 (20 Tests × 3): **mistral-large-latest 60/60 (100 %), 0
+  instabile Gruppen** (vorher 55/60); deepseek-v4-1-flash-1017 47/60 (78 %)
+  mit verschobenem Profil: vr001801 0→3/3, nt001801 1→3/3, Zuzuege 2→3/3;
+  neu/bleibend: kr001607 0/3 (Spaltenverwechslung), Tourismus 2/3
+  (Übernachtungen- statt Ankünfte-Spalte), Viehbestand 1/3, Analyse-Klasse
+  0/3 (Top-3-Prozente weichen ab, kr000102 nicht zitiert) — alles
+  Modellfehler, keine Server-Defekte; die Server-Hebel sind für DeepSeek
+  ausgereizt. Ergebnisse: ergebnisse-large-r2.json bzw.
+  ergebnisse-deepseek-v4-1-flash-1017-r2.json (gitignored).
+- Offen: mr000802 trägt noch den generischen Titel „Ergebnisse insgesamt"
+  (Titel-Anreicherung hat ihn nicht erkannt) — Kandidat für die nächste
+  register:anreichern-Iteration (Generika-Liste um solche Fälle erweitern).
+
 ### 2026-12-18 — Repeat-Läufe nach den Hebeln: mistral-large 55/60 (92 %), DeepSeek 47/60 (78 %) — Zielklasse eliminiert
 - Nutzerauftrag: Beide Hebel umsetzen, dann Repeat-Lauf mit beiden Modellen.
 - Ergebnis (je 20 Tests × 3, gegen den neuen Server mit PeriodChoiceHint,

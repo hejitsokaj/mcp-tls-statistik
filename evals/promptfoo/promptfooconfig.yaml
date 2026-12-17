@@ -205,9 +205,10 @@ tests:
       frage: "Wie viele Ankünfte von Gästen gab es in Thüringen im Dezember 2023? Nenne die Tabelle und den Zeitraum."
     assert:
       - type: regex
-        # mr000802 (Monatsraster) oder km000802 (Kreise, Thüringen-Zeile) —
-        # beide liefern Dezember 2023 = 257 240.
-        value: "[MmKk][MmRr]000802"
+        # mr000802 (Monatsraster), km000802 (Kreise, Thüringen-Zeile) oder
+        # lm000805 (Reisegebiete, Zeile Gesamt) — alle liefern live verifiziert
+        # Ankünfte Dezember 2023 = 257 240.
+        value: "(?:[Mm][Rr]000802|[Kk][Mm]000802|[Ll][Mm]000805)"
       - type: llm-rubric
         value: >
           Nennt die Antwort 257 240 Ankünfte im Dezember 2023 (Tabelle mr000802,
@@ -321,7 +322,7 @@ tests:
   - description: "Bruttomonatsverdienste Gesamtwirtschaft (nt001801, Querschnitt nach Wirtschaftszweigen)"
     prompts: [single_fact]
     vars:
-      frage: "Wie hoch war der durchschnittliche Bruttomonatsverdienst (insgesamt) in der Thüringer Gesamtwirtschaft?"
+      frage: "Wie hoch war der Bruttomonatsverdienst (insgesamt) in der Thüringer Gesamtwirtschaft im Jahresdurchschnitt 2025? Nenne die Tabelle und den Zeitraum."
     assert:
       - type: icontains
         value: "nt001801"

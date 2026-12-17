@@ -22,6 +22,10 @@ Szenario-Klassen — jetzt aber mit dem Modell im Loop.
   (MCP-SDK-Client ↔ `dist/server.js`, Mistral-API via fetch, max. 12 Runden,
   Temperature 0). Finale Assistenten-Antwort auf stdout (das bewertet
   PromptFoo), Tool-Trace auf stderr. Thinking-Blöcke werden gefiltert.
+- **System-Prompt im Agenten** (seit den Hebel-Läufen): Statistik-Assistent,
+  deutsch, nur Werkzeug-Werte — und **Pflicht, Tabellen-ID(s) und Zeitraum zu
+  zitieren** (Testzweck: Nachvollziehbarkeit, deckt die assert-contains-
+  Prüfungen auf tabelle_id ab; bewusst Teil des Harness, nicht des Servers).
 - **Grader** für llm-rubric: `openai:chat:mistral-small-latest` gegen
   `api.mistral.ai/v1` (String-Content, Rubric-Parsing funktioniert).
 

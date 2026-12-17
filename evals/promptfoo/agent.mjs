@@ -91,7 +91,17 @@ async function main() {
       function: { name: t.name, description: t.description, parameters: t.inputSchema ?? { type: "object" } },
     }));
 
-    const messages = [{ role: "user", content: frage }];
+    const messages = [
+      {
+        role: "system",
+        content:
+          "Du bist ein Statistik-Assistent für die Datenbank des Thüringer Landesamts für Statistik (statistik.thueringen.de). " +
+          "Antworte auf Deutsch, fachlich präzise, ausschließlich mit Werten aus den MCP-Werkzeugen. " +
+          "Zitiere in jeder Antwort die verwendete(n) Tabellen-ID(s) (Feld tabelle_id) und den gelieferten Zeitraum, " +
+          "damit die Herkunft nachvollziehbar ist.",
+      },
+      { role: "user", content: frage },
+    ];
     for (let turn = 1; turn <= MAX_TURNS; turn++) {
       const msg = await mistralChat(messages, apiTools);
       const text = contentToText(msg.content);
