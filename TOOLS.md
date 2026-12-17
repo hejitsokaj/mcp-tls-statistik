@@ -67,9 +67,13 @@ Titeln, verfügbaren Regionen und URL-Mustern. Basis ist `register.json`
   `"jahr_vierteljahr"`, `"keine"` (Gesamtreihe, Zeitwahl unzulässig),
   `null` (noch nicht gescannt).
 - `hinweis`: Handlungsanweisung für den Agenten — bei Treffern der Hinweis,
-  die Daten per `tabelle_abrufen` zu holen (plus Begrenzungshinweis, falls
-  das Ergebnis gekappt wurde); bei leeren Treffern ein klarer, sprechender
-  Hinweis mit Suchvorschlägen (max. 8 Beispiel-Themen).
+  die Daten per `tabelle_abrufen` zu holen **plus Zeitgranularitäts-Legende**:
+  ID-Präfix mr/km = monatlich, vr/kv = vierteljährlich, zr/kr = jährlich —
+  der Agent soll die Variante passend zur gefragten Auflösung wählen (je
+  Treffer ist `zeitmodus` die autoritative Angabe); dazu der
+  Begrenzungshinweis, falls das Ergebnis gekappt wurde; bei leeren Treffern
+  ein klarer, sprechender Hinweis mit Suchvorschlägen (max. 8
+  Beispiel-Themen).
 
 ### Besonderheiten
 
@@ -111,7 +115,7 @@ Einschränkungen (`hinweise`: Stichtage, Zählweise-Änderungen, Zensus-Anpassun
 | Parameter | Typ | Pflicht | Bedeutung |
 |---|---|---|---|
 | `tabelle_id` | String | ja | Tabellen-ID aus dem Register (case-insensitiv), z. B. `kr001302` |
-| `region` | String | nein | Schlüssel oder Name — wählt die **Regionalansicht** (`portrait.asp`, ganze Zeitreihe je Region); **ohne** `region`: sachliche Ansicht (`TabAnzeige.asp`) |
+| `region` | String | nein | Schlüssel oder Name — wählt die **Regionalansicht** (`portrait.asp`, Zeitreihe je Region: ohne `jahr` rollierendes Standard-Fenster, mit `jahr` die Reihe des Jahres); **ohne** `region`: sachliche Ansicht (`TabAnzeige.asp`) |
 | `jahr` | Integer | nein | Jahr — sachliche Ansicht: Zeitwahl (z. B. `2023` → Schuljahr 2022/23 bei `se`-Tabellen, ohne Angabe: Default-Zeitraum); Regionalansicht (mit `region`, nur bei `regional_jahrwahl: true`): Zeitreihe genau dieses Jahres statt des rollierenden Standard-Fensters, validiert gegen `portrait_jahre` |
 | `monat` | Integer | nein | Monat 1–12, nur mit `jahr` und nur bei `zeitmodus: "jahr_monat"` |
 | `vierteljahr` | Integer | nein | Vierteljahr 1–9, nur mit `jahr` und nur bei `zeitmodus: "jahr_vierteljahr"` |
@@ -214,6 +218,15 @@ zeigt die ganze Reihe und hat kein `zeitraum`-Feld.
   `jahr` liefert die Seite ihr rollierendes Standard-Fenster (letzte
   ~23 Monate bei Monatstabellen). `monat`/`vierteljahr` sind in der
   Regionalansicht unzulässig.
+- **Zeitwahl-Hinweis (`@guarantee PeriodChoiceHint`):** Eine Antwort mit
+  Seiten-Default-Zeit (Aufruf ohne `jahr`/`monat`/`vierteljahr`) sagt das in
+  `hinweise` — die sachliche Ansicht nennt die Parameter für eine andere
+  Wahl (`jahr` bzw. `jahr`+`monat`/`jahr`+`vierteljahr` je `zeitmodus`) und
+  die verfügbare Jahresspanne (kompakt, z. B. „1995–2026 (32 Jahre)“); die
+  Regionalansicht einer `regional_jahrwahl`-Tabelle nennt das rollierende
+  Standard-Fenster und die verfügbaren Jahre. Explizit gewählte Zeiten und
+  Tabellen ohne Zeitwahl bekommen keinen Hinweis. Der Hinweis wird je
+  Antwort angefügt (auch aus dem Cache), nie im Cache-Payload gespeichert.
 - **nur_regionen (`@guarantee HonestRegionFilter`):** begrenzt die Zeilen
   einer sachlichen Antwort auf die genannten Regionen (Register-Schlüssel
   oder -Namen; Register-Name und Seiten-Label dürfen sich im Präfix

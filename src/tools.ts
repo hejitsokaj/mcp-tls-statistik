@@ -68,7 +68,7 @@ export function tabellenSuchen(
   }
 
   let hinweis =
-    "Die Daten einer Tabelle können mit dem Werkzeug tabelle_abrufen abgerufen werden (tabelle_id und für Gebietstabellen zusätzlich region angeben).";
+    "Die Daten einer Tabelle können mit dem Werkzeug tabelle_abrufen abgerufen werden (tabelle_id und für Gebietstabellen zusätzlich region angeben). Zeitliche Auflösung: Das TLS bietet dasselbe Thema oft als parallele Varianten — ID-Präfix mr/km = monatlich, vr/kv = vierteljährlich, zr/kr = jährlich. Wähle die Variante, die zur gefragten Auflösung passt; das Feld zeitmodus jedes Treffers nennt die zulässige Zeitwahl (jahr, jahr_monat, jahr_vierteljahr, keine).";
   if (scored.length > capped.length) {
     hinweis += ` Das Ergebnis wurde auf die ${capped.length} besten Treffer begrenzt (insgesamt ${scored.length} Treffer) — bitte bei Bedarf die Suche präzisieren.`;
   }
@@ -229,6 +229,51 @@ function verfuegbareZeitraeume(entry: RegisterEntry): string {
       return `Code "${sfx}": ${v}`;
     })
     .join("; ");
+}
+
+/** Jahresliste kompakt als Spanne (für Hinweise). */
+function jahresSpanne(jahre: string[]): string {
+  const s = [...new Set(jahre)].sort();
+  if (s.length === 0) return "unbekannt";
+  if (s.length === 1) return s[0];
+  return `${s[0]}–${s.at(-1)} (${s.length} Jahre)`;
+}
+
+/**
+ * PeriodChoiceHint (@guarantee PeriodChoiceHint): Eine Antwort mit
+ * Seiten-Default-Zeit (Aufruf ohne jahr/monat/vierteljahr) sagt das in
+ * hinweise — mit den Parametern und verfügbaren Zeiträumen für eine andere
+ * Wahl. Explizit gewählte Zeiten und Tabellen ohne Zeitwahl bekommen
+ * keinen Hinweis (der Agent weiß, was er gewählt hat).
+ */
+export function periodChoiceHint(
+  entry: RegisterEntry,
+  opts: { regional: boolean; zeit: string | null },
+): string | null {
+  const { regional, zeit } = opts;
+  if (zeit !== null) return null;
+  if (regional) {
+    if (entry.regional_jahrwahl !== true) return null;
+    return `Hinweis: Diese Regionalansicht zeigt ohne jahr-Angabe nur das rollierende Standard-Fenster der Seite. Für ein bestimmtes Jahr rufe die Tabelle erneut mit region und jahr ab — verfügbar: ${jahresSpanne(entry.portrait_jahre ?? [])}.`;
+  }
+  const zw = entry.zeitwahl ?? null;
+  if (!zw || zw.modus === "keine") return null;
+  const params =
+    zw.modus === "jahr" ? "jahr" : zw.modus === "jahr_monat" ? "jahr und monat" : "jahr und vierteljahr";
+  const jahre = zw.codes.filter((c) => c.includes("||")).map((c) => c.slice(0, c.indexOf("||")));
+  return `Hinweis: Diese Antwort zeigt den Standard-Zeitraum der Seite (Feld zeitraum). Andere Zeiträume sind über einen erneuten Abruf mit ${params} verfügbar — Jahre: ${jahresSpanne(jahre)}.`;
+}
+
+/** PeriodChoiceHint an eine servierte Antwort anfügen (Copy, nie im Cache). */
+function withPeriodHint(
+  entry: RegisterEntry,
+  daten: TableDataJson,
+  regional: boolean,
+  zeit: string | null,
+): TableDataJson {
+  const hint = periodChoiceHint(entry, { regional, zeit });
+  if (hint === null) return daten;
+  return { ...daten, hinweise: [...daten.hinweise, hint] };
 }
 
 /**
@@ -437,7 +482,11 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
   const cached = cache.get(entry.tabelle_id, cacheRegion, zeit, userContext);
   if (cached && (!raw || cached.roh !== undefined)) {
     const zeilen = cached.zeilen ? filterZeilen(cached.zeilen, startjahr, endjahr) : cached.zeilen;
-    return regionFilterAnwenden(entry, nurRegionen, { ...cached, zeilen });
+    return regionFilterAnwenden(
+      entry,
+      nurRegionen,
+      withPeriodHint(entry, { ...cached, zeilen }, regional, zeit),
+    );
   }
 
   // FetchLive: URL je Ansicht; sachlich mit gewählter Zeit (percent-kodiert).
@@ -525,5 +574,5 @@ export async function tabelleAbrufen(opts: AbrufenOptions): Promise<AbrufenResul
   };
   const final: TableDataJson =
     hinweisText === "" ? datenFiltered : { ...datenFiltered, hinweise: [...daten.hinweise, hinweisText] };
-  return regionFilterAnwenden(entry, nurRegionen, final);
+  return regionFilterAnwenden(entry, nurRegionen, withPeriodHint(entry, final, regional, zeit));
 }

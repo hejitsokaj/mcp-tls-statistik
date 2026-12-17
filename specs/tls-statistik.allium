@@ -396,6 +396,11 @@ rule SearchRegister {
         -- Empty results are a clear, speaking hint, never an error: suggest
         -- other search terms and the themes available in the register.
         -- Every hit tells the caller to fetch the data via tabelle_abrufen.
+        -- The same hint names the register's table-id time-granularity
+        -- conventions (mr/km monthly, vr/kv quarterly, zr/kr yearly) and
+        -- advises picking the hit whose resolution matches the question —
+        -- TLS often serves the same subject as parallel mr/vr/zr variants,
+        -- and each hit's zeitmodus is the authoritative per-table answer.
 }
 
 -- Tool 2: tabelle_abrufen — serve from a fresh cache entry when present.
@@ -650,6 +655,18 @@ surface ServedTable {
         -- offer, the call fails with a speaking error naming the available
         -- periods — never a silent fallback to the page default, never an
         -- empty-looking success.
+
+    @guarantee PeriodChoiceHint
+        -- A served response that used the page default period (the call
+        -- carried no year/month/quarter) tells the agent so in notes, when
+        -- the table supports period choice: the sachliche Ansicht names the
+        -- parameters to choose another period (jahr, or jahr+monat /
+        -- jahr+vierteljahr per the entry's zeitwahl mode) and the available
+        -- periods from the register's zeitwahl codes; the regional view with
+        -- regional_year_choice names that a year can be chosen and the
+        -- available years (regional_years). Responses with an explicitly
+        -- chosen period carry no such hint (the agent already knows what it
+        -- asked for); tables without period choice carry none either.
 
     @guarantee HonestRegionFilter
         -- regions_only filters the served rows to the requested regions

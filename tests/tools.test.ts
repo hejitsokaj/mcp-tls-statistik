@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TableCache } from "../src/cache.js";
-import { tabellenSuchen, tabelleAbrufen } from "../src/tools.js";
+import { tabellenSuchen, tabelleAbrufen, periodChoiceHint } from "../src/tools.js";
 import type { FetchResult, } from "../src/http.js";
 import type { HtmlPage, RegisterEntry } from "../src/types.js";
 
@@ -801,6 +801,87 @@ describe("tabelle_abrufen", () => {
       expect(r.fehler).toContain('"status":"fehler"'); // JSON-Body mit typ/status
       expect(r.fehler).toContain('"typ":"unbekannt"');
     }
+  });
+});
+
+describe("PeriodChoiceHint (@guarantee): Default-Zeitraum nennt seine Wahl-Alternativen", () => {
+  let cache: TableCache;
+  beforeEach(() => {
+    cache = new TableCache();
+  });
+
+  it("sachliche Ansicht ohne jahr: Hinweis mit Parametern und Jahresspanne (Live-Pfad)", async () => {
+    // obligation: surface-guarantee.ServedTable.PeriodChoiceHint
+    // obligation: rule-success.FetchLive
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "kr001302",
+      fetch: fixtureTransport({ [KR_SACHLICH]: "kr001302_sachlich_default.html" }),
+    });
+    if (!r.ok) throw new Error(r.fehler);
+    const hint = r.daten.hinweise.find((h) => h.includes("Standard-Zeitraum"));
+    expect(hint).toBeDefined();
+    expect(hint).toContain("jahr");
+    expect(hint).toContain("2023–2025 (3 Jahre)");
+  });
+
+  it("sachliche Ansicht mit explizitem jahr: kein Wahl-Hinweis (Agent hat schon gewählt)", async () => {
+    // obligation: surface-guarantee.ServedTable.PeriodChoiceHint
+    const r = await tabelleAbrufen({
+      entries,
+      cache,
+      tabelle_id: "kr001302",
+      jahr: 2023,
+      fetch: fixtureTransport({ [KR_SACHLICH_2023]: "kr001302_sachlich_2023_se.html" }),
+    });
+    if (!r.ok) throw new Error(r.fehler);
+    expect(r.daten.hinweise.some((h) => h.includes("Standard-Zeitraum"))).toBe(false);
+  });
+
+  it("Regionalansicht ohne jahr (Jahreswahl-Tabelle): Hinweis nennt rollierendes Fenster und Jahre", () => {
+    // obligation: surface-guarantee.ServedTable.PeriodChoiceHint
+    const km = entries.find((e) => e.tabelle_id === "KM000322")!;
+    const hint = periodChoiceHint(km, { regional: true, zeit: null });
+    expect(hint).not.toBeNull();
+    expect(hint).toContain("rollierende");
+    expect(hint).toContain("region und jahr");
+    expect(hint).toContain("2022–2026 (5 Jahre)");
+  });
+
+  it("kein Hinweis ohne Wahlmöglichkeiten: Regionalansicht ohne Jahreswahl, Zeitmodus keine, explizite Zeit", () => {
+    // obligation: surface-guarantee.ServedTable.PeriodChoiceHint
+    const kr = entries.find((e) => e.tabelle_id === "kr001302")!; // hat_portrait, aber regional_jahrwahl: false
+    expect(periodChoiceHint(kr, { regional: true, zeit: null })).toBeNull();
+    const zr = entries.find((e) => e.tabelle_id === "zr000101")!; // Zeitmodus keine
+    expect(periodChoiceHint(zr, { regional: false, zeit: null })).toBeNull();
+    expect(periodChoiceHint(kr, { regional: false, zeit: "2023||se" })).toBeNull();
+  });
+
+  it("Cache-Pfad: Hinweis auch beim zweiten Abruf aus dem Cache (kein zweiter Live-Abruf)", async () => {
+    // obligation: surface-guarantee.ServedTable.PeriodChoiceHint
+    // obligation: rule-success.ServeFromCache
+    const calls = { count: 0 };
+    const transport = fixtureTransport({ [KR_SACHLICH]: "kr001302_sachlich_default.html" }, calls);
+    const first = await tabelleAbrufen({ entries, cache, tabelle_id: "kr001302", fetch: transport });
+    if (!first.ok) throw new Error(first.fehler);
+    expect(first.daten.hinweise.some((h) => h.includes("Standard-Zeitraum"))).toBe(true);
+    const second = await tabelleAbrufen({ entries, cache, tabelle_id: "kr001302", fetch: transport });
+    if (!second.ok) throw new Error(second.fehler);
+    expect(second.daten.hinweise.some((h) => h.includes("Standard-Zeitraum"))).toBe(true);
+    expect(calls.count).toBe(1);
+  });
+});
+
+describe("Such-Hinweis: Zeitgranularitäts-Konventionen (SearchRegister-Guidance)", () => {
+  it("Treffer-Hinweis nennt Präfix-Legende (mr/km, vr/kv, zr/kr) und zeitmodus", () => {
+    // obligation: rule-success.SearchRegister
+    const r = tabellenSuchen(entries, "Schule");
+    expect(r.treffer.length).toBeGreaterThan(0);
+    expect(r.hinweis).toContain("mr/km");
+    expect(r.hinweis).toContain("vr/kv");
+    expect(r.hinweis).toContain("zr/kr");
+    expect(r.hinweis).toContain("zeitmodus");
   });
 });
 

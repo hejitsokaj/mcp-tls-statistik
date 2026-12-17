@@ -72,19 +72,53 @@
   117/117 Obligations, Live-Smoke (zr001301 PTZ ok/30 Jahre, zr000501
   ehrlich) + Live-End-to-End über das echte Register grün. Siehe
   verifikation-portrait-zeitreihe.md (Addendum) und PLAN.md (G0–G4).
-- **PromptFoo-Evaluation läuft** (`evals/promptfoo/`, 17 Tests): promptfoo
-  0.128 mit eigenem Agenten-Loop `agent.mjs` (exec-Provider; Mistral
-  OpenAI-kompatibel ↔ MCP-Server stdio, max. 12 Runden, Grader
-  openai:chat:mistral-small-latest gegen api.mistral.ai). Erste volle Läufe:
-  mistral-large-latest 13–14/17, mistral-small-latest 7–9/17 — Server-
-  Fachlichkeit unauffällig, Fehler liegen in der Modellschicht; Varianz
-  zwischen Läufen dokumentiert. Details + Befunde (u. a. Register-Titel
-  km000612 zu generisch): evals/promptfoo/README.md.
+- **PromptFoo-Evaluation läuft** (`evals/promptfoo/`, 20 Tests, Tiefe-Analyse-
+  Klasse): promptfoo 0.128 mit eigenem Agenten-Loop `agent.mjs` (exec-Provider;
+  Mistral OpenAI-kompatibel ↔ MCP-Server stdio, max. 12 Runden, Grader
+  openai:chat:mistral-small-latest gegen api.mistral.ai). Repeat-3-Läufe:
+  mistral-large-latest 53/60 (88 %), deepseek-v4-1-flash-1017 (Mistral
+  Cloud) 46/60 (77 %), mistral-small-latest 10/20 (agentisch zu schwach).
+  Fail-Muster der DeepSeek-Läufe überwiegend deterministisch: Zeitwahl
+  nicht genutzt, falsche mr/vr-Variante gewählt, Tabellen-ID nicht genannt
+  → Server-Seite-Hebel, siehe unten „Server-Hebel aus der Evaluation“.
+- **Server-Hebel aus der Evaluation umgesetzt** (Spec /tend → Code → Tests,
+  @guarantee PeriodChoiceHint + SearchRegister-Guidance): `tabelle_abrufen`
+  hängt Antworten mit Seiten-Default-Zeit einen Hinweis an `hinweise` an
+  (sachlich: Parameter `jahr`[/`monat`/`vierteljahr`] + verfügbare
+  Jahresspanne; regional bei `regional_jahrwahl`: rollierendes Fenster +
+  verfügbare Jahre; nie im Cache-Payload gespeichert, auch im Cache-Pfad
+  angefügt); `tabellen_suchen`-`hinweis` nennt die Zeitgranularitäts-Legende
+  (mr/km monatlich, vr/kv vierteljährlich, zr/kr jährlich) und verweist auf
+  `zeitmodus`; Tool-Beschreibungen in server.ts geschärft (u. a. UND→ODR-
+  Fix im `thema`-Parameter, Default-Zeitraum-Semantik prominent). 144
+  Offline-Tests, 118/118 Obligations.
 - Hinweis: In diesem Repo besteht die Pflicht, SESSIONS.md zu Session-Beginn
   zu lesen und bei substanziellen Änderungen fortzuschreiben (Protokoll unten,
   Append-only).
 
 ## Protokoll
+
+### 2026-12-18 — Server-Hebel aus der PromptFoo-Evaluation umgesetzt (PeriodChoiceHint, Granularitäts-Legende, Beschreibungs-Schärfung)
+- Nutzerauftrag: Beide Hebel (Zeitwahl-Hinweis, Suchranking/Beschreibung bei
+  Zeitvarianten) umsetzen, alle Tool-Beschreibungen in server.ts prüfen und
+  schärfen; danach Repeat-Läufe mit beiden Modellen.
+- Spec (/tend): neues `@guarantee PeriodChoiceHint` auf ServedTable (Antwort
+  mit Default-Zeit nennt in notes die Wahl-Parameter und verfügbaren
+  Zeiträume; explizite Wahl und Tabellen ohne Wahl: kein Hinweis);
+  SearchRegister-Guidance erweitert (hinweis nennt mr/km, vr/kv, zr/kr-
+  Konventionen und `zeitmodus` als autoritative Angabe). allium check und
+  analyse: 0 Findings; plan: 118 Obligations (neu:
+  surface-guarantee.ServedTable.PeriodChoiceHint, per Marker abgedeckt).
+- Code (src/tools.ts): `periodChoiceHint`/`withPeriodHint` — Live- und
+  Cache-Pfad hängen den Hinweis je Antwort an (nie im Cache-Payload);
+  `tabellenSuchen`-hinweis mit Granularitäts-Legende. src/server.ts:
+  Beschreibungen geschärft, u. a. echten Bug behoben — `thema`-Parameter
+  beschrieb noch „UND-verknüpft“, obwohl die Suche ODER ist.
+- Tests: 6 neue (Live-Pfad-Hinweis, explizite Wahl ohne Hinweis, regional
+  mit/ohne Jahreswahl, Zeitmodus keine, Cache-Pfad ohne Zweitabruf,
+  Granularitäts-Legende) — 144 Offline-Tests grün, 118/118 Obligations.
+  TOOLS.md im selben Commit aktualisiert. Open: Repeat-Läufe mit beiden
+  Modellen gegen den neuen Server (ergebnis-offen).
 
 ### 2026-12-18 — Suite-Lauf deepseek-v4-1-flash-1017 (--repeat 3): 46/60 (77 %), Muster der Fails deterministisch
 - Nutzerauftrag: Vergleichslauf mit dem auf Mistral Cloud gehosteten DeepSeek
