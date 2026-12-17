@@ -224,10 +224,12 @@ region=61/90):
 | mistral-large-latest | **17/20** | ~4 min |
 | mistral-small-latest | 10/20 | ~3 min |
 
-Analyseklasse im Detail: Large löst Bevölkerungsübersicht und
-Schulabgängervergleich sauber, scheitert am **12-Runden-Budget** der
-Top-3-Frage (findet die 2-Querschnitts-Strategie nicht, iteriert zu viele
-Einzelabrufe) — ein Effizienzbefund, kein Datenfehler. Small findet kr000102
+Analyseklasse im Detail (Erstlauf): Large löst Bevölkerungsübersicht und
+Schulabgängervergleich sauber; die Top-3-Frage fiel im Erstlauf — nach dem
+Repeat-Lauf präzisiert: Hauptursache war das fehlende Zeitfenster in der
+Frage (Modell verglich legitim ab 1994), daneben ein Lauf am
+12-Runden-Budget durch Einzelabrufe statt der 2-Querschnitts-Strategie
+(Effizienzbefund). Mit gepinntem Fenster: 3/3 (s. Repeat-Lauf unten). Small findet kr000102
 über die Themensuche nicht (weicht auf kr000108/109, 30.6.-Stichtage und
 2011→2023 aus — ehrlich, aber falsche Quelle/Fenster) und rechnet Top-3 mit
 abweichenden Prozenten. Der Schulabgängervergleich gelang Small — die
@@ -239,3 +241,31 @@ Monatsdaten nach Kreisen ab 2018 in Thüringen" — Commit 8f5c3c9). Die
 Themensuche findet km000612 jetzt; der frühere Bauhauptgewerbe-Fail sollte
 bei künftigen Läufen entfallen. Die Titel-Regel läuft künftig automatisch in
 `register:anreichern` mit (spec EnrichRegister-Guidance).
+
+## Wiederholungslauf `--repeat 3` (mistral-large-latest, 60 Runs, 2026-12-18)
+
+**53/60 PASS (88 %), 0 Fehler, ~10 min.** Je Test 3 Wiederholungen:
+
+- **16/20 Tests stabil 3/3** — darunter alle Ehrlichkeits- und Effizienztests,
+  beide Single-Facts, der Zeitbereich (Dashboard-Pfad), die Regionalansicht
+  und die Analyse-Fragen „Bevölkerungsentwicklung" und „Schulabgänger
+  Eichsfeld vs. Thüringen". Der Register-Titel-Fix zeigt Wirkung:
+  Bauhauptgewerbe (km000612) von 0/3 auf **3/3**.
+- **Zwei Suite-Defekte gefunden und behoben** (beide durch den Repeat-Lauf
+  sichtbar geworden):
+  1. Tourismus: Die ID-Regex `[MmKk][Rr]000802` konnte **km**000802 nie
+     matchen (zweiter Buchstabe „m", nicht „r") — alle drei korrekten
+     Antworten (257 240, km000802) wurden falsch gewertet. Korrigiert auf
+     `[MmKk][MmRr]000802`; Verifikation repeat 3: 2/3 (Rest ist echte
+     Modellvarianz in der Quellenwahl).
+  2. Analyse Top-3: Die Frage nannte kein Zeitfenster, die Rubrik verlangte
+     aber 2014→2024 — das Modell wählte legitim andere Fenster (z. B. ab
+     1994 → −26 %). Zeitfenster in der Frage gepinnt („in den vergangenen
+     zehn Jahren (2014 bis 2024)"); Verifikation repeat 3: **3/3**.
+- Echte Restvarianz (Modellschicht, kein Suite-Bug): Steuern 2/3 (in einem
+  Lauf falsche Spalte: 62 894 statt 30 570 EUR), Wanderungssaldo 2/3 (ID
+  einmal nicht genannt), Tourismus 2/3 (Quellenwahl). Mit den beiden
+  Suite-Fixes liegt die bereinigte Quote bei ~57/60 (95 %).
+- Fazit Repeat: Die Aussagekraft der Suite hängt an format- und
+  quellenfairen Assertions; `--repeat 3` gegen ein starkes Modell ist das
+  richtige Regime für künftige Läufe (einzelne Läufe sind zu verrauscht).

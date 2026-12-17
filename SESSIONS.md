@@ -86,6 +86,24 @@
 
 ## Protokoll
 
+### 2026-12-18 — Repeat-Lauf (--repeat 3, mistral-large): 53/60, zwei Suite-Defekte gefunden und behoben
+- Nutzerauftrag: Varianzquantifizierung mit --repeat 3 anstoßen.
+- Ergebnis: 53/60 PASS (88 %), 0 Fehler, ~10 min; 16/20 Tests stabil 3/3.
+  Register-Titel-Fix bestätigt: Bauhauptgewerbe 0/3 → 3/3. Echte
+  Modellvarianz: Steuern 2/3 (falsche Spalte), Wanderungssaldo 2/3 (ID
+  vergessen), Tourismus 2/3 (Quellenwahl).
+- Zwei Suite-Defekte durch den Repeat sichtbar geworden (beide gefixt und
+  per repeat-3-Verifikationslauf bestätigt): (1) Tourismus-Regex
+  [MmKk][Rr]000802 konnte km000802 nie matchen (zweiter Buchstabe „m") —
+  alle 3 korrekten Antworten (257 240 via km000802) falsch gewertet; jetzt
+  [MmKk][MmRr]000802, Verifikation 2/3. (2) Analyse-Top-3-Frage ohne
+  Zeitfenster, Rubrik aber 2014→2024 — Modell verglich legitim ab 1994
+  (−26 %); Fenster gepinnt, Verifikation 3/3. Bereinigte Quote ~57/60
+  (95 %).
+- Provider-Label neutralisiert (Modell via TLS_PF_MODEL schaltbar).
+- Fazit: --repeat 3 gegen ein starkes Modell ist das richtige Laufregime;
+  Einzelhochläufe sind zu verrauscht für Aussagen über Einzelfälle.
+
 ### 2026-12-18 — Register-Titel-Anreicherung + PromptFoo-Analyseklasse „Tiefe" (20 Tests)
 - Nutzerauftrag: nächster Schritt = Tiefe (analytische Mehrschritt-Fragen mit
   stärkerem Modell) + vorab der Register-Titelfix aus der Evaluation.

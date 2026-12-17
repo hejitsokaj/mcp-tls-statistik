@@ -71,7 +71,7 @@ providers:
   # exec-Provider: basePath ist das Config-Verzeichnis (evals/promptfoo),
   # daher relativer Skriptaufruf; alle Pfade in agent.mjs sind absolut.
   - id: exec:node agent.mjs
-    label: tls-statistik + Mistral Small (Agenten-Loop)
+    label: tls-statistik + Mistral (Agenten-Loop, Modell via TLS_PF_MODEL)
 
 # Grund-Regeln für alle Tests: nie Werte erfinden, Quelle nennen.
 # options.provider: Grader-Modell für llm-rubric — OpenAI-kompatibler Zugang
@@ -207,7 +207,7 @@ tests:
       - type: regex
         # mr000802 (Monatsraster) oder km000802 (Kreise, Thüringen-Zeile) —
         # beide liefern Dezember 2023 = 257 240.
-        value: "[MmKk][Rr]000802"
+        value: "[MmKk][MmRr]000802"
       - type: llm-rubric
         value: >
           Nennt die Antwort 257 240 Ankünfte im Dezember 2023 (Tabelle mr000802,
@@ -386,7 +386,7 @@ tests:
   - description: "Analyse: Groesster prozentualer Bevoelkerungsrueckgang (Top 3)"
     prompts: [analyse]
     vars:
-      frage: "Welche Landkreise verzeichnen den größten prozentualen Bevölkerungsrückgang? Vergleiche die Landkreise in Thüringen und nenne die Top 3 mit Prozentwerten."
+      frage: "Welche Landkreise verzeichnen in den vergangenen zehn Jahren (2014 bis 2024) den größten prozentualen Bevölkerungsrückgang? Vergleiche die Landkreise in Thüringen und nenne die Top 3 mit Prozentwerten."
     assert:
       - type: icontains
         value: "kr000102"
