@@ -98,10 +98,34 @@
 
 ## Protokoll
 
+### 2026-12-18 — Repeat-Läufe nach den Hebeln: mistral-large 55/60 (92 %), DeepSeek 47/60 (78 %) — Zielklasse eliminiert
+- Nutzerauftrag: Beide Hebel umsetzen, dann Repeat-Lauf mit beiden Modellen.
+- Ergebnis (je 20 Tests × 3, gegen den neuen Server mit PeriodChoiceHint,
+  Granularitäts-Legende und geschärften Beschreibungen):
+  - mistral-large-latest: **55/60 (91,7 %)**, vorher 53/60 (88 %) —
+    kr001607 2/3→3/3, Bevölkerungsrückgang 1/3→3/3, Tourismus 0/3→1/3;
+    Zuzuege Erfurt 3→2 (Rubrik verlangt Aufteilung m/w, nur Summe genannt),
+    nt001801 3→2.
+  - deepseek-v4-1-flash-1017: **47/60 (78,3 %)**, vorher 46/60 (77 %) —
+    **Zeitbereich-Test 0/3→3/3** (exakt die Zielklasse „Zeitwahl nicht
+    genutzt", Hebel 1 voll wirksam), kr001607 0/3→2/3; Analyse-Klasse teils
+    -1 (Rauschen). Ergebnisse in ergebnisse-large-hebel.json bzw.
+    ergebnisse-deepseek-v4-1-flash-1017-hebel.json (gitignored).
+- Verbleibende Fail-Klassen (beobachtet in beiden Modellen, nächste Hebel):
+  (a) falsche Tabellenvariante in Familien — Tourismus mr000802 wird durch
+  lm000805/km000802 ersetzt, Verdienste nt001801 durch Quartalsdaten
+  (3.516 € Q4-2021 statt GT 4.375 € 2025, in beiden Modellen identisch —
+  GT für nt001801 nachprüfen!); (b) Tabellen-ID im Output nicht genannt bei
+  assert-contains-Checks (zr000104, kr000511, kr000102) — Hebel wäre ein
+  Agenten-Prompt-Zusatz „verwendete Tabellen-IDs zitieren" in agent.mjs;
+  (c) Zuzuege Erfurt: rubric verlangt Aufteilung m/w — Antwort enthält nur
+  die Summe (Antwortqualität, kein Server-Fehler).
+
 ### 2026-12-18 — Server-Hebel aus der PromptFoo-Evaluation umgesetzt (PeriodChoiceHint, Granularitäts-Legende, Beschreibungs-Schärfung)
 - Nutzerauftrag: Beide Hebel (Zeitwahl-Hinweis, Suchranking/Beschreibung bei
   Zeitvarianten) umsetzen, alle Tool-Beschreibungen in server.ts prüfen und
-  schärfen; danach Repeat-Läufe mit beiden Modellen.
+  schärfen; danach Repeat-Läufe mit beiden Modellen. **Erledigt, siehe
+  Eintrag oben (55/60 bzw. 47/60).**
 - Spec (/tend): neues `@guarantee PeriodChoiceHint` auf ServedTable (Antwort
   mit Default-Zeit nennt in notes die Wahl-Parameter und verfügbaren
   Zeiträume; explizite Wahl und Tabellen ohne Wahl: kein Hinweis);
