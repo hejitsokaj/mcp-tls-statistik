@@ -7,7 +7,8 @@
   `konzept-tls-mcp-prototyp-brief-für-vibe-code.md`.
 - Referenz-Doku: Struktur/Phasen/Abnahmekriterien in `PLAN.md`; verhaltens-
   bezogene Spezifikation in `specs/tls-statistik.allium` (Allium v3);
-  Setup/Konfiguration/URL-Verifikation im `README.md`.
+  Setup/Konfiguration/Start in `README.md` (bewusst minimal), Funktionen
+  in `TOOLS.md`, empirische Vorprüfungen in `verifikation-*.md`.
 - Status: **Implementierung abgeschlossen (Plan-Phasen 0–9 + Delta D0–D6).**
   - TypeScript + `@modelcontextprotocol/sdk` (stdio), Werkzeuge
     `tabellen_suchen` (OR-Suche, gerankt) und `tabelle_abrufen` mit
@@ -25,7 +26,8 @@
   - /propagate erledigt: 74/74 Offline-Tests, alle 100 Test-Obligations
     aus `allium plan` per `// obligation: <id>`-Marker an Tests gebunden
     (Abdeckung maschinell prüfbar via grep + comm, s. Protokoll 2026-12-15).
-  - URL-Verifikation abgeschlossen (README-Abschnitt „URL-Verifikation"):
+  - URL-Verifikation abgeschlossen (dokumentiert in
+    `verifikation-url-endpunkte.md`, ehemals README-Abschnitt):
     beide Endpunktklassen bestätigt, portrait.asp ohne Zusatzparameter,
     TabAnzeige ohne `||`; Abweichung: dritte Klasse Portrait-Zeitreihe.asp
     (übersprungen und berichtet); Katalog-Links in <NOSCRIPT>-Blöcken
@@ -97,6 +99,22 @@
   Append-only).
 
 ## Protokoll
+
+### 2026-12-18 — README auf das Absolute Minimum verschlankt; URL-Verifikation nach verifikation-url-endpunkte.md ausgelagert
+- Nutzerauftrag: README so anpassen, dass nur die absolut minimalsten
+  Informationen darin stehen (nach register:update + register:anreichern,
+  die auto-committet durchliefen: 1 093 Einträge geprüft/angereichert;
+  mr000802 trägt weiter den generischen Titel „Ergebnisse insgesamt").
+- Neu: README nur noch Was-ist-das (2 Sätze), Setup, LibreChat-Start,
+  Env-Tabelle (4 Variablen), Cache-Hinweis, Doku-Links (TOOLS.md, Spec,
+  PLAN.md, SESSIONS.md, verifikation-*.md, evals/). Entfernt: Beispiel-
+  aufrufe (in TOOLS.md), Register-/Befehlsdetails (in TOOLS.md + Spec),
+  Regions-Nummerierung (in verifikation-portrait-ansichten.md), Tests- und
+  Struktur-Abschnitte (npm test reicht), Ausbaustufen (in PLAN.md).
+- Der URL-Verifikations-Block (Ergebnis der Vorprüfung 2026-12-14) ist
+  unverändert in die neue Datei verifikation-url-endpunkte.md umgezogen —
+  kein Informationsverlust. Aktive Verweise in „Aktueller Stand" umgebogen;
+  historische Erwähnungen (Brief, Delta-Specs, PLAN-Protokoll) unverändert.
 
 ### 2026-12-18 — GT-Nachprüfung + Agenten-Zitierpflicht: mistral-large 60/60 (100 %), DeepSeek 47/60 — Restfails sind echte Modellfehler
 - Nutzerauftrag: nt001801-GT nachprüfen, Agenten-Prompt um Tabellen-ID-
