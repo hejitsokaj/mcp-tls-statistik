@@ -86,6 +86,22 @@
 
 ## Protokoll
 
+### 2026-12-18 — Modellrecherche: DeepSeek V4.1 Flash ist auf Mistral Cloud gehostet
+- Nutzerfrage: „Was ist mit deepseek v4.1 flash mistral hosted?" (Fortsetzung
+  der Suche nach einem Qwen3.8-Flash-Next-Pendanten für den Statistik-Agenten).
+- Ergebnis: Mistral Cloud hostet DeepSeek V4.1 Flash unter der Modell-ID
+  `deepseek-v4-1-flash-1017` (docs.mistral.ai/models/deepseek-v4-flash-1017).
+  DeepSeek V4.1 Flash (Release 14.12.2026): MoE 552B total, 8B aktiv (Input)/
+  16B (Output), MIT-Lizenz; Peak-Preis 0,30/1,20 $/Mio In/Out (Off-Peak
+  0,15/0,60 $; Cached Input 0,003–0,01 $). Artificial-Analysis-Intelligence-
+  Index 41, Terminal-Bench 4.1: 61,1 — agentisch/intelligent deutlich über
+  Qwen3.8-Flash-Next (AAII ~28, Toolathlon 73,5, 0,15/0,47 $), preislich
+  etwas darüber.
+- Konsequenz: Ein Suite-Lauf ist ohne Codeänderung möglich:
+  `TLS_PF_MODEL=deepseek-v4-1-flash-1017 npx promptfoo eval` (Agent
+  evals/promptfoo/agent.mjs ist modellagnostisch, läuft gegen api.mistral.ai,
+  filtert Thinking-Blöcke). Noch nicht durchgeführt.
+
 ### 2026-12-18 — Provider-Label modellneutral; Modellfrage (Qwen3.8-Flash-Next-Pendant)
 - Nutzerhinweis: Die promptfoo-Spalte nannte „Mistral Small" obwohl mistral-
   large lief — Ursache war das statische Provider-Label. Fix: Label jetzt
